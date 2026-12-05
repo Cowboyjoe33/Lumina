@@ -24,11 +24,15 @@
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  a { color: #efe6ff; }
   button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
   #app {
     height: var(--app-h); max-width: 520px; margin: 0 auto; position: relative; overflow: hidden;
     display: flex; flex-direction: column;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    padding-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     background:
       radial-gradient(120% 55% at 50% -10%, #3c2d78 0%, transparent 55%),
       radial-gradient(80% 45% at 110% 100%, #1a4e72 0%, transparent 50%),
@@ -184,6 +188,7 @@
       <button id="play-help" class="btn btn-ghost" type="button">How to play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
+      <p class="fine"><a href="privacy.html">Privacy</a></p>
     </div>
   </section>
   <section id="screen-help" class="screen">
@@ -2273,6 +2278,20 @@ function runSelfTest() {
   return out;
 }
 
+function isNativeApp() {
+  try {
+    return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  } catch (e) {
+    return false;
+  }
+}
+function setupNativeShell() {
+  if (!isNativeApp()) return;
+  const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+  const bars = plugins.SystemBars;
+  if (bars && bars.hide) bars.hide().catch(function () {});
+  if (bars && bars.setStyle) bars.setStyle({ style: 'DARK' }).catch(function () {});
+}
 function init() {
   save = loadSave();
   M.fast = FAST;
@@ -2308,7 +2327,8 @@ function init() {
   window.addEventListener('pointerdown', () => unlockAudio(), { once: false });
   refreshTitle();
   showScreen('screen-title');
-  if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+  setupNativeShell();
+  if (!isNativeApp() && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   lastFrame = performance.now();
