@@ -1,1 +1,104 @@
-# lumina
+# Lumina
+
+Lumina is a little puzzle you play in the phone browser. It has two games in one:
+
+- **Stone Stack** — drag pieces onto a board and clear full rows and columns.
+- **Glow Match** — swap stones to line up colors, through 22 gardens.
+
+There are no ads and no accounts. Scores stay on the phone.
+
+## How to play
+
+### Stone Stack
+
+1. Tap **Stone Stack** on the title screen.
+2. Drag a piece from the bottom onto the board. It floats above your finger so you can see it.
+3. Fill a whole row or a whole column and those stones clear.
+4. Clear on your next drop too and you build a **streak**, which is worth more points.
+5. Empty the whole board for a **Spotless** bonus.
+6. The round ends when none of the three pieces fit. Your best score is remembered on this phone.
+
+### Glow Match
+
+1. Tap **Glow Match**, then pick a garden. New gardens open when you clear the one before them.
+2. Swipe a stone into a neighbor, or tap one stone and then a neighbor.
+3. Line up **3 or more** of the same color. Stones fall and new ones drop in. Chains can keep going.
+4. Special stones:
+   - **Beam** — match 4 in a line. Clears that whole row or column.
+   - **Nova** — match 5 in a line. Clears every stone of one color.
+   - **Burst** — make a T or an L. Clears a 3 by 3 patch.
+   - Swap two special stones for a bigger blast.
+5. Some gardens ask for extra goals:
+   - **Collect** a number of one color (Ember, Sun, Leaf, Tide, Dusk, or Bloom).
+   - **Puddles** sit under stones and clear when you match on them.
+   - **Frost** pins a stone. A match next to it, or a special, melts a layer.
+6. Finish every goal before you run out of moves. You earn 1, 2, or 3 stars from your score.
+7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
+
+The speaker button turns sound off. That choice is saved too.
+
+## Play it on a phone
+
+The easiest way is a link. Put this folder online (see below), then open the link in Safari or Chrome.
+
+You can also copy the folder onto a computer and double-click `index.html`. That works for a quick try. Adding it to the home screen, and playing with no internet, works after it is online.
+
+### Add it to an iPhone home screen
+
+1. Open the link in **Safari** (the compass icon).
+2. Tap the **Share** button (a square with an arrow).
+3. Tap **Add to Home Screen**.
+4. Tap **Add**.
+
+A Lumina icon appears with your other apps. Open that. It fills the screen like a normal app.
+
+### Add it to an Android home screen
+
+1. Open the link in **Chrome**.
+2. Tap the **three dots** at the top.
+3. Tap **Add to Home screen** or **Install app**.
+4. Tap **Add**.
+
+### Play with no internet
+
+Open the home-screen icon **once while you are online**. The phone saves a copy. After that, the icon can open Lumina with no connection.
+
+If you update the game later, open the link in the browser once while online so the phone can grab the new copy.
+
+## Put it online
+
+Upload **the whole folder**, not just the web page. These files belong together:
+
+- `index.html` (the game)
+- `manifest.webmanifest` and `sw.js` (so the home-screen icon can work offline)
+- `icon-192.png` and `icon-512.png` (the icon)
+
+### Netlify Drop (simplest)
+
+1. On a computer, go to [https://app.netlify.com/drop](https://app.netlify.com/drop).
+2. Make a free account if it asks.
+3. Drag this folder onto the page.
+4. Netlify gives you a link. Send that link to the phone and open it.
+
+### GitHub Pages
+
+1. Make a free account at [https://github.com](https://github.com).
+2. Create a new repository and upload these files.
+3. Open the repository **Settings**, then **Pages**.
+4. Set the branch to `main` and the folder to `/ (root)`, then save.
+5. A minute later, the Pages section shows a link ending in `.github.io`. That is the game.
+
+### Vercel
+
+1. Make a free account at [https://vercel.com](https://vercel.com).
+2. Start a new project and import the folder (or the GitHub repository).
+3. Deploy it. Vercel shows a link you can open on the phone.
+
+## If something seems wrong
+
+- **No sound:** tap the screen once, and check the speaker button. Phones block sound until you tap.
+- **The page zooms or bounces:** play from the home-screen icon, in portrait (the phone held upright).
+- **A garden feels stuck:** use the hint glow, or make a special stone. Restart is the circular arrow.
+- **Old version after an update:** open the browser link once while online, then use the icon again.
+
+Pictures and sounds are drawn and played by the game itself. Nothing is loaded from another website.
