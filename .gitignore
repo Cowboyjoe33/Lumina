@@ -1,0 +1,20 @@
+node_modules/
+.DS_Store
+
+# Android build output and machine-specific files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.idea/
+*.iml
+*.jks
+*.keystore
+
+# iOS build output
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+ios/App/App.xcworkspace/xcuserdata/
+*.xcuserstate

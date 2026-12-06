@@ -1,0 +1,56 @@
+# How to add Glow Match gardens
+
+Gardens live in `www/levels.js`, in the list `window.LUMINA_LEVELS`. Garden 1 is the first object. Add new gardens at the **end**. Do not reorder or delete gardens 1–22. Saved progress on this phone uses those numbers.
+
+Each garden is one object:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `name` | yes | Short garden name. |
+| `moves` | yes | Moves the player gets. |
+| `score` | yes | Score needed to clear the garden. |
+| `s2`, `s3` | yes | Scores for 2 stars and 3 stars. 1 star is any clear. |
+| `colors` | yes | How many stone colors, from 3 to 6. |
+| `collect` | no | Extra goal. `[{ color: 0, n: 12 }]` means collect 12 Ember. Colors: 0 Ember, 1 Sun, 2 Leaf, 3 Tide, 4 Dusk, 5 Bloom. |
+| `jelly` | no | Puddles under stones. They clear when you match on them. |
+| `ice` | no | Frost on a stone. A nearby match, or a special, melts one layer. |
+| `slate` | no | A rock that does not fall. A nearby match, or a special, cracks one layer. Darker slate (`layers: 2`) takes two hits. Clearing it is part of the goal. |
+| `buds` | no | A closed bud. A nearby match, or a special, opens it and a new stone grows there. Opening every bud is part of the goal. |
+| `puffs` | no | A seed puff in a cell. It falls with the stones. A nearby match, or a special, clears one layer. A darker puff (`layers: 2`) takes two hits. Clearing every puff is part of the goal. Puffs are not placed on holes, slate, or buds. |
+| `holes` | no | Cells that are not part of the board. Stones fall through them. This is how a garden gets a shape. |
+
+`jelly`, `ice`, `slate`, `buds`, `puffs`, and `holes` use a `kind`:
+
+- `bottom` with `rows` — that many rows along the bottom.
+- `checker` with `from` — a checker pattern from that row down.
+- `frame` — the outer edge.
+- `cross` with `row` and `col`.
+- `columns` with `cols`, for example `[1, 6]`.
+- `corners` — the four corner cells.
+- `box` with `r0`, `r1`, `c0`, `c1` — a rectangle. Rows and columns are 0 through 7.
+- `boxes` with `boxes` — several rectangles, each with `r0`, `r1`, `c0`, `c1`.
+- `scatter` with `count` — a fixed sprinkle of cells. The sprinkle does not change between plays.
+- `narrow` — the left and right columns are missing. Holes only.
+- `diamond` — a diamond play area. Holes only.
+- `plus` — the four corner blocks are missing. Holes only.
+- `center` — the middle four cells are missing. Holes only.
+
+`layers` is 1 or 2. Puffs use layers. Buds do not use layers. Holes do not use layers.
+
+The first time a player meets slate, the first time they meet a bud, and the first time they meet a puff, the game shows a one-line tip and remembers that on the phone. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
+
+## Check that a garden can be beaten
+
+From the project folder, with Node installed:
+
+```bash
+node tools/solve-levels.mjs
+```
+
+The tool plays every garden several times with the same greedy hint the game offers. You can check a slice with `node tools/solve-levels.mjs 12 23 30` (attempts, first garden, last garden). A garden with a win rate of 0 needs more moves or an easier goal. Harder gardens should win less often than early ones, and none should be impossible.
+
+The tool needs the `puppeteer-core` package and Chrome. If Chrome is not on the default path, set `CHROME` to the browser program.
+
+A 12-play check of gardens 1–52 found every one beatable. In that check the gardens 23–52 won at least 9 of 12 tries. Night Buds and Garden Wall were the tightest of that set, at 9 of 12. A later 12-play check of gardens 53–77 also found every one beatable. Those gardens won at least 10 of 12. Bud Shelf and High Drift were the tightest of that set, at 10 of 12. Re-run the tool after you add gardens.
+
+After `www/levels.js` changes, the website and the phone apps both pick them up. GitHub Pages publishes `www`. The Android and iOS builds copy `www` when they run. Do not bump the store version for a garden batch unless you are shipping a new store build on purpose.

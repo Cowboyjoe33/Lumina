@@ -24,11 +24,15 @@
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  a { color: #efe6ff; }
   button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
   #app {
     height: var(--app-h); max-width: 520px; margin: 0 auto; position: relative; overflow: hidden;
     display: flex; flex-direction: column;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    padding-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     background:
       radial-gradient(120% 55% at 50% -10%, #3c2d78 0%, transparent 55%),
       radial-gradient(80% 45% at 110% 100%, #1a4e72 0%, transparent 50%),
@@ -121,6 +125,9 @@
   .help-body { padding: 4px 16px 28px; }
   .help-body h3 { margin: 16px 0 6px; }
   .help-body p, .help-body li { color: #efe8ff; line-height: 1.45; }
+  .level-nav { display: flex; align-items: center; gap: 8px; padding: 0 12px 4px; }
+  .level-nav .range { flex: 1; text-align: center; font-size: 13px; font-weight: 750; color: #efe6ff; }
+  .level-nav button:disabled { opacity: .35; }
   .level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 8px 12px 20px; align-content: start; }
   .lvl {
     aspect-ratio: 1; border-radius: 16px; border: 1px solid rgba(255,255,255,.12);
@@ -180,10 +187,11 @@
       <h1>Lumina</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
-      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 22 gardens.</small></button>
+      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 77 gardens.</small></button>
       <button id="play-help" class="btn btn-ghost" type="button">How to play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
+      <p class="fine"><a href="privacy.html">Privacy</a></p>
     </div>
   </section>
   <section id="screen-help" class="screen">
@@ -203,7 +211,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score and your garden stars are saved on this phone. The speaker button turns sound off.</p>
@@ -235,10 +243,15 @@
       <button id="level-back" class="icon-btn" type="button" aria-label="Back"></button>
       <div class="hud-mid">
         <div class="level-name">Gardens</div>
-        <div id="level-stars" class="best-line">0 / 66 stars</div>
+        <div id="level-stars" class="best-line">0 / 156 stars</div>
       </div>
       <button id="level-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
     </header>
+    <div class="level-nav">
+      <button id="level-prev" class="icon-btn" type="button" aria-label="Previous gardens">‹</button>
+      <div id="level-range" class="range">Gardens 1–20</div>
+      <button id="level-next" class="icon-btn" type="button" aria-label="Next gardens">›</button>
+    </div>
     <div id="level-grid" class="scroll level-grid"></div>
   </section>
   <section id="screen-match" class="screen">
@@ -266,6 +279,7 @@
 <canvas id="ghost" width="80" height="80" aria-hidden="true"></canvas>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <noscript><p style="padding:24px">Lumina needs JavaScript turned on to play.</p></noscript>
+<script src="levels.js"></script>
 <script>
 /* Lumina — original puzzle. All art and sound are generated here. */
 const SAVE_KEY = 'lumina-v1';
@@ -319,30 +333,14 @@ const SHAPES = [
   { weight: 5, shape: [[1, 1], [0, 1]] },
   { weight: 2, shape: [[0, 1, 0], [1, 1, 1], [0, 1, 0]] }
 ];
-const LEVELS = [
-  { name: 'First Glow', moves: 25, score: 400, s2: 900, s3: 1500, colors: 4 },
-  { name: 'Warm Stones', moves: 22, score: 850, s2: 1400, s3: 2100, colors: 4 },
-  { name: 'Ember Picking', moves: 22, score: 500, s2: 1000, s3: 1600, colors: 4, collect: [{ color: 0, n: 12 }] },
-  { name: 'Sunny Side', moves: 22, score: 600, s2: 1200, s3: 1800, colors: 5, collect: [{ color: 1, n: 14 }] },
-  { name: 'Little Puddles', moves: 26, score: 450, s2: 1000, s3: 1600, colors: 4, jelly: { kind: 'bottom', rows: 2, layers: 1 } },
-  { name: 'Leaf Basket', moves: 22, score: 700, s2: 1300, s3: 1900, colors: 5, collect: [{ color: 2, n: 14 }] },
-  { name: 'Deeper Dew', moves: 28, score: 550, s2: 1100, s3: 1700, colors: 4, jelly: { kind: 'bottom', rows: 3, layers: 1 } },
-  { name: 'First Frost', moves: 24, score: 550, s2: 1100, s3: 1700, colors: 4, ice: { kind: 'scatter', count: 6, layers: 1 } },
-  { name: 'Tide Count', moves: 22, score: 750, s2: 1400, s3: 2000, colors: 5, collect: [{ color: 3, n: 16 }] },
-  { name: 'Dew Checks', moves: 28, score: 650, s2: 1200, s3: 1800, colors: 5, jelly: { kind: 'checker', from: 4, layers: 1 } },
-  { name: 'Dusk and Bloom', moves: 26, score: 700, s2: 1400, s3: 2100, colors: 6, collect: [{ color: 4, n: 12 }, { color: 5, n: 12 }] },
-  { name: 'Thick Center', moves: 30, score: 650, s2: 1300, s3: 1900, colors: 5, jelly: { kind: 'box', r0: 3, r1: 5, c0: 3, c1: 5, layers: 2 } },
-  { name: 'Frost Cross', moves: 26, score: 750, s2: 1400, s3: 2100, colors: 5, ice: { kind: 'cross', row: 3, col: 4, layers: 1 } },
-  { name: 'Bloom Rush', moves: 20, score: 1500, s2: 2200, s3: 3000, colors: 6 },
-  { name: 'Garden Frame', moves: 30, score: 700, s2: 1400, s3: 2100, colors: 5, jelly: { kind: 'frame', layers: 1 } },
-  { name: 'Icy Corners', moves: 26, score: 800, s2: 1500, s3: 2200, colors: 5, ice: { kind: 'corners', layers: 2 } },
-  { name: 'Ember Dew', moves: 28, score: 700, s2: 1400, s3: 2100, colors: 5, collect: [{ color: 0, n: 14 }], jelly: { kind: 'bottom', rows: 2, layers: 1 } },
-  { name: 'Column Frost', moves: 28, score: 900, s2: 1600, s3: 2300, colors: 6, ice: { kind: 'columns', cols: [1, 6], layers: 1 } },
-  { name: 'Starlight', moves: 22, score: 1800, s2: 2600, s3: 3400, colors: 6 },
-  { name: 'Mixed Garden', moves: 30, score: 800, s2: 1500, s3: 2200, colors: 6, jelly: { kind: 'scatter', count: 12, layers: 1 }, collect: [{ color: 2, n: 12 }] },
-  { name: 'Frozen Bloom', moves: 28, score: 1000, s2: 1700, s3: 2500, colors: 6, ice: { kind: 'scatter', count: 8, layers: 2 }, collect: [{ color: 5, n: 14 }] },
-  { name: 'Lumina Peak', moves: 30, score: 1200, s2: 2000, s3: 2800, colors: 6, jelly: { kind: 'checker', from: 4, layers: 1 }, ice: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 4, layers: 1 } }
-];
+const LEVELS = window.LUMINA_LEVELS || [];
+const LEVEL_PAGE_SIZE = 20;
+const MECHANIC_TIPS = {
+  slate: 'Slate does not fall. Match beside it to crack one layer. Darker slate needs two.',
+  buds: 'Match beside a bud to open it. A new stone grows there.',
+  puffs: 'Puffs fall with the stones. Match beside a puff to clear one layer. A darker puff needs two.'
+};
+let levelPage = 0;
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 L8 12 L14.5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19 5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -357,7 +355,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null,
@@ -381,6 +379,21 @@ function fmt(n) { return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, 
 function announce(text) { const live = $('live'); if (live) live.textContent = text; }
 function emptyGrid() { return Array.from({ length: 8 }, () => Array(8).fill(null)); }
 function inside(r, c) { return r >= 0 && c >= 0 && r < 8 && c < 8; }
+function blocked(r, c) {
+  if (M.holes && M.holes[r] && M.holes[r][c]) return true;
+  if (M.slate && M.slate[r] && M.slate[r][c] > 0) return true;
+  if (M.buds && M.buds[r] && M.buds[r][c] > 0) return true;
+  if (M.puffs && M.puffs[r] && M.puffs[r][c] > 0) return true;
+  return false;
+}
+function solidAt(state, r, c) {
+  if (!state || !inside(r, c)) return false;
+  if (state.slate && state.slate[r][c] > 0) return true;
+  if (state.buds && state.buds[r][c] > 0) return true;
+  if (state.puffs && state.puffs[r][c] > 0) return true;
+  return false;
+}
+function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
 function keyOf(r, c) { return r + ',' + c; }
 function parseKey(k) { const p = k.split(','); return [+p[0], +p[1]]; }
 function randColor(n) { return Math.floor(Math.random() * n); }
@@ -480,10 +493,56 @@ function targetsOf(gem, r, c, board) {
   return out;
 }
 
+function noteBlastTarget(state, board, clearSet, iceHit, solidHit, enqueue, r, c) {
+  if (!inside(r, c)) return;
+  if (state.holes && state.holes[r][c]) return;
+  const tk = keyOf(r, c);
+  if (solidAt(state, r, c)) {
+    solidHit.add(tk);
+    return;
+  }
+  const tg = board[r][c];
+  if (tg && tg.ice > 0) { iceHit.add(tk); return; }
+  if (!clearSet.has(tk)) clearSet.add(tk);
+  if (enqueue) enqueue(tk);
+}
+function breakSolids(state, keys) {
+  let n = 0;
+  for (const k of keys) {
+    const [r, c] = parseKey(k);
+    if (state.slate && state.slate[r][c] > 0) {
+      state.slate[r][c] -= 1;
+      spark(state, r, c);
+      n++;
+    } else if (state.buds && state.buds[r][c] > 0) {
+      state.buds[r][c] = 0;
+      if (!state.board[r][c]) {
+        const g = makeGem(randColor(Math.max(1, state.colorCount || 4)));
+        g.fresh = true;
+        state.board[r][c] = g;
+      }
+      spark(state, r, c);
+      n++;
+    } else if (state.puffs && state.puffs[r][c] > 0) {
+      state.puffs[r][c] -= 1;
+      if (state.puffs[r][c] <= 0) {
+        state.puffs[r][c] = 0;
+        if (state.puffIds) state.puffIds[r][c] = 0;
+      }
+      spark(state, r, c);
+      n++;
+    }
+  }
+  if (n && state === M) {
+    sfxIce();
+    syncPuffViews();
+  }
+}
 function explodeInto(state, clearSet) {
   const board = state.board;
   const fired = new Set();
   const iceHit = new Set();
+  const solidHit = new Set();
   const queue = [];
   const enqueue = (k) => {
     if (fired.has(k)) return;
@@ -499,14 +558,7 @@ function explodeInto(state, clearSet) {
     const g = board[r][c];
     if (!g || !g.special || g.ice > 0) { fired.add(k); continue; }
     fired.add(k);
-    for (const t of targetsOf(g, r, c, board)) {
-      if (!inside(t.r, t.c)) continue;
-      const tk = keyOf(t.r, t.c);
-      const tg = board[t.r][t.c];
-      if (tg && tg.ice > 0) { iceHit.add(tk); continue; }
-      if (!clearSet.has(tk)) clearSet.add(tk);
-      enqueue(tk);
-    }
+    for (const t of targetsOf(g, r, c, board)) noteBlastTarget(state, board, clearSet, iceHit, solidHit, enqueue, t.r, t.c);
   }
   const follow = [];
   for (const k of iceHit) {
@@ -530,7 +582,12 @@ function explodeInto(state, clearSet) {
     fired.add(k);
     for (const t of targetsOf(g, r, c, board)) {
       if (!inside(t.r, t.c)) continue;
+      if (state.holes && state.holes[t.r][t.c]) continue;
       const tk = keyOf(t.r, t.c);
+      if (solidAt(state, t.r, t.c)) {
+        solidHit.add(tk);
+        continue;
+      }
       const tg = board[t.r][t.c];
       if (tg && tg.ice > 0) continue;
       if (!clearSet.has(tk)) {
@@ -559,6 +616,15 @@ function explodeInto(state, clearSet) {
     chipped++;
   }
   if (chipped && state === M) sfxIce();
+  for (const k of clearSet) {
+    const [r, c] = parseKey(k);
+    for (const [dr, dc] of DIRS) {
+      const rr = r + dr, cc = c + dc;
+      if (!inside(rr, cc)) continue;
+      if (solidAt(state, rr, cc)) solidHit.add(keyOf(rr, cc));
+    }
+  }
+  breakSolids(state, solidHit);
   return fired.size;
 }
 
@@ -633,20 +699,48 @@ function consume(state, clearSet, spawnMap) {
   return { removed, specials, gained, specialKinds };
 }
 
-function applyGravity(board, colorCount) {
+function settleOpenRows(board, c, rows, colorCount) {
   const n = Math.max(1, colorCount || 4);
-  for (let c = 0; c < 8; c++) {
-    const falling = [];
-    for (let r = 7; r >= 0; r--) if (board[r][c]) falling.push(board[r][c]);
-    for (let r = 0; r < 8; r++) board[r][c] = null;
-    for (let i = 0; i < falling.length; i++) board[7 - i][c] = falling[i];
-    const empties = 8 - falling.length;
-    for (let r = empties - 1; r >= 0; r--) {
-      const g = makeGem(randColor(n));
-      g.spawnFrom = r - empties;
-      board[r][c] = g;
-    }
+  const items = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (M.puffs && M.puffs[r][c] > 0) items.push({ type: 'puff', layers: M.puffs[r][c], id: M.puffIds ? M.puffIds[r][c] : 0 });
+    else if (board[r][c]) items.push({ type: 'gem', g: board[r][c] });
   }
+  for (const r of rows) {
+    board[r][c] = null;
+    if (M.puffs) M.puffs[r][c] = 0;
+    if (M.puffIds) M.puffIds[r][c] = 0;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const r = rows[rows.length - 1 - i];
+    const item = items[i];
+    if (item.type === 'puff') {
+      M.puffs[r][c] = item.layers;
+      if (M.puffIds) M.puffIds[r][c] = item.id;
+    } else board[r][c] = item.g;
+  }
+  const empties = rows.length - items.length;
+  for (let i = 0; i < empties; i++) {
+    const g = makeGem(randColor(n));
+    g.spawnFrom = rows[i] - empties;
+    board[rows[i]][c] = g;
+  }
+}
+function applyGravity(board, colorCount) {
+  for (let c = 0; c < 8; c++) {
+    let open = [];
+    for (let r = 0; r < 8; r++) {
+      if (M.holes && M.holes[r][c]) continue;
+      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0)) {
+        if (open.length) settleOpenRows(board, c, open, colorCount);
+        open = [];
+        board[r][c] = null;
+      } else open.push(r);
+    }
+    if (open.length) settleOpenRows(board, c, open, colorCount);
+  }
+  if (M.puffViews) syncPuffViews();
 }
 
 function swapCells(board, r1, c1, r2, c2) {
@@ -689,6 +783,7 @@ function ensurePlayable(board, colors) {
     if (!findGroups(board).length && boardHasMove(board)) return;
     if (attempt > 0 && attempt % 20 === 0) peelOneIce(board);
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if (blocked(r, c)) { board[r][c] = null; continue; }
       const g = board[r][c];
       if (!g) board[r][c] = makeGem(randColor(n));
       else if (g.ice <= 0) { g.color = randColor(n); g.special = null; g.effectColor = null; }
@@ -770,17 +865,20 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
   if (level.ice && iceLeft > 0) return false;
+  if (level.slate && (slateLeft || 0) > 0) return false;
+  if (level.buds && (budLeft || 0) > 0) return false;
+  if (level.puffs && (puffLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -792,6 +890,12 @@ function countIce(board) {
   if (!board) return 0;
   let n = 0;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c]) n += board[r][c].ice || 0;
+  return n;
+}
+function countLayers(grid) {
+  if (!grid) return 0;
+  let n = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) n += grid[r][c] || 0;
   return n;
 }
 function patternCells(spec, levelIndex) {
@@ -815,6 +919,17 @@ function patternCells(spec, levelIndex) {
     add(0, 0); add(0, 7); add(7, 0); add(7, 7);
   } else if (kind === 'box') {
     for (let r = spec.r0; r <= spec.r1; r++) for (let c = spec.c0; c <= spec.c1; c++) add(r, c);
+  } else if (kind === 'boxes') {
+    for (const b of spec.boxes || []) for (let r = b.r0; r <= b.r1; r++) for (let c = b.c0; c <= b.c1; c++) add(r, c);
+  } else if (kind === 'narrow') {
+    for (let r = 0; r < 8; r++) { add(r, 0); add(r, 7); }
+  } else if (kind === 'diamond') {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (Math.abs(r - 3.5) + Math.abs(c - 3.5) > 4) add(r, c);
+  } else if (kind === 'plus') {
+    const blocks = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 6], [0, 7], [1, 6], [1, 7], [6, 0], [6, 1], [7, 0], [7, 1], [6, 6], [6, 7], [7, 6], [7, 7]];
+    for (const pair of blocks) add(pair[0], pair[1]);
+  } else if (kind === 'center') {
+    for (let r = 3; r <= 4; r++) for (let c = 3; c <= 4; c++) add(r, c);
   } else if (kind === 'scatter') {
     let s = (levelIndex + 1) * 9973 + 13;
     const all = [];
@@ -918,11 +1033,35 @@ function updateViews(state, dt) {
   }
   for (const id of dead) state.views.delete(id);
 }
+function updatePuffViews(state, dt) {
+  if (!state.puffViews) return;
+  const t = Math.min(1, dt * (state.fast ? 30 : 12));
+  const popMul = state.fast ? 2.4 : 1;
+  const dead = [];
+  for (const v of state.puffViews.values()) {
+    v.x += (v.tx - v.x) * t;
+    v.y += (v.ty - v.y) * t;
+    if (Math.abs(v.x - v.tx) < 0.01) v.x = v.tx;
+    if (Math.abs(v.y - v.ty) < 0.01) v.y = v.ty;
+    if (v.popping) {
+      v.popAge += dt * popMul;
+      v.alpha = Math.max(0, 1 - v.popAge / 0.22);
+      if (v.popAge >= 0.22) dead.push(v.id);
+    }
+  }
+  for (const id of dead) state.puffViews.delete(id);
+}
 function settled(state) {
   for (const v of state.views.values()) {
     if (v.popping) return false;
     if (Math.abs(v.x - v.tx) > 0.02 || Math.abs(v.y - v.ty) > 0.02) return false;
     if (v.scale < 0.98) return false;
+  }
+  if (state.puffViews) {
+    for (const v of state.puffViews.values()) {
+      if (v.popping) return false;
+      if (Math.abs(v.x - v.tx) > 0.02 || Math.abs(v.y - v.ty) > 0.02) return false;
+    }
   }
   return true;
 }
@@ -933,6 +1072,13 @@ function snap(state) {
     else { v.x = v.tx; v.y = v.ty; if (v.scale < 1) v.scale = 1; v.alpha = 1; }
   }
   for (const id of dead) state.views.delete(id);
+  if (!state.puffViews) return;
+  const puffDead = [];
+  for (const v of state.puffViews.values()) {
+    if (v.popping) puffDead.push(v.id);
+    else { v.x = v.tx; v.y = v.ty; v.alpha = 1; }
+  }
+  for (const id of puffDead) state.puffViews.delete(id);
 }
 
 function pathRound(ctx, x, y, w, h, r) {
@@ -1093,6 +1239,56 @@ function drawIce(ctx, x, y, cell, layers, alpha) {
   ctx.stroke();
   ctx.restore();
 }
+function drawSlate(ctx, x, y, cell, layers) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = layers >= 2 ? '#4e463c' : '#8d8374';
+  pathRound(ctx, -cell * 0.36, -cell * 0.36, cell * 0.72, cell * 0.72, cell * 0.14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = Math.max(1, cell * 0.04);
+  ctx.stroke();
+  ctx.strokeStyle = layers >= 2 ? 'rgba(20,16,12,0.55)' : 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(-cell * 0.16, -cell * 0.08);
+  ctx.lineTo(cell * 0.05, cell * 0.02);
+  ctx.lineTo(cell * 0.18, cell * 0.16);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawBud(ctx, x, y, cell) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#1f8a48';
+  ctx.beginPath();
+  ctx.ellipse(0, cell * 0.06, cell * 0.2, cell * 0.28, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9ffe8';
+  ctx.beginPath();
+  ctx.ellipse(-cell * 0.05, -cell * 0.08, cell * 0.07, cell * 0.1, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+function drawPuff(ctx, x, y, cell, layers, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.fillStyle = layers >= 2 ? '#c45a12' : '#f2b43a';
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.02, cell * (layers >= 2 ? 0.3 : 0.26), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = layers >= 2 ? '#8a3c08' : '#ffe7a8';
+  ctx.beginPath();
+  ctx.arc(-cell * 0.08, -cell * 0.06, cell * 0.08, 0, Math.PI * 2);
+  ctx.arc(cell * 0.09, -cell * 0.02, cell * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = layers >= 2 ? 'rgba(70, 28, 6, 0.7)' : 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = Math.max(1.2, cell * 0.045);
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.02, cell * 0.18, 0.4, 2.4);
+  ctx.stroke();
+  ctx.restore();
+}
 function drawPuddle(ctx, x, y, cell, layers) {
   ctx.save();
   ctx.translate(x, y + cell * 0.3);
@@ -1212,17 +1408,25 @@ function sfxIce() { beep(980, 0.05, 'sine', 0.1); }
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 function loadSave() {
-  const base = { best: 0, mute: false, unlocked: 1, levels: {} };
+  const base = { best: 0, mute: false, unlocked: 1, levels: {}, tips: {} };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object') return base;
+    const levels = data.levels && typeof data.levels === 'object' ? data.levels : {};
+    let unlocked = Math.min(LEVELS.length, Math.max(1, Number(data.unlocked) || 1));
+    for (const key of Object.keys(levels)) {
+      const n = Number(key);
+      const rec = levels[key];
+      if (rec && rec.stars > 0 && Number.isFinite(n) && n + 1 > unlocked) unlocked = n + 1;
+    }
     return {
       best: Number(data.best) || 0,
       mute: !!data.mute,
-      unlocked: Math.min(LEVELS.length, Math.max(1, Number(data.unlocked) || 1)),
-      levels: data.levels && typeof data.levels === 'object' ? data.levels : {}
+      unlocked: Math.min(LEVELS.length, Math.max(1, unlocked)),
+      levels,
+      tips: data.tips && typeof data.tips === 'object' ? data.tips : {}
     };
   } catch (e) { return base; }
 }
@@ -1299,12 +1503,18 @@ function refreshTitle() {
   $('title-best').textContent = save.best ? 'Best stack: ' + fmt(save.best) : '';
 }
 function renderLevels() {
+  const pages = levelPageCount();
+  if (levelPage >= pages) levelPage = pages - 1;
+  if (levelPage < 0) levelPage = 0;
+  const start = levelPage * LEVEL_PAGE_SIZE;
+  const end = Math.min(LEVELS.length, start + LEVEL_PAGE_SIZE);
   const grid = $('level-grid');
   grid.innerHTML = '';
   let stars = 0;
   LEVELS.forEach((level, i) => {
     const rec = save.levels[String(i + 1)] || { stars: 0, score: 0 };
     stars += rec.stars || 0;
+    if (i < start || i >= end) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     const locked = i >= save.unlocked;
@@ -1326,6 +1536,12 @@ function renderLevels() {
     grid.appendChild(btn);
   });
   $('level-stars').textContent = stars + ' / ' + (LEVELS.length * 3) + ' stars';
+  const range = $('level-range');
+  if (range) range.textContent = 'Gardens ' + (start + 1) + '–' + end;
+  const prev = $('level-prev');
+  const next = $('level-next');
+  if (prev) prev.disabled = levelPage <= 0;
+  if (next) next.disabled = levelPage >= pages - 1;
 }
 
 function randomPiece() {
@@ -1670,6 +1886,7 @@ function makesLine(board, r, c, color) {
 function fillCareful(colors) {
   const board = emptyGrid();
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (blocked(r, c)) continue;
     let color = randColor(colors), guard = 0;
     while (guard++ < 12 && makesLine(board, r, c, color)) color = randColor(colors);
     board[r][c] = makeGem(color);
@@ -1689,18 +1906,96 @@ function createJelly(level, index) {
   const jelly = Array.from({ length: 8 }, () => Array(8).fill(0));
   if (!level.jelly) return jelly;
   const layers = level.jelly.layers || 1;
-  for (const p of patternCells(level.jelly, index)) jelly[p.r][p.c] = layers;
+  for (const p of patternCells(level.jelly, index)) {
+    if (blocked(p.r, p.c)) continue;
+    jelly[p.r][p.c] = layers;
+  }
   return jelly;
+}
+function paintMask(spec, index, asLayers) {
+  const grid = blankGrid();
+  if (!spec) return grid;
+  const value = asLayers ? (spec.layers || 1) : 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (!asLayers && M.slate && M.slate[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = value;
+  }
+  return grid;
 }
 function applyIce(board, level, index) {
   if (!level.ice) return;
   const layers = level.ice.layers || 1;
   for (const p of patternCells(level.ice, index)) if (board[p.r][p.c]) board[p.r][p.c].ice = layers;
 }
+function paintPuffs(spec, index) {
+  const grid = blankGrid();
+  const ids = blankGrid();
+  if (!spec) return { grid, ids };
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+    ids[p.r][p.c] = nextId++;
+  }
+  return { grid, ids };
+}
+function syncPuffViews() {
+  if (!M.puffViews) M.puffViews = new Map();
+  const alive = new Set();
+  if (M.puffs && M.puffIds) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if (M.puffs[r][c] > 0 && M.puffIds[r][c]) {
+        const id = M.puffIds[r][c];
+        alive.add(id);
+        let v = M.puffViews.get(id);
+        if (!v) {
+          M.puffViews.set(id, {
+            id, layers: M.puffs[r][c], x: c, y: r, tx: c, ty: r,
+            alpha: 1, popping: false, popAge: 0
+          });
+        } else if (!v.popping) {
+          v.tx = c;
+          v.ty = r;
+          v.layers = M.puffs[r][c];
+        }
+      }
+    }
+  }
+  for (const [id, v] of M.puffViews) {
+    if (!alive.has(id) && !v.popping) { v.popping = true; v.popAge = 0; }
+  }
+}
+function pageOf(index) { return Math.max(0, Math.floor(index / LEVEL_PAGE_SIZE)); }
+function levelPageCount() { return Math.max(1, Math.ceil(LEVELS.length / LEVEL_PAGE_SIZE)); }
+function mechanicTip(level) {
+  if (!save.tips) save.tips = {};
+  if (level.slate && !save.tips.slate) return 'slate';
+  if (level.buds && !save.tips.buds) return 'buds';
+  if (level.puffs && !save.tips.puffs) return 'puffs';
+  return '';
+}
 function startLevel(index) {
   hideOverlay();
   const level = LEVELS[index];
+  if (!level) return;
+  levelPage = pageOf(index);
   M.levelIndex = index;
+  M.holes = null;
+  M.slate = null;
+  M.buds = null;
+  M.puffs = null;
+  M.puffIds = null;
+  M.puffViews = new Map();
+  M.holes = paintMask(level.holes, index, false);
+  M.slate = paintMask(level.slate, index, true);
+  M.buds = paintMask(level.buds, index, false);
+  const paintedPuffs = paintPuffs(level.puffs, index);
+  M.puffs = paintedPuffs.grid;
+  M.puffIds = paintedPuffs.ids;
+  M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
   applyIce(M.board, level, index);
@@ -1728,9 +2023,15 @@ function startLevel(index) {
   M.colorCount = level.colors;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.board[r][c]) M.board[r][c].spawnFrom = r - (FAST ? 1 : 8);
   syncTargets(M);
+  syncPuffViews();
   showScreen('screen-match');
   $('match-title').textContent = 'Level ' + (index + 1) + ' · ' + level.name;
-  $('match-tip').textContent = index === 0 ? 'Swipe a stone, or tap two neighbors.' : '';
+  const introduced = mechanicTip(level);
+  if (introduced) {
+    save.tips[introduced] = true;
+    persist();
+    $('match-tip').textContent = MECHANIC_TIPS[introduced];
+  } else $('match-tip').textContent = index === 0 ? 'Swipe a stone, or tap two neighbors.' : '';
   updateMatchHud();
   announce('Level ' + (index + 1) + ', ' + level.name);
   waitThen(() => {
@@ -1766,6 +2067,18 @@ function renderGoals() {
   if (level.ice) {
     const left = countIce(M.board);
     row.appendChild(chip('Frost', left + ' left', left === 0));
+  }
+  if (level.slate) {
+    const left = countLayers(M.slate);
+    row.appendChild(chip('Slate', left + ' left', left === 0));
+  }
+  if (level.buds) {
+    const left = countLayers(M.buds);
+    row.appendChild(chip('Buds', left + ' left', left === 0));
+  }
+  if (level.puffs) {
+    const left = countLayers(M.puffs);
+    row.appendChild(chip('Puffs', left + ' left', left === 0));
   }
 }
 function updateMatchHud() {
@@ -1903,6 +2216,15 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (inside(rr, cc) && board[rr][cc] && board[rr][cc].ice > 0) score += 14;
           }
         }
+        if (level && (level.slate || level.buds || level.puffs)) {
+          for (const [dr, dc] of DIRS) {
+            const rr = p.r + dr, cc = p.c + dc;
+            if (!inside(rr, cc)) continue;
+            if (M.slate && M.slate[rr][cc] > 0) score += 18;
+            if (M.buds && M.buds[rr][cc] > 0) score += 16;
+            if (M.puffs && M.puffs[rr][cc] > 0) score += 18;
+          }
+        }
       }
     }
   } finally { swapCells(board, r1, c1, r2, c2); }
@@ -1965,6 +2287,9 @@ function goalLines() {
   if (level.collect) for (const c of level.collect) lines.push(COLORS[c.color].name + ' ' + (M.collected[c.color] || 0) + ' / ' + c.n);
   if (level.jelly) lines.push('Puddles ' + countJelly(M.jelly) + ' left');
   if (level.ice) lines.push('Frost ' + countIce(M.board) + ' left');
+  if (level.slate) lines.push('Slate ' + countLayers(M.slate) + ' left');
+  if (level.buds) lines.push('Buds ' + countLayers(M.buds) + ' left');
+  if (level.puffs) lines.push('Puffs ' + countLayers(M.puffs) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -2017,7 +2342,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -2091,6 +2416,7 @@ function onMatchUp(e) {
 function updateMatch(dt) {
   M.layout = measure($('match-board'));
   updateViews(M, dt);
+  updatePuffViews(M, dt);
   updateFx(M, dt);
   if (M.bannerT > 0) {
     M.bannerT -= dt;
@@ -2118,6 +2444,24 @@ function drawMatch(L) {
   ctx.clearRect(0, 0, L.size, L.size);
   if (M.shake) ctx.translate((Math.random() - 0.5) * M.shake, (Math.random() - 0.5) * M.shake);
   drawBoardChrome(ctx, L);
+  if (M.holes) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.holes[r][c]) fillCell(ctx, L, r, c, '#100c20');
+  }
+  if (M.slate) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.slate[r][c] > 0) {
+      drawSlate(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.slate[r][c]);
+    }
+  }
+  if (M.buds) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.buds[r][c] > 0) {
+      drawBud(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell);
+    }
+  }
+  if (M.puffViews) {
+    for (const v of M.puffViews.values()) {
+      drawPuff(ctx, L.origin + v.x * L.cell + L.cell / 2, L.origin + v.y * L.cell + L.cell / 2, L.cell, v.layers, v.alpha);
+    }
+  }
   if (M.jelly) {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.jelly[r][c] > 0) {
       fillCell(ctx, L, r, c, M.jelly[r][c] >= 2 ? 'rgba(40, 200, 160, 0.38)' : 'rgba(70, 220, 180, 0.24)');
@@ -2247,6 +2591,59 @@ function runSelfTest() {
     let filled = 0;
     for (let r = 0; r < 8; r++) if (gb[r][0]) filled++;
     check('gravity', gb[7][0] && gb[7][0].id === fid && filled === 8, 'filled ' + filled);
+    M.slate = blankGrid();
+    M.slate[4][0] = 1;
+    const slb = emptyGrid();
+    const slg = makeGem(1);
+    const slid = slg.id;
+    slb[0][0] = slg;
+    applyGravity(slb, 4);
+    check('slate blocks fall', slb[3][0] && slb[3][0].id === slid && slb[4][0] == null && slb[7][0], 'row3 ' + (slb[3][0] && slb[3][0].id));
+    M.slate = null;
+    M.holes = blankGrid();
+    M.holes[4][0] = 1;
+    const hb = emptyGrid();
+    const hg = makeGem(2);
+    const hid = hg.id;
+    hb[0][0] = hg;
+    applyGravity(hb, 4);
+    let holeFilled = 0;
+    for (let r = 0; r < 8; r++) if (hb[r][0]) holeFilled++;
+    check('hole falls through', hb[7][0] && hb[7][0].id === hid && hb[4][0] == null && holeFilled === 7, 'filled ' + holeFilled);
+    M.holes = null;
+    M.puffs = blankGrid();
+    M.puffIds = blankGrid();
+    M.puffs[2][0] = 1;
+    M.puffIds[2][0] = 99;
+    const puffBoard = emptyGrid();
+    const puffGem = makeGem(1);
+    const puffGemId = puffGem.id;
+    puffBoard[0][0] = puffGem;
+    applyGravity(puffBoard, 4);
+    check('puff falls', M.puffs[7][0] === 1 && M.puffIds[7][0] === 99 && puffBoard[6][0] && puffBoard[6][0].id === puffGemId && puffBoard[7][0] == null, 'row6 ' + (puffBoard[6][0] && puffBoard[6][0].id));
+    M.slate = blankGrid();
+    M.slate[7][1] = 1;
+    M.puffs = blankGrid();
+    M.puffIds = blankGrid();
+    M.puffs[3][1] = 2;
+    M.puffIds[3][1] = 7;
+    const shelf = emptyGrid();
+    applyGravity(shelf, 4);
+    check('puff rests on slate', M.puffs[6][1] === 2 && M.puffIds[6][1] === 7 && shelf[6][1] == null && shelf[5][1], 'puff ' + M.puffs[6][1]);
+    M.slate = null;
+    M.puffs = null;
+    M.puffIds = null;
+    const puffHit = emptyGrid();
+    puffHit[0][0] = makeGem(1); puffHit[0][1] = makeGem(1); puffHit[0][2] = makeGem(1);
+    const puffState = testState(puffHit);
+    puffState.puffs = blankGrid();
+    puffState.puffIds = blankGrid();
+    puffState.puffs[1][1] = 2;
+    puffState.puffIds[1][1] = 5;
+    explodeInto(puffState, new Set(['0,0', '0,1', '0,2']));
+    check('puff chips', puffState.puffs[1][1] === 1 && puffState.puffIds[1][1] === 5);
+    explodeInto(puffState, new Set(['0,0', '0,1', '0,2']));
+    check('puff clears', puffState.puffs[1][1] === 0 && puffState.puffIds[1][1] === 0);
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -2258,7 +2655,13 @@ function runSelfTest() {
     check('goals ok', goalsMetOf({ score: 10, jelly: {}, ice: {}, collect: [{ color: 2, n: 1 }] }, 10, [0, 0, 1, 0, 0, 0], 0, 0));
     check('puddle count', patternCells({ kind: 'bottom', rows: 2 }, 0).length === 16);
     check('frame count', patternCells({ kind: 'frame' }, 0).length === 28);
-    check('level count', LEVELS.length === 22);
+    check('goals slate', !goalsMetOf({ score: 10, slate: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 2, 0));
+    check('goals buds', goalsMetOf({ score: 10, buds: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0));
+    check('goals puffs', !goalsMetOf({ score: 10, puffs: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 2));
+    check('goals puffs clear', goalsMetOf({ score: 10, puffs: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 77);
+    check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
+    check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     let playable = 0;
     for (let i = 0; i < 6; i++) {
       const board = createBoard(LEVELS[i % LEVELS.length]);
@@ -2273,6 +2676,20 @@ function runSelfTest() {
   return out;
 }
 
+function isNativeApp() {
+  try {
+    return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  } catch (e) {
+    return false;
+  }
+}
+function setupNativeShell() {
+  if (!isNativeApp()) return;
+  const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+  const bars = plugins.SystemBars;
+  if (bars && bars.hide) bars.hide().catch(function () {});
+  if (bars && bars.setStyle) bars.setStyle({ style: 'DARK' }).catch(function () {});
+}
 function init() {
   save = loadSave();
   M.fast = FAST;
@@ -2280,7 +2697,14 @@ function init() {
   paintIcons();
   document.querySelectorAll('.mute-btn').forEach((btn) => btn.addEventListener('click', toggleMute));
   $('play-stack').addEventListener('click', () => { unlockAudio(); sfxTap(); startBlock(); });
-  $('play-match').addEventListener('click', () => { unlockAudio(); sfxTap(); showScreen('screen-levels'); });
+  $('play-match').addEventListener('click', () => {
+    unlockAudio();
+    sfxTap();
+    levelPage = pageOf(Math.max(0, save.unlocked - 1));
+    showScreen('screen-levels');
+  });
+  $('level-prev').addEventListener('click', () => { sfxTap(); levelPage--; renderLevels(); });
+  $('level-next').addEventListener('click', () => { sfxTap(); levelPage++; renderLevels(); });
   $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showScreen('screen-help'); });
   $('help-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
   $('level-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
@@ -2308,7 +2732,8 @@ function init() {
   window.addEventListener('pointerdown', () => unlockAudio(), { once: false });
   refreshTitle();
   showScreen('screen-title');
-  if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+  setupNativeShell();
+  if (!isNativeApp() && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   lastFrame = performance.now();
@@ -2344,8 +2769,41 @@ window.__LUMINA = {
     return null;
   },
   preview: () => B.preview,
-  levels: LEVELS.length
+  levels: LEVELS.length,
+  solve: (index) => greedySolve(index)
 };
+
+function pumpUntilSettled() {
+  for (let i = 0; i < 120 && M.phase !== 'idle' && M.phase !== 'win' && M.phase !== 'lose'; i++) tick(0.16);
+}
+function solveReport(extra) {
+  const report = {
+    win: M.phase === 'win',
+    score: M.score,
+    moves: M.moves,
+    jelly: countJelly(M.jelly),
+    ice: countIce(M.board),
+    slate: countLayers(M.slate),
+    buds: countLayers(M.buds),
+    puffs: countLayers(M.puffs)
+  };
+  if (extra) Object.assign(report, extra);
+  return report;
+}
+function greedySolve(index) {
+  startLevel(index);
+  M.fast = true;
+  pumpUntilSettled();
+  for (let step = 0; step < 90; step++) {
+    if (M.phase === 'win' || M.phase === 'lose') return solveReport();
+    if (M.phase !== 'idle') { pumpUntilSettled(); continue; }
+    const hint = findBestMove(M.board);
+    if (!hint) return solveReport({ stuck: true });
+    trySwap(hint.r1, hint.c1, hint.r2, hint.c2);
+    pumpUntilSettled();
+  }
+  return solveReport({ phase: M.phase });
+}
 
 </script>
 </body>

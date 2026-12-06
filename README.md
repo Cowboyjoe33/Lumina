@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 22 gardens.
+- **Glow Match** — swap stones to line up colors, through 77 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 
@@ -32,6 +32,9 @@ There are no ads and no accounts. Scores stay on the phone.
    - **Collect** a number of one color (Ember, Sun, Leaf, Tide, Dusk, or Bloom).
    - **Puddles** sit under stones and clear when you match on them.
    - **Frost** pins a stone. A match next to it, or a special, melts a layer.
+   - **Slate** does not fall. A match next to it, or a special, cracks a layer.
+   - **Buds** open when you match beside them, and a new stone grows there.
+   - **Puffs** fall with the stones. A match next to one clears a layer. A darker puff needs two.
 6. Finish every goal before you run out of moves. You earn 1, 2, or 3 stars from your score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 
@@ -39,9 +42,9 @@ The speaker button turns sound off. That choice is saved too.
 
 ## Play it on a phone
 
-The easiest way is a link. Put this folder online (see below), then open the link in Safari or Chrome.
+The easiest way is a link. Put the `www` folder online (see below), then open the link in Safari or Chrome.
 
-You can also copy the folder onto a computer and double-click `index.html`. That works for a quick try. Adding it to the home screen, and playing with no internet, works after it is online.
+You can also copy the project onto a computer and double-click `www/index.html`. That works for a quick try. Adding it to the home screen, and playing with no internet, works after it is online.
 
 ### Add it to an iPhone home screen
 
@@ -67,32 +70,37 @@ If you update the game later, open the link in the browser once while online so 
 
 ## Put it online
 
-Upload **the whole folder**, not just the web page. These files belong together:
+Upload the **`www` folder**, not the rest of the project. These files belong together:
 
 - `index.html` (the game)
+- `privacy.html` (the privacy policy)
 - `manifest.webmanifest` and `sw.js` (so the home-screen icon can work offline)
 - `icon-192.png` and `icon-512.png` (the icon)
+
+The Android and iOS app projects live next to `www`. They are for the app stores. They are not part of the website.
 
 ### Netlify Drop (simplest)
 
 1. On a computer, go to [https://app.netlify.com/drop](https://app.netlify.com/drop).
 2. Make a free account if it asks.
-3. Drag this folder onto the page.
+3. Drag the `www` folder onto the page.
 4. Netlify gives you a link. Send that link to the phone and open it.
 
 ### GitHub Pages
 
-1. Make a free account at [https://github.com](https://github.com).
-2. Create a new repository and upload these files.
-3. Open the repository **Settings**, then **Pages**.
-4. Set the branch to `main` and the folder to `/ (root)`, then save.
-5. A minute later, the Pages section shows a link ending in `.github.io`. That is the game.
+This repository already publishes the `www` folder. The live game is [https://cowboyjoe33.github.io/Lumina/](https://cowboyjoe33.github.io/Lumina/).
+
+When a change is merged into `main`, GitHub runs `.github/workflows/pages.yml` and updates that link. The privacy policy is on the same site, at `privacy.html`.
 
 ### Vercel
 
 1. Make a free account at [https://vercel.com](https://vercel.com).
-2. Start a new project and import the folder (or the GitHub repository).
-3. Deploy it. Vercel shows a link you can open on the phone.
+2. Start a new project and import this repository.
+3. Set the website folder to `www`, then deploy. Vercel shows a link you can open on the phone.
+
+## App stores
+
+The same game can be built as an Android app and an iPhone app. The steps are in `PUBLISHING.md`. The words and pictures for the store pages are in `STORE_LISTING.md`.
 
 ## If something seems wrong
 

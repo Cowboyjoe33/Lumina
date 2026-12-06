@@ -1,0 +1,56 @@
+# Checks that Lumina compiles as an iPhone app.
+#
+# This build is unsigned and it is made for the iOS Simulator, so it
+# proves the project compiles. It is not the file you upload to the
+# App Store. Signing and uploading are done on a Mac, as described in
+# PUBLISHING.md.
+#
+# A later signed build from GitHub would need these repository secrets.
+# They are not used by this workflow:
+#   APP_STORE_CONNECT_API_KEY_ID
+#   APP_STORE_CONNECT_ISSUER_ID
+#   APP_STORE_CONNECT_API_KEY_BASE64   (the AuthKey .p8 file, base64)
+#   APPLE_TEAM_ID
+
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy the game into the iOS project
+        run: npx cap sync ios
+
+      - name: Build an unsigned simulator app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
