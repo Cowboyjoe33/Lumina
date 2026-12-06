@@ -66,11 +66,11 @@ const table = await page.evaluate(async (tries, fromGarden, toGarden) => {
   const rows = [];
   for (let i = fromGarden - 1; i < last; i++) {
     let wins = 0;
-    const samples = [];
+    let loss = null;
     for (let n = 0; n < tries; n++) {
       const result = window.__LUMINA.solve(i);
       if (result.win) wins++;
-      samples.push(result);
+      else if (!loss) loss = result;
     }
     rows.push({
       garden: i + 1,
@@ -78,7 +78,7 @@ const table = await page.evaluate(async (tries, fromGarden, toGarden) => {
       wins,
       tries,
       rate: wins / tries,
-      last: samples[samples.length - 1]
+      loss
     });
   }
   return rows;
@@ -91,7 +91,7 @@ console.log('garden\twins\trate\tname');
 for (const row of table) {
   const pct = Math.round(row.rate * 100);
   if (row.wins === 0) failed++;
-  const extra = row.wins === 0 ? '\t' + JSON.stringify(row.last) : '';
+  const extra = row.loss ? '\t' + JSON.stringify(row.loss) : '';
   console.log(row.garden + '\t' + row.wins + '/' + row.tries + '\t' + pct + '%\t' + row.name + extra);
 }
 console.log(failed ? ('UNBEATEN ' + failed) : 'ALL BEATABLE');

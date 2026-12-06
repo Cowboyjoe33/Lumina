@@ -187,7 +187,7 @@
       <h1>Lumina</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
-      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 52 gardens.</small></button>
+      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 77 gardens.</small></button>
       <button id="play-help" class="btn btn-ghost" type="button">How to play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
@@ -211,7 +211,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. Some gardens leave gaps. Stones fall through the gaps.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score and your garden stars are saved on this phone. The speaker button turns sound off.</p>
@@ -337,7 +337,8 @@ const LEVELS = window.LUMINA_LEVELS || [];
 const LEVEL_PAGE_SIZE = 20;
 const MECHANIC_TIPS = {
   slate: 'Slate does not fall. Match beside it to crack one layer. Darker slate needs two.',
-  buds: 'Match beside a bud to open it. A new stone grows there.'
+  buds: 'Match beside a bud to open it. A new stone grows there.',
+  puffs: 'Puffs fall with the stones. Match beside a puff to clear one layer. A darker puff needs two.'
 };
 let levelPage = 0;
 const ICON = {
@@ -354,7 +355,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, holes: null, slate: null, buds: null, views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null,
@@ -382,6 +383,14 @@ function blocked(r, c) {
   if (M.holes && M.holes[r] && M.holes[r][c]) return true;
   if (M.slate && M.slate[r] && M.slate[r][c] > 0) return true;
   if (M.buds && M.buds[r] && M.buds[r][c] > 0) return true;
+  if (M.puffs && M.puffs[r] && M.puffs[r][c] > 0) return true;
+  return false;
+}
+function solidAt(state, r, c) {
+  if (!state || !inside(r, c)) return false;
+  if (state.slate && state.slate[r][c] > 0) return true;
+  if (state.buds && state.buds[r][c] > 0) return true;
+  if (state.puffs && state.puffs[r][c] > 0) return true;
   return false;
 }
 function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
@@ -488,7 +497,7 @@ function noteBlastTarget(state, board, clearSet, iceHit, solidHit, enqueue, r, c
   if (!inside(r, c)) return;
   if (state.holes && state.holes[r][c]) return;
   const tk = keyOf(r, c);
-  if ((state.slate && state.slate[r][c] > 0) || (state.buds && state.buds[r][c] > 0)) {
+  if (solidAt(state, r, c)) {
     solidHit.add(tk);
     return;
   }
@@ -514,9 +523,20 @@ function breakSolids(state, keys) {
       }
       spark(state, r, c);
       n++;
+    } else if (state.puffs && state.puffs[r][c] > 0) {
+      state.puffs[r][c] -= 1;
+      if (state.puffs[r][c] <= 0) {
+        state.puffs[r][c] = 0;
+        if (state.puffIds) state.puffIds[r][c] = 0;
+      }
+      spark(state, r, c);
+      n++;
     }
   }
-  if (n && state === M) sfxIce();
+  if (n && state === M) {
+    sfxIce();
+    syncPuffViews();
+  }
 }
 function explodeInto(state, clearSet) {
   const board = state.board;
@@ -564,7 +584,7 @@ function explodeInto(state, clearSet) {
       if (!inside(t.r, t.c)) continue;
       if (state.holes && state.holes[t.r][t.c]) continue;
       const tk = keyOf(t.r, t.c);
-      if ((state.slate && state.slate[t.r][t.c] > 0) || (state.buds && state.buds[t.r][t.c] > 0)) {
+      if (solidAt(state, t.r, t.c)) {
         solidHit.add(tk);
         continue;
       }
@@ -601,7 +621,7 @@ function explodeInto(state, clearSet) {
     for (const [dr, dc] of DIRS) {
       const rr = r + dr, cc = c + dc;
       if (!inside(rr, cc)) continue;
-      if ((state.slate && state.slate[rr][cc] > 0) || (state.buds && state.buds[rr][cc] > 0)) solidHit.add(keyOf(rr, cc));
+      if (solidAt(state, rr, cc)) solidHit.add(keyOf(rr, cc));
     }
   }
   breakSolids(state, solidHit);
@@ -681,14 +701,26 @@ function consume(state, clearSet, spawnMap) {
 
 function settleOpenRows(board, c, rows, colorCount) {
   const n = Math.max(1, colorCount || 4);
-  const gems = [];
+  const items = [];
   for (let i = rows.length - 1; i >= 0; i--) {
-    const g = board[rows[i]][c];
-    if (g) gems.push(g);
+    const r = rows[i];
+    if (M.puffs && M.puffs[r][c] > 0) items.push({ type: 'puff', layers: M.puffs[r][c], id: M.puffIds ? M.puffIds[r][c] : 0 });
+    else if (board[r][c]) items.push({ type: 'gem', g: board[r][c] });
   }
-  for (const r of rows) board[r][c] = null;
-  for (let i = 0; i < gems.length; i++) board[rows[rows.length - 1 - i]][c] = gems[i];
-  const empties = rows.length - gems.length;
+  for (const r of rows) {
+    board[r][c] = null;
+    if (M.puffs) M.puffs[r][c] = 0;
+    if (M.puffIds) M.puffIds[r][c] = 0;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const r = rows[rows.length - 1 - i];
+    const item = items[i];
+    if (item.type === 'puff') {
+      M.puffs[r][c] = item.layers;
+      if (M.puffIds) M.puffIds[r][c] = item.id;
+    } else board[r][c] = item.g;
+  }
+  const empties = rows.length - items.length;
   for (let i = 0; i < empties; i++) {
     const g = makeGem(randColor(n));
     g.spawnFrom = rows[i] - empties;
@@ -708,6 +740,7 @@ function applyGravity(board, colorCount) {
     }
     if (open.length) settleOpenRows(board, c, open, colorCount);
   }
+  if (M.puffViews) syncPuffViews();
 }
 
 function swapCells(board, r1, c1, r2, c2) {
@@ -832,19 +865,20 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
   if (level.ice && iceLeft > 0) return false;
   if (level.slate && (slateLeft || 0) > 0) return false;
   if (level.buds && (budLeft || 0) > 0) return false;
+  if (level.puffs && (puffLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -999,11 +1033,35 @@ function updateViews(state, dt) {
   }
   for (const id of dead) state.views.delete(id);
 }
+function updatePuffViews(state, dt) {
+  if (!state.puffViews) return;
+  const t = Math.min(1, dt * (state.fast ? 30 : 12));
+  const popMul = state.fast ? 2.4 : 1;
+  const dead = [];
+  for (const v of state.puffViews.values()) {
+    v.x += (v.tx - v.x) * t;
+    v.y += (v.ty - v.y) * t;
+    if (Math.abs(v.x - v.tx) < 0.01) v.x = v.tx;
+    if (Math.abs(v.y - v.ty) < 0.01) v.y = v.ty;
+    if (v.popping) {
+      v.popAge += dt * popMul;
+      v.alpha = Math.max(0, 1 - v.popAge / 0.22);
+      if (v.popAge >= 0.22) dead.push(v.id);
+    }
+  }
+  for (const id of dead) state.puffViews.delete(id);
+}
 function settled(state) {
   for (const v of state.views.values()) {
     if (v.popping) return false;
     if (Math.abs(v.x - v.tx) > 0.02 || Math.abs(v.y - v.ty) > 0.02) return false;
     if (v.scale < 0.98) return false;
+  }
+  if (state.puffViews) {
+    for (const v of state.puffViews.values()) {
+      if (v.popping) return false;
+      if (Math.abs(v.x - v.tx) > 0.02 || Math.abs(v.y - v.ty) > 0.02) return false;
+    }
   }
   return true;
 }
@@ -1014,6 +1072,13 @@ function snap(state) {
     else { v.x = v.tx; v.y = v.ty; if (v.scale < 1) v.scale = 1; v.alpha = 1; }
   }
   for (const id of dead) state.views.delete(id);
+  if (!state.puffViews) return;
+  const puffDead = [];
+  for (const v of state.puffViews.values()) {
+    if (v.popping) puffDead.push(v.id);
+    else { v.x = v.tx; v.y = v.ty; v.alpha = 1; }
+  }
+  for (const id of puffDead) state.puffViews.delete(id);
 }
 
 function pathRound(ctx, x, y, w, h, r) {
@@ -1202,6 +1267,26 @@ function drawBud(ctx, x, y, cell) {
   ctx.beginPath();
   ctx.ellipse(-cell * 0.05, -cell * 0.08, cell * 0.07, cell * 0.1, -0.5, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+}
+function drawPuff(ctx, x, y, cell, layers, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.fillStyle = layers >= 2 ? '#c45a12' : '#f2b43a';
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.02, cell * (layers >= 2 ? 0.3 : 0.26), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = layers >= 2 ? '#8a3c08' : '#ffe7a8';
+  ctx.beginPath();
+  ctx.arc(-cell * 0.08, -cell * 0.06, cell * 0.08, 0, Math.PI * 2);
+  ctx.arc(cell * 0.09, -cell * 0.02, cell * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = layers >= 2 ? 'rgba(70, 28, 6, 0.7)' : 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = Math.max(1.2, cell * 0.045);
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.02, cell * 0.18, 0.4, 2.4);
+  ctx.stroke();
   ctx.restore();
 }
 function drawPuddle(ctx, x, y, cell, layers) {
@@ -1843,12 +1928,53 @@ function applyIce(board, level, index) {
   const layers = level.ice.layers || 1;
   for (const p of patternCells(level.ice, index)) if (board[p.r][p.c]) board[p.r][p.c].ice = layers;
 }
+function paintPuffs(spec, index) {
+  const grid = blankGrid();
+  const ids = blankGrid();
+  if (!spec) return { grid, ids };
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+    ids[p.r][p.c] = nextId++;
+  }
+  return { grid, ids };
+}
+function syncPuffViews() {
+  if (!M.puffViews) M.puffViews = new Map();
+  const alive = new Set();
+  if (M.puffs && M.puffIds) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if (M.puffs[r][c] > 0 && M.puffIds[r][c]) {
+        const id = M.puffIds[r][c];
+        alive.add(id);
+        let v = M.puffViews.get(id);
+        if (!v) {
+          M.puffViews.set(id, {
+            id, layers: M.puffs[r][c], x: c, y: r, tx: c, ty: r,
+            alpha: 1, popping: false, popAge: 0
+          });
+        } else if (!v.popping) {
+          v.tx = c;
+          v.ty = r;
+          v.layers = M.puffs[r][c];
+        }
+      }
+    }
+  }
+  for (const [id, v] of M.puffViews) {
+    if (!alive.has(id) && !v.popping) { v.popping = true; v.popAge = 0; }
+  }
+}
 function pageOf(index) { return Math.max(0, Math.floor(index / LEVEL_PAGE_SIZE)); }
 function levelPageCount() { return Math.max(1, Math.ceil(LEVELS.length / LEVEL_PAGE_SIZE)); }
 function mechanicTip(level) {
   if (!save.tips) save.tips = {};
   if (level.slate && !save.tips.slate) return 'slate';
   if (level.buds && !save.tips.buds) return 'buds';
+  if (level.puffs && !save.tips.puffs) return 'puffs';
   return '';
 }
 function startLevel(index) {
@@ -1860,9 +1986,15 @@ function startLevel(index) {
   M.holes = null;
   M.slate = null;
   M.buds = null;
+  M.puffs = null;
+  M.puffIds = null;
+  M.puffViews = new Map();
   M.holes = paintMask(level.holes, index, false);
   M.slate = paintMask(level.slate, index, true);
   M.buds = paintMask(level.buds, index, false);
+  const paintedPuffs = paintPuffs(level.puffs, index);
+  M.puffs = paintedPuffs.grid;
+  M.puffIds = paintedPuffs.ids;
   M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
@@ -1891,6 +2023,7 @@ function startLevel(index) {
   M.colorCount = level.colors;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.board[r][c]) M.board[r][c].spawnFrom = r - (FAST ? 1 : 8);
   syncTargets(M);
+  syncPuffViews();
   showScreen('screen-match');
   $('match-title').textContent = 'Level ' + (index + 1) + ' · ' + level.name;
   const introduced = mechanicTip(level);
@@ -1942,6 +2075,10 @@ function renderGoals() {
   if (level.buds) {
     const left = countLayers(M.buds);
     row.appendChild(chip('Buds', left + ' left', left === 0));
+  }
+  if (level.puffs) {
+    const left = countLayers(M.puffs);
+    row.appendChild(chip('Puffs', left + ' left', left === 0));
   }
 }
 function updateMatchHud() {
@@ -2079,12 +2216,13 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (inside(rr, cc) && board[rr][cc] && board[rr][cc].ice > 0) score += 14;
           }
         }
-        if (level && (level.slate || level.buds)) {
+        if (level && (level.slate || level.buds || level.puffs)) {
           for (const [dr, dc] of DIRS) {
             const rr = p.r + dr, cc = p.c + dc;
             if (!inside(rr, cc)) continue;
             if (M.slate && M.slate[rr][cc] > 0) score += 18;
             if (M.buds && M.buds[rr][cc] > 0) score += 16;
+            if (M.puffs && M.puffs[rr][cc] > 0) score += 18;
           }
         }
       }
@@ -2151,6 +2289,7 @@ function goalLines() {
   if (level.ice) lines.push('Frost ' + countIce(M.board) + ' left');
   if (level.slate) lines.push('Slate ' + countLayers(M.slate) + ' left');
   if (level.buds) lines.push('Buds ' + countLayers(M.buds) + ' left');
+  if (level.puffs) lines.push('Puffs ' + countLayers(M.puffs) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -2203,7 +2342,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -2277,6 +2416,7 @@ function onMatchUp(e) {
 function updateMatch(dt) {
   M.layout = measure($('match-board'));
   updateViews(M, dt);
+  updatePuffViews(M, dt);
   updateFx(M, dt);
   if (M.bannerT > 0) {
     M.bannerT -= dt;
@@ -2315,6 +2455,11 @@ function drawMatch(L) {
   if (M.buds) {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.buds[r][c] > 0) {
       drawBud(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell);
+    }
+  }
+  if (M.puffViews) {
+    for (const v of M.puffViews.values()) {
+      drawPuff(ctx, L.origin + v.x * L.cell + L.cell / 2, L.origin + v.y * L.cell + L.cell / 2, L.cell, v.layers, v.alpha);
     }
   }
   if (M.jelly) {
@@ -2466,6 +2611,39 @@ function runSelfTest() {
     for (let r = 0; r < 8; r++) if (hb[r][0]) holeFilled++;
     check('hole falls through', hb[7][0] && hb[7][0].id === hid && hb[4][0] == null && holeFilled === 7, 'filled ' + holeFilled);
     M.holes = null;
+    M.puffs = blankGrid();
+    M.puffIds = blankGrid();
+    M.puffs[2][0] = 1;
+    M.puffIds[2][0] = 99;
+    const puffBoard = emptyGrid();
+    const puffGem = makeGem(1);
+    const puffGemId = puffGem.id;
+    puffBoard[0][0] = puffGem;
+    applyGravity(puffBoard, 4);
+    check('puff falls', M.puffs[7][0] === 1 && M.puffIds[7][0] === 99 && puffBoard[6][0] && puffBoard[6][0].id === puffGemId && puffBoard[7][0] == null, 'row6 ' + (puffBoard[6][0] && puffBoard[6][0].id));
+    M.slate = blankGrid();
+    M.slate[7][1] = 1;
+    M.puffs = blankGrid();
+    M.puffIds = blankGrid();
+    M.puffs[3][1] = 2;
+    M.puffIds[3][1] = 7;
+    const shelf = emptyGrid();
+    applyGravity(shelf, 4);
+    check('puff rests on slate', M.puffs[6][1] === 2 && M.puffIds[6][1] === 7 && shelf[6][1] == null && shelf[5][1], 'puff ' + M.puffs[6][1]);
+    M.slate = null;
+    M.puffs = null;
+    M.puffIds = null;
+    const puffHit = emptyGrid();
+    puffHit[0][0] = makeGem(1); puffHit[0][1] = makeGem(1); puffHit[0][2] = makeGem(1);
+    const puffState = testState(puffHit);
+    puffState.puffs = blankGrid();
+    puffState.puffIds = blankGrid();
+    puffState.puffs[1][1] = 2;
+    puffState.puffIds[1][1] = 5;
+    explodeInto(puffState, new Set(['0,0', '0,1', '0,2']));
+    check('puff chips', puffState.puffs[1][1] === 1 && puffState.puffIds[1][1] === 5);
+    explodeInto(puffState, new Set(['0,0', '0,1', '0,2']));
+    check('puff clears', puffState.puffs[1][1] === 0 && puffState.puffIds[1][1] === 0);
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -2479,8 +2657,11 @@ function runSelfTest() {
     check('frame count', patternCells({ kind: 'frame' }, 0).length === 28);
     check('goals slate', !goalsMetOf({ score: 10, slate: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 2, 0));
     check('goals buds', goalsMetOf({ score: 10, buds: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0));
-    check('level count', LEVELS.length === 52);
-    check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps');
+    check('goals puffs', !goalsMetOf({ score: 10, puffs: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 2));
+    check('goals puffs clear', goalsMetOf({ score: 10, puffs: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 77);
+    check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
+    check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     let playable = 0;
     for (let i = 0; i < 6; i++) {
       const board = createBoard(LEVELS[i % LEVELS.length]);
@@ -2595,20 +2776,33 @@ window.__LUMINA = {
 function pumpUntilSettled() {
   for (let i = 0; i < 120 && M.phase !== 'idle' && M.phase !== 'win' && M.phase !== 'lose'; i++) tick(0.16);
 }
+function solveReport(extra) {
+  const report = {
+    win: M.phase === 'win',
+    score: M.score,
+    moves: M.moves,
+    jelly: countJelly(M.jelly),
+    ice: countIce(M.board),
+    slate: countLayers(M.slate),
+    buds: countLayers(M.buds),
+    puffs: countLayers(M.puffs)
+  };
+  if (extra) Object.assign(report, extra);
+  return report;
+}
 function greedySolve(index) {
   startLevel(index);
   M.fast = true;
   pumpUntilSettled();
   for (let step = 0; step < 90; step++) {
-    if (M.phase === 'win') return { win: true, score: M.score, moves: M.moves };
-    if (M.phase === 'lose') return { win: false, score: M.score, moves: M.moves };
+    if (M.phase === 'win' || M.phase === 'lose') return solveReport();
     if (M.phase !== 'idle') { pumpUntilSettled(); continue; }
     const hint = findBestMove(M.board);
-    if (!hint) return { win: false, score: M.score, moves: M.moves, stuck: true };
+    if (!hint) return solveReport({ stuck: true });
     trySwap(hint.r1, hint.c1, hint.r2, hint.c2);
     pumpUntilSettled();
   }
-  return { win: M.phase === 'win', score: M.score, moves: M.moves, phase: M.phase };
+  return solveReport({ phase: M.phase });
 }
 
 </script>

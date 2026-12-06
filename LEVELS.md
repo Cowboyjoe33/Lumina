@@ -16,9 +16,10 @@ Each garden is one object:
 | `ice` | no | Frost on a stone. A nearby match, or a special, melts one layer. |
 | `slate` | no | A rock that does not fall. A nearby match, or a special, cracks one layer. Darker slate (`layers: 2`) takes two hits. Clearing it is part of the goal. |
 | `buds` | no | A closed bud. A nearby match, or a special, opens it and a new stone grows there. Opening every bud is part of the goal. |
+| `puffs` | no | A seed puff in a cell. It falls with the stones. A nearby match, or a special, clears one layer. A darker puff (`layers: 2`) takes two hits. Clearing every puff is part of the goal. Puffs are not placed on holes, slate, or buds. |
 | `holes` | no | Cells that are not part of the board. Stones fall through them. This is how a garden gets a shape. |
 
-`jelly`, `ice`, `slate`, `buds`, and `holes` use a `kind`:
+`jelly`, `ice`, `slate`, `buds`, `puffs`, and `holes` use a `kind`:
 
 - `bottom` with `rows` — that many rows along the bottom.
 - `checker` with `from` — a checker pattern from that row down.
@@ -34,9 +35,9 @@ Each garden is one object:
 - `plus` — the four corner blocks are missing. Holes only.
 - `center` — the middle four cells are missing. Holes only.
 
-`layers` is 1 or 2. Buds do not use layers. Holes do not use layers.
+`layers` is 1 or 2. Puffs use layers. Buds do not use layers. Holes do not use layers.
 
-The first time a player meets slate, and the first time they meet a bud, the game shows a one-line tip and remembers that on the phone. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
+The first time a player meets slate, the first time they meet a bud, and the first time they meet a puff, the game shows a one-line tip and remembers that on the phone. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
 
 ## Check that a garden can be beaten
 
@@ -50,6 +51,6 @@ The tool plays every garden several times with the same greedy hint the game off
 
 The tool needs the `puppeteer-core` package and Chrome. If Chrome is not on the default path, set `CHROME` to the browser program.
 
-A 12-play check of all 52 gardens found every one beatable. In that check the new gardens (23–52) won at least 9 of 12 tries. Night Buds and Garden Wall were the tightest of the new set, at 9 of 12. Re-run the tool after you add gardens.
+A 12-play check of gardens 1–52 found every one beatable. In that check the gardens 23–52 won at least 9 of 12 tries. Night Buds and Garden Wall were the tightest of that set, at 9 of 12. A later 12-play check of gardens 53–77 also found every one beatable. Those gardens won at least 10 of 12. Bud Shelf and High Drift were the tightest of that set, at 10 of 12. Re-run the tool after you add gardens.
 
 After `www/levels.js` changes, the website and the phone apps both pick them up. GitHub Pages publishes `www`. The Android and iOS builds copy `www` when they run. Do not bump the store version for a garden batch unless you are shipping a new store build on purpose.
