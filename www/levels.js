@@ -1,4 +1,5 @@
-/* Lumina gardens. Add new gardens at the end. See LEVELS.md. */
+/* Lumina gardens. Add new gardens at the end. See LEVELS.md.
+   A new obstacle field also needs a pop-up entry. LEVELS.md explains how. */
 window.LUMINA_LEVELS = [
   { name: 'First Glow', moves: 25, score: 400, s2: 900, s3: 1500, colors: 4 },
   { name: 'Warm Stones', moves: 22, score: 850, s2: 1400, s3: 2100, colors: 4 },

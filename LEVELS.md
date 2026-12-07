@@ -38,7 +38,29 @@ Each garden is one object:
 
 `layers` is 1 or 2. Puffs use layers. Wicks use layers. Buds do not use layers. Holes do not use layers.
 
-The first time a player meets slate, the first time they meet a bud, the first time they meet a puff, and the first time they meet a wick, the game shows a one-line tip and remembers that on the phone. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
+The first time a player reaches a garden that uses a challenge they have not seen, the game shows a small pop-up before play. It has a title, a picture, one or two plain sentences, and a Got it button. The phone remembers that challenge. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
+
+These challenges already have a pop-up: color goals (`collect`), puddles (`jelly`), frost (`ice`), gaps (`holes`), slate, buds, puffs, and wicks. The words live in `MECHANIC_INTROS` in `www/index.html`. The game decides what to show by looking at the fields on the garden. You do not list gardens by hand.
+
+## When you add a new obstacle
+
+If a new garden uses a **new** top-level field (a new obstacle or a new goal), add one entry to `MECHANIC_INTROS` in `www/index.html` in the same change. Future batches only need that one entry. Do not rename an existing `key`. Players who already tapped Got it for that key will not see it again.
+
+```javascript
+{
+  key: 'vines',
+  title: 'Vines',
+  lines: [
+    'One or two short sentences about what this is.',
+    'One sentence about what the player should do.'
+  ],
+  draw: (ctx, x, y) => { /* a small picture, using the draw helpers already in index.html */ }
+}
+```
+
+`key` must be the field name on the garden, such as `vines: { kind: 'box', ... }`. `lines` is one or two sentences a kid or an adult can read. `draw` paints the picture in the pop-up. Basic garden fields do not need an entry: `name`, `moves`, `score`, `s2`, `s3`, and `colors`.
+
+The page self-test fails if a garden has any other field that is missing from `MECHANIC_INTROS`. A note in this file is not enough. Players see the pop-up, not this file.
 
 ## Check that a garden can be beaten
 

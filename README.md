@@ -9,6 +9,8 @@ There are no ads and no accounts. Scores stay on the phone.
 
 ## How to play
 
+The first time you open Lumina, a few cards show the goal and the controls. Skip them if you want. The **How to Play** button on the title screen shows the cards again. The first time a garden uses a new challenge, a short note pops up and explains what to do.
+
 ### Stone Stack
 
 1. Tap **Stone Stack** on the title screen.

@@ -139,8 +139,15 @@
   .lvl .stars i.on { color: #ffd56a; }
   .lvl.locked { opacity: .42; background: rgba(255,255,255,.06); }
   .overlay {
-    position: absolute; inset: 0; z-index: 50; background: rgba(8,6,20,.72);
+    position: absolute; inset: 0; z-index: 50; background: rgba(8,6,20,.78);
     display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .overlay.solid {
+    background:
+      radial-gradient(120% 55% at 50% -10%, #3c2d78 0%, transparent 55%),
+      radial-gradient(80% 45% at 110% 100%, #1a4e72 0%, transparent 50%),
+      radial-gradient(70% 40% at -10% 80%, #5a2a4c 0%, transparent 46%),
+      #140f2c;
   }
   .overlay[hidden] { display: none !important; }
   .card {
@@ -151,6 +158,28 @@
   .card h2 { margin: 0 0 6px; font-size: 28px; }
   .card p { margin: 6px 0; color: #efe8ff; }
   .card .btn { margin-top: 8px; }
+  .sheet {
+    width: min(100%, 380px); max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y; overscroll-behavior: contain; padding: 16px 16px 12px;
+  }
+  .sheet h2 { font-size: clamp(22px, 6.2vw, 28px); }
+  .sheet p { font-size: 16px; line-height: 1.4; }
+  .sheet .btn { min-height: 48px; }
+  .coach-art {
+    display: block; width: 260px; height: 96px; max-width: 100%; margin: 0 auto 8px;
+    background: rgba(7, 5, 22, 0.35); border-radius: 18px; border: 1px solid rgba(255,255,255,.12);
+  }
+  .coach-art.icon { width: 132px; height: 100px; }
+  .dots { display: flex; gap: 7px; justify-content: center; margin: 10px 0 2px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); display: block; }
+  .dots i.on { background: #ffe08a; }
+  .pair { display: flex; gap: 8px; }
+  .pair .btn { flex: 1; width: auto; margin-top: 8px; }
+  .quiet-row { display: flex; justify-content: center; gap: 4px; }
+  .quiet {
+    background: transparent; border: 0; box-shadow: none; color: #d9d0ff;
+    min-height: 40px; width: auto; padding: 6px 10px; font-size: 15px;
+  }
   .big-score { font-size: 42px; font-weight: 800; margin: 4px 0; color: white; }
   .stars-row { font-size: 42px; letter-spacing: 4px; margin: 8px 0; }
   .stars-row i { font-style: normal; color: rgba(255,255,255,.22); display: inline-block; }
@@ -167,10 +196,18 @@
     .g { width: 28px; height: 28px; }
     .tray { height: 100px; }
     .btn { min-height: 56px; }
+    .sheet h2 { font-size: 22px; }
+    .coach-art { width: 220px; height: 80px; }
+    .coach-art.icon { width: 116px; height: 88px; }
   }
   @media (max-height: 560px) {
     .logo-gems { display: none; }
     .tray { height: 86px; }
+    .overlay { padding: 8px; }
+    .sheet { padding: 12px 12px 8px; }
+    .sheet p { font-size: 15px; margin: 4px 0; }
+    .coach-art { width: 200px; height: 68px; }
+    .coach-art.icon { width: 104px; height: 78px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .g, .stars-row i.on, .pop { animation: none; }
@@ -188,7 +225,7 @@
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
       <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 102 gardens.</small></button>
-      <button id="play-help" class="btn btn-ghost" type="button">How to play</button>
+      <button id="play-help" class="btn btn-ghost" type="button">How to Play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
       <p class="fine"><a href="privacy.html">Privacy</a></p>
@@ -215,6 +252,7 @@
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score and your garden stars are saved on this phone. The speaker button turns sound off.</p>
+      <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
   </section>
   <section id="screen-block" class="screen">
@@ -335,12 +373,124 @@ const SHAPES = [
 ];
 const LEVELS = window.LUMINA_LEVELS || [];
 const LEVEL_PAGE_SIZE = 20;
-const MECHANIC_TIPS = {
-  slate: 'Slate does not fall. Match beside it to crack one layer. Darker slate needs two.',
-  buds: 'Match beside a bud to open it. A new stone grows there.',
-  puffs: 'Puffs fall with the stones. Match beside a puff to clear one layer. A darker puff needs two.',
-  wicks: 'A wick does not fall. Match beside it and the whole connected wick burns one layer. A darker wick needs two.'
-};
+/* First-time pop-ups. `key` must match a garden field. See LEVELS.md. */
+const MECHANIC_INTROS = [
+  {
+    key: 'collect',
+    title: 'Color goals',
+    lines: [
+      'This garden asks you to collect stones of one color.',
+      'Match that color and the goal at the top counts them.'
+    ],
+    draw: (ctx, x, y) => drawGem(ctx, x, y, 70, 0, null, 1, 1)
+  },
+  {
+    key: 'jelly',
+    title: 'Puddles',
+    lines: [
+      'Puddles sit under the stones. Match on a puddle to clear it.',
+      'A darker puddle needs two matches.'
+    ],
+    draw: (ctx, x, y) => drawPuddle(ctx, x, y - 6, 72, 2)
+  },
+  {
+    key: 'ice',
+    title: 'Frost',
+    lines: [
+      'Frost pins a stone, so it cannot slide.',
+      'Match next to it, or hit it with a special stone, and one layer melts.'
+    ],
+    draw: (ctx, x, y) => { drawGem(ctx, x, y, 64, 3, null, 1, 1); drawIce(ctx, x, y, 78, 1, 1); }
+  },
+  {
+    key: 'holes',
+    title: 'Gaps',
+    lines: [
+      'This garden has gaps. Stones fall through the empty squares.',
+      'The board is a shape, not a full square.'
+    ],
+    draw: (ctx, x, y) => drawGapIcon(ctx, x, y)
+  },
+  {
+    key: 'slate',
+    title: 'Slate',
+    lines: [
+      'Slate does not fall. Match beside it to crack one layer.',
+      'A darker slate needs two hits. Clear every slate to finish.'
+    ],
+    draw: (ctx, x, y) => { drawSlate(ctx, x - 24, y, 52, 1); drawSlate(ctx, x + 26, y, 58, 2); }
+  },
+  {
+    key: 'buds',
+    title: 'Buds',
+    lines: [
+      'Match beside a bud and it opens. A new stone grows there.',
+      'Open every bud to finish the garden.'
+    ],
+    draw: (ctx, x, y) => drawBud(ctx, x, y, 78)
+  },
+  {
+    key: 'puffs',
+    title: 'Puffs',
+    lines: [
+      'Puffs fall with the stones. Match beside a puff to clear one layer.',
+      'A darker puff needs two hits. Clear every puff to finish.'
+    ],
+    draw: (ctx, x, y) => { drawPuff(ctx, x - 26, y, 58, 1, 1); drawPuff(ctx, x + 28, y, 64, 2, 1); }
+  },
+  {
+    key: 'wicks',
+    title: 'Wicks',
+    lines: [
+      'A wick does not fall. Match beside any part of it.',
+      'The whole connected wick burns one layer. A darker wick needs two burns.'
+    ],
+    draw: (ctx, x, y) => drawWick(ctx, x, y, 78, 2, { left: true, right: true, up: false, down: false })
+  }
+];
+const TUTORIAL = [
+  {
+    title: 'Welcome to Lumina',
+    art: 'welcome',
+    lines: [
+      'Lumina is a little puzzle you can play alone.',
+      'There are two games. Stone Stack fits pieces. Glow Match lines up colors.'
+    ]
+  },
+  {
+    title: 'Stone Stack',
+    art: 'stack',
+    lines: [
+      'Drag a piece from the bottom onto the board. It floats above your finger so you can see the spot.',
+      'Fill a whole row or a whole column and those stones clear.'
+    ]
+  },
+  {
+    title: 'Glow Match',
+    art: 'match',
+    lines: [
+      'Swipe a stone into a neighbor. Or tap one stone, then tap the one beside it.',
+      'Line up 3 of the same color. They clear, stones fall, and new ones drop in.'
+    ]
+  },
+  {
+    title: 'Finish the garden',
+    art: 'goals',
+    lines: [
+      'Each garden has goals, like a score to reach. Finish them before your moves run out.',
+      'You earn stars from your score. Clearing a garden opens the next one.'
+    ]
+  },
+  {
+    title: 'You are ready',
+    art: 'ready',
+    lines: [
+      'Wait a moment and a hint glows. If something new shows up, a note will explain it.',
+      'The speaker button turns sound off. You can open How to Play any time.'
+    ]
+  }
+];
+const LEVEL_BASICS = { name: 1, moves: 1, score: 1, s2: 1, s3: 1, colors: 1 };
 let levelPage = 0;
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 L8 12 L14.5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1406,6 +1556,68 @@ function drawBoardChrome(ctx, L) {
   }
 }
 
+function prepArt(canvas, w, h) {
+  const dpr = 2;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+function drawGapIcon(ctx, x, y) {
+  const s = 22;
+  const gap = 6;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const px = x + (c - 1) * (s + gap);
+    const py = y + (r - 1) * (s + gap);
+    const empty = (r === 0 || r === 2) && (c === 0 || c === 2);
+    pathRound(ctx, px - s / 2, py - s / 2, s, s, 5);
+    ctx.fillStyle = empty ? '#100c20' : 'rgba(255,255,255,0.14)';
+    ctx.fill();
+    if (!empty) drawGem(ctx, px, py, s * 1.2, (r + c) % 5, null, 1, 1);
+  }
+}
+function paintTutorialArt(canvas, kind) {
+  const ctx = prepArt(canvas, 260, 96);
+  if (kind === 'welcome') {
+    for (let i = 0; i < 6; i++) drawGem(ctx, 30 + i * 40, 48, 42, i, null, 1, 1);
+  } else if (kind === 'stack') {
+    for (let c = 0; c < 5; c++) {
+      pathRound(ctx, 18 + c * 46, 50, 40, 40, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fill();
+      drawGem(ctx, 38 + c * 46, 70, 32, 2, null, 1, 1);
+    }
+    drawGem(ctx, 100, 34, 28, 1, null, 1, 1);
+    drawGem(ctx, 128, 34, 28, 1, null, 1, 1);
+  } else if (kind === 'match') {
+    drawGem(ctx, 70, 48, 48, 0, null, 1, 1);
+    drawGem(ctx, 130, 48, 48, 0, null, 1, 1);
+    drawGem(ctx, 190, 48, 48, 0, null, 1, 1);
+  } else if (kind === 'goals') {
+    ctx.font = '800 42px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffd15c';
+    ctx.fillText('★★', 108, 50);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillText('★', 176, 50);
+  } else if (kind === 'ready') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(130, 48, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawGem(ctx, 130, 48, 46, 4, null, 1, 1);
+  }
+}
+function paintMechanicIcon(canvas, intro) {
+  const ctx = prepArt(canvas, 132, 100);
+  if (intro && typeof intro.draw === 'function') intro.draw(ctx, 66, 52);
+}
 function unlockAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -1463,7 +1675,7 @@ function sfxIce() { beep(980, 0.05, 'sine', 0.1); }
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 function loadSave() {
-  const base = { best: 0, mute: false, unlocked: 1, levels: {}, tips: {} };
+  const base = { best: 0, mute: false, unlocked: 1, levels: {}, tips: {}, tutorial: false };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
@@ -1481,7 +1693,8 @@ function loadSave() {
       mute: !!data.mute,
       unlocked: Math.min(LEVELS.length, Math.max(1, unlocked)),
       levels,
-      tips: data.tips && typeof data.tips === 'object' ? data.tips : {}
+      tips: data.tips && typeof data.tips === 'object' ? data.tips : {},
+      tutorial: !!data.tutorial
     };
   } catch (e) { return base; }
 }
@@ -1519,15 +1732,47 @@ function setAppHeight() {
   document.documentElement.style.setProperty('--app-h', h + 'px');
   B.trayDirty = true;
 }
-function hideOverlay() { const ov = $('overlay'); ov.hidden = true; ov.innerHTML = ''; }
+function setScreensInert(on) {
+  document.querySelectorAll('.screen').forEach((s) => {
+    if (on) s.setAttribute('inert', '');
+    else s.removeAttribute('inert');
+  });
+}
+function hideOverlay() {
+  const ov = $('overlay');
+  ov.hidden = true;
+  ov.innerHTML = '';
+  ov.classList.remove('solid');
+  setScreensInert(false);
+}
 function openCard(build) {
   const ov = $('overlay');
   ov.innerHTML = '';
   ov.hidden = false;
+  setScreensInert(true);
   const card = document.createElement('div');
   card.className = 'card';
   build(card);
   ov.appendChild(card);
+}
+function openSheet(build, solid) {
+  openCard((card) => {
+    card.classList.add('sheet');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    build(card);
+    const primary = card.querySelector('#coach-next, #coach-got-it');
+    if (primary && primary.focus) primary.focus({ preventScroll: true });
+  });
+  $('overlay').classList.toggle('solid', !!solid);
+}
+function makeQuiet(text, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'quiet';
+  b.textContent = text;
+  b.addEventListener('click', () => { unlockAudio(); sfxTap(); fn(); });
+  return b;
 }
 function makeBtn(cls, text, fn) {
   const b = document.createElement('button');
@@ -2038,15 +2283,141 @@ function syncPuffViews() {
 }
 function pageOf(index) { return Math.max(0, Math.floor(index / LEVEL_PAGE_SIZE)); }
 function levelPageCount() { return Math.max(1, Math.ceil(LEVELS.length / LEVEL_PAGE_SIZE)); }
-function mechanicTip(level) {
-  if (!save.tips) save.tips = {};
-  if (level.slate && !save.tips.slate) return 'slate';
-  if (level.buds && !save.tips.buds) return 'buds';
-  if (level.puffs && !save.tips.puffs) return 'puffs';
-  if (level.wicks && !save.tips.wicks) return 'wicks';
-  return '';
+function introFor(key) {
+  for (let i = 0; i < MECHANIC_INTROS.length; i++) if (MECHANIC_INTROS[i].key === key) return MECHANIC_INTROS[i];
+  return null;
 }
-function startLevel(index) {
+function unseenMechanics(level) {
+  if (!level) return [];
+  if (!save.tips) save.tips = {};
+  const keys = [];
+  for (let i = 0; i < MECHANIC_INTROS.length; i++) {
+    const key = MECHANIC_INTROS[i].key;
+    if (level[key] && !save.tips[key]) keys.push(key);
+  }
+  return keys;
+}
+function rememberPassedMechanics() {
+  if (!save.tips) save.tips = {};
+  const beaten = Math.max(0, (save.unlocked || 1) - 1);
+  const first = {};
+  for (let i = 0; i < LEVELS.length; i++) {
+    const level = LEVELS[i];
+    for (let m = 0; m < MECHANIC_INTROS.length; m++) {
+      const key = MECHANIC_INTROS[m].key;
+      if (level[key] && first[key] == null) first[key] = i;
+    }
+  }
+  let changed = false;
+  for (let m = 0; m < MECHANIC_INTROS.length; m++) {
+    const key = MECHANIC_INTROS[m].key;
+    if (save.tips[key]) continue;
+    if (first[key] != null && first[key] < beaten) {
+      save.tips[key] = true;
+      changed = true;
+    }
+  }
+  if (changed) persist();
+}
+function showMechanicQueue(keys, done) {
+  const step = (i) => {
+    if (i >= keys.length) { done(); return; }
+    const intro = introFor(keys[i]);
+    openSheet((card) => {
+      card.setAttribute('aria-label', intro.title);
+      const canvas = document.createElement('canvas');
+      canvas.className = 'coach-art icon';
+      canvas.setAttribute('aria-hidden', 'true');
+      card.appendChild(canvas);
+      paintMechanicIcon(canvas, intro);
+      const h = el('h2', null, intro.title);
+      h.id = 'coach-title';
+      card.appendChild(h);
+      card.setAttribute('aria-labelledby', 'coach-title');
+      for (let n = 0; n < intro.lines.length; n++) card.appendChild(el('p', null, intro.lines[n]));
+      const ok = makeBtn('btn-match', 'Got it', () => {
+        save.tips[intro.key] = true;
+        persist();
+        step(i + 1);
+      });
+      ok.id = 'coach-got-it';
+      card.appendChild(ok);
+    });
+    announce(intro.title + '. ' + intro.lines.join(' '));
+  };
+  step(0);
+}
+function finishTutorial(openHelp) {
+  save.tutorial = true;
+  persist();
+  if (openHelp) showScreen('screen-help');
+  else hideOverlay();
+}
+function showTutorial() {
+  let step = 0;
+  const draw = () => {
+    const info = TUTORIAL[step];
+    const last = step === TUTORIAL.length - 1;
+    openSheet((card) => {
+      card.setAttribute('aria-label', 'How to Play');
+      const canvas = document.createElement('canvas');
+      canvas.className = 'coach-art';
+      canvas.setAttribute('aria-hidden', 'true');
+      card.appendChild(canvas);
+      paintTutorialArt(canvas, info.art);
+      const h = el('h2', null, info.title);
+      h.id = 'coach-title';
+      card.appendChild(h);
+      card.setAttribute('aria-labelledby', 'coach-title');
+      for (let n = 0; n < info.lines.length; n++) card.appendChild(el('p', null, info.lines[n]));
+      const dots = document.createElement('div');
+      dots.className = 'dots';
+      dots.setAttribute('aria-hidden', 'true');
+      for (let n = 0; n < TUTORIAL.length; n++) {
+        const dot = document.createElement('i');
+        if (n === step) dot.className = 'on';
+        dots.appendChild(dot);
+      }
+      card.appendChild(dots);
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      if (step > 0) pair.appendChild(makeBtn('btn-ghost', 'Back', () => { step -= 1; draw(); }));
+      const next = makeBtn('btn-match', last ? "Let's play" : 'Next', () => {
+        if (last) finishTutorial(false);
+        else { step += 1; draw(); }
+      });
+      next.id = 'coach-next';
+      pair.appendChild(next);
+      card.appendChild(pair);
+      const quiet = document.createElement('div');
+      quiet.className = 'quiet-row';
+      const skip = makeQuiet('Skip', () => finishTutorial(false));
+      skip.id = 'coach-skip';
+      quiet.appendChild(skip);
+      quiet.appendChild(makeQuiet('Full guide', () => finishTutorial(true)));
+      card.appendChild(quiet);
+    }, true);
+    announce('Card ' + (step + 1) + ' of ' + TUTORIAL.length + '. ' + info.title + '. ' + info.lines.join(' '));
+  };
+  draw();
+}
+function beginLevelPlay() {
+  const index = M.levelIndex;
+  const level = LEVELS[index];
+  if (!level) return;
+  if (!$('match-tip').textContent) $('match-tip').textContent = index === 0 ? 'Swipe a stone, or tap two neighbors.' : '';
+  updateMatchHud();
+  announce('Level ' + (index + 1) + ', ' + level.name);
+  waitThen(() => {
+    if (findGroups(M.board).length) beginClear();
+    else {
+      M.phase = 'idle';
+      M.idleTime = 0;
+      showBanner('Level ' + (index + 1) + ' · ' + level.name);
+    }
+  });
+}
+function startLevel(index, opts) {
   hideOverlay();
   const level = LEVELS[index];
   if (!level) return;
@@ -2097,22 +2468,13 @@ function startLevel(index) {
   syncPuffViews();
   showScreen('screen-match');
   $('match-title').textContent = 'Level ' + (index + 1) + ' · ' + level.name;
-  const introduced = mechanicTip(level);
-  if (introduced) {
-    save.tips[introduced] = true;
-    persist();
-    $('match-tip').textContent = MECHANIC_TIPS[introduced];
-  } else $('match-tip').textContent = index === 0 ? 'Swipe a stone, or tap two neighbors.' : '';
+  $('match-tip').textContent = '';
   updateMatchHud();
-  announce('Level ' + (index + 1) + ', ' + level.name);
-  waitThen(() => {
-    if (findGroups(M.board).length) beginClear();
-    else {
-      M.phase = 'idle';
-      M.idleTime = 0;
-      showBanner('Level ' + (index + 1) + ' · ' + level.name);
-    }
-  });
+  const pending = opts && opts.skipIntro ? [] : unseenMechanics(level);
+  if (pending.length) {
+    M.phase = 'coach';
+    showMechanicQueue(pending, () => { hideOverlay(); beginLevelPlay(); });
+  } else beginLevelPlay();
 }
 function chip(label, value, done, colorIndex) {
   const d = el('div', 'chip' + (done ? ' done' : ''));
@@ -2798,6 +3160,32 @@ function runSelfTest() {
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
+    const unknownFields = [];
+    const introKeys = {};
+    for (let i = 0; i < MECHANIC_INTROS.length; i++) introKeys[MECHANIC_INTROS[i].key] = 1;
+    for (let i = 0; i < LEVELS.length; i++) {
+      const keys = Object.keys(LEVELS[i]);
+      for (let k = 0; k < keys.length; k++) {
+        if (!LEVEL_BASICS[keys[k]] && !introKeys[keys[k]] && unknownFields.indexOf(keys[k]) < 0) unknownFields.push(keys[k]);
+      }
+    }
+    check('intros cover obstacles', unknownFields.length === 0, unknownFields.join(','));
+    check('tutorial length', TUTORIAL.length >= 3 && TUTORIAL.length <= 5);
+    let introsOk = MECHANIC_INTROS.length > 0;
+    const seenIntro = {};
+    for (let i = 0; i < MECHANIC_INTROS.length; i++) {
+      const intro = MECHANIC_INTROS[i];
+      if (!intro.key || seenIntro[intro.key] || !intro.title || !intro.lines || intro.lines.length < 1 || intro.lines.length > 2 || typeof intro.draw !== 'function') introsOk = false;
+      seenIntro[intro.key] = 1;
+    }
+    check('intro entries', introsOk);
+    const tipBackup = save.tips;
+    save.tips = {};
+    const puffIntro = unseenMechanics(LEVELS[52]);
+    check('puff intro queued', puffIntro.indexOf('puffs') >= 0 && puffIntro.indexOf('wicks') < 0, puffIntro.join(','));
+    save.tips = { puffs: true };
+    check('puff intro once', unseenMechanics(LEVELS[52]).indexOf('puffs') < 0);
+    save.tips = tipBackup;
     let playable = 0;
     for (let i = 0; i < 6; i++) {
       const board = createBoard(LEVELS[i % LEVELS.length]);
@@ -2841,7 +3229,8 @@ function init() {
   });
   $('level-prev').addEventListener('click', () => { sfxTap(); levelPage--; renderLevels(); });
   $('level-next').addEventListener('click', () => { sfxTap(); levelPage++; renderLevels(); });
-  $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showScreen('screen-help'); });
+  $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
+  $('help-tour').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
   $('level-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
   $('block-back').addEventListener('click', () => { unlockAudio(); onBlockBack(); });
@@ -2868,6 +3257,8 @@ function init() {
   window.addEventListener('pointerdown', () => unlockAudio(), { once: false });
   refreshTitle();
   showScreen('screen-title');
+  rememberPassedMechanics();
+  if (!save.tutorial) showTutorial();
   setupNativeShell();
   if (!isNativeApp() && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2928,7 +3319,7 @@ function solveReport(extra) {
   return report;
 }
 function greedySolve(index) {
-  startLevel(index);
+  startLevel(index, { skipIntro: true });
   M.fast = true;
   pumpUntilSettled();
   for (let step = 0; step < 90; step++) {
