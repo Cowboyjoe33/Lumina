@@ -187,7 +187,7 @@
       <h1>Lumina</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
-      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 77 gardens.</small></button>
+      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 102 gardens.</small></button>
       <button id="play-help" class="btn btn-ghost" type="button">How to play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
@@ -211,7 +211,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score and your garden stars are saved on this phone. The speaker button turns sound off.</p>
@@ -243,7 +243,7 @@
       <button id="level-back" class="icon-btn" type="button" aria-label="Back"></button>
       <div class="hud-mid">
         <div class="level-name">Gardens</div>
-        <div id="level-stars" class="best-line">0 / 156 stars</div>
+        <div id="level-stars" class="best-line">0 / 306 stars</div>
       </div>
       <button id="level-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
     </header>
@@ -338,7 +338,8 @@ const LEVEL_PAGE_SIZE = 20;
 const MECHANIC_TIPS = {
   slate: 'Slate does not fall. Match beside it to crack one layer. Darker slate needs two.',
   buds: 'Match beside a bud to open it. A new stone grows there.',
-  puffs: 'Puffs fall with the stones. Match beside a puff to clear one layer. A darker puff needs two.'
+  puffs: 'Puffs fall with the stones. Match beside a puff to clear one layer. A darker puff needs two.',
+  wicks: 'A wick does not fall. Match beside it and the whole connected wick burns one layer. A darker wick needs two.'
 };
 let levelPage = 0;
 const ICON = {
@@ -355,7 +356,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null,
@@ -384,6 +385,7 @@ function blocked(r, c) {
   if (M.slate && M.slate[r] && M.slate[r][c] > 0) return true;
   if (M.buds && M.buds[r] && M.buds[r][c] > 0) return true;
   if (M.puffs && M.puffs[r] && M.puffs[r][c] > 0) return true;
+  if (M.wicks && M.wicks[r] && M.wicks[r][c] > 0) return true;
   return false;
 }
 function solidAt(state, r, c) {
@@ -391,6 +393,7 @@ function solidAt(state, r, c) {
   if (state.slate && state.slate[r][c] > 0) return true;
   if (state.buds && state.buds[r][c] > 0) return true;
   if (state.puffs && state.puffs[r][c] > 0) return true;
+  if (state.wicks && state.wicks[r][c] > 0) return true;
   return false;
 }
 function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
@@ -506,8 +509,25 @@ function noteBlastTarget(state, board, clearSet, iceHit, solidHit, enqueue, r, c
   if (!clearSet.has(tk)) clearSet.add(tk);
   if (enqueue) enqueue(tk);
 }
+function wickGroup(state, r, c, seen) {
+  const stack = [[r, c]];
+  const group = [];
+  while (stack.length) {
+    const cur = stack.pop();
+    const rr = cur[0], cc = cur[1];
+    if (!inside(rr, cc)) continue;
+    const k = keyOf(rr, cc);
+    if (seen.has(k)) continue;
+    if (!state.wicks || !(state.wicks[rr][cc] > 0)) continue;
+    seen.add(k);
+    group.push(cur);
+    for (const [dr, dc] of DIRS) stack.push([rr + dr, cc + dc]);
+  }
+  return group;
+}
 function breakSolids(state, keys) {
   let n = 0;
+  const burned = new Set();
   for (const k of keys) {
     const [r, c] = parseKey(k);
     if (state.slate && state.slate[r][c] > 0) {
@@ -531,6 +551,15 @@ function breakSolids(state, keys) {
       }
       spark(state, r, c);
       n++;
+    } else if (state.wicks && state.wicks[r][c] > 0 && !burned.has(k)) {
+      const group = wickGroup(state, r, c, burned);
+      for (const cell of group) {
+        const rr = cell[0], cc = cell[1];
+        state.wicks[rr][cc] -= 1;
+        if (state.wicks[rr][cc] < 0) state.wicks[rr][cc] = 0;
+        spark(state, rr, cc);
+      }
+      n += group.length;
     }
   }
   if (n && state === M) {
@@ -732,7 +761,7 @@ function applyGravity(board, colorCount) {
     let open = [];
     for (let r = 0; r < 8; r++) {
       if (M.holes && M.holes[r][c]) continue;
-      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0)) {
+      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0)) {
         if (open.length) settleOpenRows(board, c, open, colorCount);
         open = [];
         board[r][c] = null;
@@ -865,7 +894,7 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
@@ -873,12 +902,13 @@ function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budL
   if (level.slate && (slateLeft || 0) > 0) return false;
   if (level.buds && (budLeft || 0) > 0) return false;
   if (level.puffs && (puffLeft || 0) > 0) return false;
+  if (level.wicks && (wickLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -1287,6 +1317,31 @@ function drawPuff(ctx, x, y, cell, layers, alpha) {
   ctx.beginPath();
   ctx.arc(0, cell * 0.02, cell * 0.18, 0.4, 2.4);
   ctx.stroke();
+  ctx.restore();
+}
+function drawWick(ctx, x, y, cell, layers, links) {
+  ctx.save();
+  ctx.translate(x, y);
+  const dark = layers >= 2;
+  ctx.fillStyle = dark ? 'rgba(255, 150, 50, 0.22)' : 'rgba(255, 206, 110, 0.38)';
+  ctx.beginPath();
+  ctx.arc(0, 0, cell * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = dark ? '#a85a16' : '#ffbf6a';
+  ctx.lineWidth = Math.max(2, cell * (dark ? 0.16 : 0.12));
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  const arm = cell * 0.46;
+  const nub = cell * 0.16;
+  ctx.moveTo(links.left ? -arm : -nub, 0);
+  ctx.lineTo(links.right ? arm : nub, 0);
+  ctx.moveTo(0, links.up ? -arm : -nub);
+  ctx.lineTo(0, links.down ? arm : nub);
+  ctx.stroke();
+  ctx.fillStyle = dark ? '#ffe1a8' : '#fff6df';
+  ctx.beginPath();
+  ctx.arc(0, -cell * 0.02, cell * 0.09, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 function drawPuddle(ctx, x, y, cell, layers) {
@@ -1942,6 +1997,19 @@ function paintPuffs(spec, index) {
   }
   return { grid, ids };
 }
+function paintWicks(spec, index) {
+  const grid = blankGrid();
+  if (!spec) return grid;
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    if (M.puffs && M.puffs[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+  }
+  return grid;
+}
 function syncPuffViews() {
   if (!M.puffViews) M.puffViews = new Map();
   const alive = new Set();
@@ -1975,6 +2043,7 @@ function mechanicTip(level) {
   if (level.slate && !save.tips.slate) return 'slate';
   if (level.buds && !save.tips.buds) return 'buds';
   if (level.puffs && !save.tips.puffs) return 'puffs';
+  if (level.wicks && !save.tips.wicks) return 'wicks';
   return '';
 }
 function startLevel(index) {
@@ -1988,6 +2057,7 @@ function startLevel(index) {
   M.buds = null;
   M.puffs = null;
   M.puffIds = null;
+  M.wicks = null;
   M.puffViews = new Map();
   M.holes = paintMask(level.holes, index, false);
   M.slate = paintMask(level.slate, index, true);
@@ -1995,6 +2065,7 @@ function startLevel(index) {
   const paintedPuffs = paintPuffs(level.puffs, index);
   M.puffs = paintedPuffs.grid;
   M.puffIds = paintedPuffs.ids;
+  M.wicks = paintWicks(level.wicks, index);
   M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
@@ -2079,6 +2150,10 @@ function renderGoals() {
   if (level.puffs) {
     const left = countLayers(M.puffs);
     row.appendChild(chip('Puffs', left + ' left', left === 0));
+  }
+  if (level.wicks) {
+    const left = countLayers(M.wicks);
+    row.appendChild(chip('Wicks', left + ' left', left === 0));
   }
 }
 function updateMatchHud() {
@@ -2216,13 +2291,14 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (inside(rr, cc) && board[rr][cc] && board[rr][cc].ice > 0) score += 14;
           }
         }
-        if (level && (level.slate || level.buds || level.puffs)) {
+        if (level && (level.slate || level.buds || level.puffs || level.wicks)) {
           for (const [dr, dc] of DIRS) {
             const rr = p.r + dr, cc = p.c + dc;
             if (!inside(rr, cc)) continue;
             if (M.slate && M.slate[rr][cc] > 0) score += 18;
             if (M.buds && M.buds[rr][cc] > 0) score += 16;
             if (M.puffs && M.puffs[rr][cc] > 0) score += 18;
+            if (M.wicks && M.wicks[rr][cc] > 0) score += 20;
           }
         }
       }
@@ -2290,6 +2366,7 @@ function goalLines() {
   if (level.slate) lines.push('Slate ' + countLayers(M.slate) + ' left');
   if (level.buds) lines.push('Buds ' + countLayers(M.buds) + ' left');
   if (level.puffs) lines.push('Puffs ' + countLayers(M.puffs) + ' left');
+  if (level.wicks) lines.push('Wicks ' + countLayers(M.wicks) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -2342,7 +2419,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -2460,6 +2537,16 @@ function drawMatch(L) {
   if (M.puffViews) {
     for (const v of M.puffViews.values()) {
       drawPuff(ctx, L.origin + v.x * L.cell + L.cell / 2, L.origin + v.y * L.cell + L.cell / 2, L.cell, v.layers, v.alpha);
+    }
+  }
+  if (M.wicks) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.wicks[r][c] > 0) {
+      drawWick(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.wicks[r][c], {
+        up: r > 0 && M.wicks[r - 1][c] > 0,
+        down: r < 7 && M.wicks[r + 1][c] > 0,
+        left: c > 0 && M.wicks[r][c - 1] > 0,
+        right: c < 7 && M.wicks[r][c + 1] > 0
+      });
     }
   }
   if (M.jelly) {
@@ -2644,6 +2731,52 @@ function runSelfTest() {
     check('puff chips', puffState.puffs[1][1] === 1 && puffState.puffIds[1][1] === 5);
     explodeInto(puffState, new Set(['0,0', '0,1', '0,2']));
     check('puff clears', puffState.puffs[1][1] === 0 && puffState.puffIds[1][1] === 0);
+    const wickBoard = emptyGrid();
+    wickBoard[0][0] = makeGem(1); wickBoard[0][1] = makeGem(1); wickBoard[0][2] = makeGem(1);
+    const wickState = testState(wickBoard);
+    wickState.wicks = blankGrid();
+    wickState.wicks[1][0] = 1;
+    wickState.wicks[1][1] = 1;
+    wickState.wicks[1][2] = 1;
+    wickState.wicks[1][5] = 1;
+    explodeInto(wickState, new Set(['0,0', '0,1', '0,2']));
+    check('wick burns group', wickState.wicks[1][0] === 0 && wickState.wicks[1][1] === 0 && wickState.wicks[1][2] === 0);
+    check('wick spares other', wickState.wicks[1][5] === 1);
+    const darkBoard = emptyGrid();
+    darkBoard[0][0] = makeGem(1); darkBoard[0][1] = makeGem(1); darkBoard[0][2] = makeGem(1);
+    const darkState = testState(darkBoard);
+    darkState.wicks = blankGrid();
+    darkState.wicks[1][1] = 2;
+    darkState.wicks[2][1] = 2;
+    explodeInto(darkState, new Set(['0,0', '0,1', '0,2']));
+    check('dark wick chips group', darkState.wicks[1][1] === 1 && darkState.wicks[2][1] === 1);
+    explodeInto(darkState, new Set(['0,0', '0,1', '0,2']));
+    check('dark wick clears', darkState.wicks[1][1] === 0 && darkState.wicks[2][1] === 0);
+    const onceBoard = emptyGrid();
+    onceBoard[0][1] = makeGem(1); onceBoard[0][2] = makeGem(1); onceBoard[0][3] = makeGem(1);
+    const onceState = testState(onceBoard);
+    onceState.wicks = blankGrid();
+    onceState.wicks[1][1] = 2;
+    onceState.wicks[1][2] = 2;
+    explodeInto(onceState, new Set(['0,1', '0,2', '0,3']));
+    check('wick burns once', onceState.wicks[1][1] === 1 && onceState.wicks[1][2] === 1);
+    const diagBoard = emptyGrid();
+    diagBoard[0][0] = makeGem(1); diagBoard[0][1] = makeGem(1); diagBoard[0][2] = makeGem(1);
+    const diagState = testState(diagBoard);
+    diagState.wicks = blankGrid();
+    diagState.wicks[1][0] = 1;
+    diagState.wicks[2][1] = 1;
+    explodeInto(diagState, new Set(['0,0', '0,1', '0,2']));
+    check('wick ignores diagonal', diagState.wicks[1][0] === 0 && diagState.wicks[2][1] === 1);
+    M.wicks = blankGrid();
+    M.wicks[4][0] = 1;
+    const wgb = emptyGrid();
+    const wgg = makeGem(1);
+    const wgid = wgg.id;
+    wgb[0][0] = wgg;
+    applyGravity(wgb, 4);
+    check('wick blocks fall', wgb[3][0] && wgb[3][0].id === wgid && wgb[4][0] == null && wgb[7][0], 'row3 ' + (wgb[3][0] && wgb[3][0].id));
+    M.wicks = null;
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -2659,9 +2792,12 @@ function runSelfTest() {
     check('goals buds', goalsMetOf({ score: 10, buds: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0));
     check('goals puffs', !goalsMetOf({ score: 10, puffs: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 2));
     check('goals puffs clear', goalsMetOf({ score: 10, puffs: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0));
-    check('level count', LEVELS.length === 77);
+    check('goals wicks', !goalsMetOf({ score: 10, wicks: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 2));
+    check('goals wicks clear', goalsMetOf({ score: 10, wicks: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 102);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
+    check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
     let playable = 0;
     for (let i = 0; i < 6; i++) {
       const board = createBoard(LEVELS[i % LEVELS.length]);
@@ -2785,7 +2921,8 @@ function solveReport(extra) {
     ice: countIce(M.board),
     slate: countLayers(M.slate),
     buds: countLayers(M.buds),
-    puffs: countLayers(M.puffs)
+    puffs: countLayers(M.puffs),
+    wicks: countLayers(M.wicks)
   };
   if (extra) Object.assign(report, extra);
   return report;
