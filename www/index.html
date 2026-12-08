@@ -259,8 +259,25 @@
     .coach-art { width: 200px; height: 68px; }
     .coach-art.icon { width: 104px; height: 78px; }
   }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 16px; padding: 14px 16px; border-radius: 18px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  }
+  .setting-row strong { display: block; font-size: 18px; }
+  .setting-row p { margin: 4px 0 0; color: #ddd4ff; font-size: 14px; line-height: 1.35; }
+  .switch {
+    width: 56px; height: 34px; border-radius: 999px; border: 0; padding: 4px;
+    background: rgba(255,255,255,.22); flex: 0 0 auto;
+  }
+  .switch i {
+    display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+    transition: transform .15s ease;
+  }
+  .switch[aria-pressed="true"] { background: #3dce7c; }
+  .switch[aria-pressed="true"] i { transform: translateX(22px); }
   @media (prefers-reduced-motion: reduce) {
-    .g, .stars-row i.on, .pop, .bloom { animation: none; }
+    .g, .stars-row i.on, .pop, .bloom, .switch i { animation: none; transition: none; }
   }
 </style>
 </head>
@@ -278,9 +295,26 @@
       <div id="daily-panel" class="daily"></div>
       <button id="play-trophies" class="btn btn-ghost" type="button">Trophy Room</button>
       <button id="play-help" class="btn btn-ghost" type="button">How to Play</button>
+      <button id="play-settings" class="btn btn-ghost" type="button">Settings</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
       <p class="fine"><a href="privacy.html">Privacy</a></p>
+    </div>
+  </section>
+  <section id="screen-settings" class="screen">
+    <header class="hud">
+      <button id="settings-back" class="icon-btn" type="button" aria-label="Back"></button>
+      <div class="hud-mid"><div class="level-name">Settings</div></div>
+      <button id="settings-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
+    </header>
+    <div class="scroll">
+      <div class="setting-row">
+        <div>
+          <strong>Vibration</strong>
+          <p id="vibrate-state">On. A short buzz when stones clear.</p>
+        </div>
+        <button id="vibrate-toggle" class="switch" type="button" role="switch" aria-pressed="true" aria-label="Vibration on"><i></i></button>
+      </div>
     </div>
   </section>
   <section id="screen-help" class="screen">
@@ -303,7 +337,7 @@
       <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
-      <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off.</p>
+      <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
   </section>
@@ -1781,10 +1815,27 @@ function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.18, 'trian
 function sfxLose() { beep(392, 0.16, 'sine', 0.18, 0, 330); beep(262, 0.22, 'triangle', 0.16, 0.12, 196); }
 function sfxShuffle() { noise(0.16, 0.1); beep(480, 0.08, 'sine', 0.16, 0.04, 720); }
 function sfxIce() { beep(980, 0.05, 'sine', 0.1); }
-function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function vibrateSaved(value) { return value !== false; }
+function hapticReady(now, last) { return now - last >= 80; }
+let lastBuzz = 0;
+function buzzClear() {
+  if (save.vibrate === false) return;
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (!hapticReady(now, lastBuzz)) return;
+  lastBuzz = now;
+  try {
+    const plugins = window.Capacitor && window.Capacitor.Plugins;
+    const haptics = plugins && plugins.Haptics;
+    if (isNativeApp() && haptics && haptics.impact) {
+      Promise.resolve(haptics.impact({ style: 'MEDIUM' })).catch(function () {});
+      return;
+    }
+    if (navigator.vibrate) navigator.vibrate(22);
+  } catch (e) {}
+}
 
 function loadSave() {
-  const base = { best: 0, mute: false, unlocked: 1, levels: {}, tips: {}, tutorial: false };
+  const base = { best: 0, mute: false, vibrate: true, unlocked: 1, levels: {}, tips: {}, tutorial: false };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
@@ -1800,6 +1851,7 @@ function loadSave() {
     return {
       best: Number(data.best) || 0,
       mute: !!data.mute,
+      vibrate: vibrateSaved(data.vibrate),
       unlocked: Math.min(LEVELS.length, Math.max(1, unlocked)),
       levels,
       tips: data.tips && typeof data.tips === 'object' ? data.tips : {},
@@ -2480,6 +2532,8 @@ function paintIcons() {
   $('level-back').innerHTML = ICON.back;
   $('help-back').innerHTML = ICON.back;
   $('trophy-back').innerHTML = ICON.back;
+  $('settings-back').innerHTML = ICON.back;
+  syncVibrate();
   $('block-restart').innerHTML = ICON.restart;
   $('match-restart').innerHTML = ICON.restart;
   syncMute();
@@ -2488,6 +2542,29 @@ function toggleMute() {
   unlockAudio();
   setMuted(!save.mute);
   if (!save.mute) sfxTap();
+}
+let settingsFrom = 'screen-title';
+function syncVibrate() {
+  const on = save.vibrate !== false;
+  const btn = $('vibrate-toggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Vibration on' : 'Vibration off');
+  }
+  const state = $('vibrate-state');
+  if (state) state.textContent = on ? 'On. A short buzz when stones clear.' : 'Off. Clears stay quiet.';
+}
+function setVibrate(on) {
+  save.vibrate = !!on;
+  persist();
+  syncVibrate();
+}
+function openSettings() {
+  settingsFrom = screen === 'screen-settings' ? 'screen-title' : screen;
+  showScreen('screen-settings');
+}
+function closeSettings() {
+  showScreen(settingsFrom && settingsFrom !== 'screen-settings' ? settingsFrom : 'screen-title');
 }
 function setAppHeight() {
   const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
@@ -2550,6 +2627,7 @@ function confirmLeave(message, onYes) {
     card.appendChild(el('h2', null, 'Hold on'));
     card.appendChild(el('p', null, message));
     card.appendChild(makeBtn('btn-stack', 'Yes', () => { hideOverlay(); onYes(); }));
+    card.appendChild(makeBtn('btn-ghost', 'Settings', () => { hideOverlay(); openSettings(); }));
     card.appendChild(makeBtn('btn-ghost', 'Keep playing', hideOverlay));
   });
 }
@@ -2561,6 +2639,7 @@ function showScreen(id) {
   if (id === 'screen-title') refreshTitle();
   if (id === 'screen-levels') renderLevels();
   if (id === 'screen-trophies') renderTrophyRoom();
+  if (id === 'screen-settings') syncVibrate();
   if (id !== 'screen-match' && id !== 'screen-block') hideOverlay();
 }
 function refreshTitle() {
@@ -2796,7 +2875,7 @@ function commitPlace(index, r, c) {
   if (lineCount > 0) {
     sfxClear(lineCount + Math.max(0, B.streak - 1));
     B.shake = Math.max(B.shake, lineCount >= 3 || emptied ? 14 : 8);
-    buzz(lineCount >= 2 ? 16 : 8);
+    buzzClear();
     const names = ['', 'Nice!', 'Great!', 'Brilliant!', 'Radiant!', 'Lumina!'];
     let msg = emptied ? 'Spotless!' : names[Math.min(lineCount, 5)];
     if (!emptied && B.streak >= 2) msg += '  Streak x' + B.streak;
@@ -3347,7 +3426,7 @@ function juiceClear(result, fired) {
     if (M.cascade >= 2) showBanner('Cascade x' + M.cascade);
     if (result.removed >= 5) M.shake = Math.max(M.shake, 8);
   }
-  if (fired || result.removed >= 8) buzz(14);
+  if ((result.removed > 0) || fired) buzzClear();
   try { noteMatchJuice(result); } catch (err) {}
 }
 function beginFall() {
@@ -4041,6 +4120,8 @@ function runSelfTest() {
     check('reed intro queued', reedIntro.indexOf('reeds') >= 0 && reedIntro.indexOf('wicks') < 0, reedIntro.join(','));
     save.tips = { reeds: true };
     check('reed intro once', unseenMechanics(LEVELS[102]).indexOf('reeds') < 0);
+    check('vibrate defaults on', vibrateSaved(undefined) && vibrateSaved(true) && !vibrateSaved(false));
+    check('haptic throttle', hapticReady(200, 100) && !hapticReady(150, 100) && hapticReady(180, 100));
     save.tips = tipBackup;
     const rewardKeep = save;
     try {
@@ -4131,6 +4212,9 @@ function init() {
   $('level-next').addEventListener('click', () => { sfxTap(); levelPage++; renderLevels(); });
   $('play-trophies').addEventListener('click', () => { unlockAudio(); sfxTap(); showScreen('screen-trophies'); });
   $('trophy-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
+  $('play-settings').addEventListener('click', () => { unlockAudio(); sfxTap(); openSettings(); });
+  $('settings-back').addEventListener('click', () => { sfxTap(); closeSettings(); });
+  $('vibrate-toggle').addEventListener('click', () => { unlockAudio(); sfxTap(); setVibrate(save.vibrate === false); });
   $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-tour').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
