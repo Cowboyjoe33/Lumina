@@ -105,7 +105,7 @@ When a change is merged into `main`, GitHub runs `.github/workflows/pages.yml` a
 
 ## App stores
 
-The same game can be built as an Android app and an iPhone app. The steps are in `PUBLISHING.md`. The words and pictures for the store pages are in `STORE_LISTING.md`.
+Joey Parker publishes the phone apps himself, from his own Google Play account and his own Apple developer account. The steps are in `PUBLISHING.md`. The words and pictures for the store pages are in `STORE_LISTING.md`.
 
 ## If something seems wrong
 

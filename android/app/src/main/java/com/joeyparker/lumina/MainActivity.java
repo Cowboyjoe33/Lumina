@@ -1,4 +1,4 @@
-package com.loadlink.lumina;
+package com.joeyparker.lumina;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

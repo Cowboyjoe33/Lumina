@@ -17,10 +17,10 @@ def uploadKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 def hasReleaseKey = keystorePath && keystorePassword && keyAliasName && uploadKeyPassword
 
 android {
-    namespace = "com.loadlink.lumina"
+    namespace = "com.joeyparker.lumina"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.loadlink.lumina"
+        applicationId "com.joeyparker.lumina"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

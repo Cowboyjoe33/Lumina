@@ -1,16 +1,17 @@
-# Checks that Lumina compiles as an iPhone app.
+# Checks that Lumina compiles as an iPhone app, and can upload it.
 #
-# This build is unsigned and it is made for the iOS Simulator, so it
-# proves the project compiles. It is not the file you upload to the
-# App Store. Signing and uploading are done on a Mac, as described in
-# PUBLISHING.md.
+# The compile job is unsigned and it is made for the iOS Simulator.
+# It runs on every change. It does not need Apple secrets.
 #
-# A later signed build from GitHub would need these repository secrets.
-# They are not used by this workflow:
+# The upload job runs on main only. It sends a build to App Store
+# Connect when these repository secrets all exist. Joey does not need
+# a Mac. How to create the secrets is written in PUBLISHING.md.
 #   APP_STORE_CONNECT_API_KEY_ID
 #   APP_STORE_CONNECT_ISSUER_ID
 #   APP_STORE_CONNECT_API_KEY_BASE64   (the AuthKey .p8 file, base64)
 #   APPLE_TEAM_ID
+# If any secret is missing, the upload is skipped and this workflow
+# still passes.
 
 name: iOS
 
@@ -54,3 +55,92 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
+  upload:
+    name: Upload to App Store
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy the game into the iOS project
+        run: npx cap sync ios
+
+      - name: See if an App Store Connect key is stored
+        id: key
+        env:
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "App Store Connect key found. This run will upload."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No App Store Connect key yet. Skipping the upload."
+          fi
+
+      - name: Archive and upload
+        if: steps.key.outputs.present == 'true'
+        env:
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/private_keys"
+          echo "$KEY_B64" | base64 -d > "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
+          chmod 600 "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
+          ARCHIVE="$RUNNER_TEMP/Lumina.xcarchive"
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" \
+            CODE_SIGN_STYLE=Automatic \
+            archive
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${TEAM}</string>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER"
