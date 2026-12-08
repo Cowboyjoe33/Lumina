@@ -18,9 +18,10 @@ Each garden is one object:
 | `buds` | no | A closed bud. A nearby match, or a special, opens it and a new stone grows there. Opening every bud is part of the goal. |
 | `puffs` | no | A seed puff in a cell. It falls with the stones. A nearby match, or a special, clears one layer. A darker puff (`layers: 2`) takes two hits. Clearing every puff is part of the goal. Puffs are not placed on holes, slate, or buds. |
 | `wicks` | no | A wick in a cell. It does not fall. A nearby match, or a special, burns the whole connected wick one layer. Connected means sharing a side, not a corner. A darker wick (`layers: 2`) takes two burns. Clearing every wick is part of the goal. Wicks are not placed on holes, slate, buds, or puffs. |
+| `reeds` | no | A reed in a cell. It does not fall. A match in the cell directly above it or directly below it cuts one layer. A match beside it, on the left or right, does nothing. A special that hits the reed cuts one layer. A darker reed (`layers: 2`) takes two cuts. Clearing every reed is part of the goal. Reeds are not placed on holes, slate, buds, puffs, or wicks. |
 | `holes` | no | Cells that are not part of the board. Stones fall through them. This is how a garden gets a shape. |
 
-`jelly`, `ice`, `slate`, `buds`, `puffs`, `wicks`, and `holes` use a `kind`:
+`jelly`, `ice`, `slate`, `buds`, `puffs`, `wicks`, `reeds`, and `holes` use a `kind`:
 
 - `bottom` with `rows` — that many rows along the bottom.
 - `checker` with `from` — a checker pattern from that row down.
@@ -36,11 +37,11 @@ Each garden is one object:
 - `plus` — the four corner blocks are missing. Holes only.
 - `center` — the middle four cells are missing. Holes only.
 
-`layers` is 1 or 2. Puffs use layers. Wicks use layers. Buds do not use layers. Holes do not use layers.
+`layers` is 1 or 2. Puffs use layers. Wicks use layers. Reeds use layers. Buds do not use layers. Holes do not use layers.
 
 The first time a player reaches a garden that uses a challenge they have not seen, the game shows a small pop-up before play. It has a title, a picture, one or two plain sentences, and a Got it button. The phone remembers that challenge. Stars and unlocked gardens stay in the same save as before. Beating garden 22 opens garden 23. It does not wipe gardens 1–22.
 
-These challenges already have a pop-up: color goals (`collect`), puddles (`jelly`), frost (`ice`), gaps (`holes`), slate, buds, puffs, and wicks. The words live in `MECHANIC_INTROS` in `www/index.html`. The game decides what to show by looking at the fields on the garden. You do not list gardens by hand.
+These challenges already have a pop-up: color goals (`collect`), puddles (`jelly`), frost (`ice`), gaps (`holes`), slate, buds, puffs, wicks, and reeds. The words live in `MECHANIC_INTROS` in `www/index.html`. The game decides what to show by looking at the fields on the garden. You do not list gardens by hand.
 
 ## When you add a new obstacle
 
@@ -80,6 +81,6 @@ The tool plays every garden several times with the same greedy hint the game off
 
 The tool needs the `puppeteer-core` package and Chrome. If Chrome is not on the default path, set `CHROME` to the browser program.
 
-A 12-play check of gardens 1–52 found every one beatable. In that check the gardens 23–52 won at least 9 of 12 tries. Night Buds and Garden Wall were the tightest of that set, at 9 of 12. A later 12-play check of gardens 53–77 also found every one beatable. Those gardens won at least 10 of 12. Bud Shelf and High Drift were the tightest of that set, at 10 of 12. A 12-play check of gardens 78–102 also found every one beatable. Those gardens won at least 9 of 12. Night Wick was the tightest of that set, at 9 of 12. Dew Wick, Quiet Wick, Bloom Wick, and High Wick won 11 of 12. Re-run the tool after you add gardens.
+A 12-play check of gardens 1–52 found every one beatable. In that check the gardens 23–52 won at least 9 of 12 tries. Night Buds and Garden Wall were the tightest of that set, at 9 of 12. A later 12-play check of gardens 53–77 also found every one beatable. Those gardens won at least 10 of 12. Bud Shelf and High Drift were the tightest of that set, at 10 of 12. A 12-play check of gardens 78–102 also found every one beatable. Those gardens won at least 9 of 12. Night Wick was the tightest of that set, at 9 of 12. Dew Wick, Quiet Wick, Bloom Wick, and High Wick won 11 of 12. A 12-play check of gardens 103–127 also found every one beatable. Those gardens won at least 11 of 12. Leaf Reed, Reed Corners, Bloom Reed, and Night Reed were the tightest of that set, at 11 of 12. Re-run the tool after you add gardens.
 
 After `www/levels.js` changes, the website and the phone apps both pick them up. GitHub Pages publishes `www`. The Android and iOS builds copy `www` when they run. Do not bump the store version for a garden batch unless you are shipping a new store build on purpose.
