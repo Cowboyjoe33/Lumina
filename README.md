@@ -11,6 +11,8 @@ There are no ads and no accounts. Scores stay on the phone.
 
 The first time you open Lumina, a few cards show the goal and the controls. Skip them if you want. The **How to Play** button on the title screen shows the cards again. The first time a garden uses a new challenge, a short note pops up and explains what to do.
 
+Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 gardens adds an extra move. Every 20 gardens opens a garden frame you can choose in the **Trophy Room**. That room keeps trophies and shows three small goals that change each day. Opening Lumina on a new day adds to a play streak. Hints stop at 5, and extra moves stop at 3, so a hard garden stays a puzzle.
+
 ### Stone Stack
 
 1. Tap **Stone Stack** on the title screen.

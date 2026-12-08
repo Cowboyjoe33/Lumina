@@ -62,6 +62,12 @@ If a new garden uses a **new** top-level field (a new obstacle or a new goal), a
 
 The page self-test fails if a garden has any other field that is missing from `MECHANIC_INTROS`. A note in this file is not enough. Players see the pop-up, not this file.
 
+## Rewards
+
+Milestones, trophies, and daily goals are not fields on a garden. They follow how many gardens a player has cleared, and which obstacle fields those gardens use. A normal new garden does not need a reward entry. The blooms every 5, 10, and 20 gardens grow by themselves when the list of gardens gets longer.
+
+If you add a new obstacle field, add one trophy to the `TROPHIES` list in `www/index.html`, in the same change as the pop-up entry. That lets the Trophy Room mark the first time a player clears a garden with that obstacle.
+
 ## Check that a garden can be beaten
 
 From the project folder, with Node installed:

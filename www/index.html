@@ -180,6 +180,56 @@
     background: transparent; border: 0; box-shadow: none; color: #d9d0ff;
     min-height: 40px; width: auto; padding: 6px 10px; font-size: 15px;
   }
+  .daily {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 18px; padding: 10px 12px 8px;
+  }
+  .daily-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+  .daily-head span { font-weight: 750; color: #ffe08a; font-size: 13px; }
+  .daily-goal { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 7px 0; font-size: 13px; color: #efe8ff; }
+  .daily-goal.done { color: #c8ffe0; }
+  .daily-goal b { font-size: 12px; color: #ffe08a; }
+  .bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7ec8ff, #ffe08a); }
+  .trophy-list { padding: 4px 12px 24px; display: flex; flex-direction: column; gap: 8px; }
+  .trophy {
+    display: flex; gap: 10px; align-items: flex-start; text-align: left;
+    background: rgba(255,255,255,.06); border-radius: 16px; padding: 10px;
+    border: 1px solid rgba(255,255,255,.1);
+  }
+  .trophy.locked { opacity: .74; }
+  .trophy-ico {
+    width: 36px; height: 36px; flex: 0 0 auto; border-radius: 12px;
+    display: grid; place-items: center; font-size: 16px; background: rgba(255, 224, 138, .18);
+  }
+  .trophy.locked .trophy-ico { background: rgba(255,255,255,.06); }
+  .trophy .body { flex: 1; min-width: 0; }
+  .trophy strong { display: block; font-size: 15px; }
+  .trophy p { margin: 2px 0 4px; font-size: 13px; color: #ddd4ff; }
+  .trophy .meta { font-size: 12px; color: #ffe08a; }
+  .pocket, .next-bloom { padding: 0 12px 8px; margin: 0; font-size: 13px; color: #efe8ff; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 12px 10px; }
+  .swatch {
+    border: 1px solid rgba(255,255,255,.2); border-radius: 14px; min-height: 40px;
+    padding: 6px 10px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 750;
+  }
+  .swatch.on { outline: 2px solid #ffe08a; }
+  .swatch:disabled { opacity: .45; }
+  .boosts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 10px 6px; }
+  .boosts[hidden] { display: none !important; }
+  .pill-btn {
+    border: 0; border-radius: 999px; min-height: 40px; padding: 6px 12px;
+    background: rgba(255,255,255,.12); color: #fff6df; font-weight: 800; font-size: 14px;
+  }
+  .toast {
+    position: absolute; z-index: 70; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(10px);
+    max-width: min(92%, 360px); background: rgba(28,18,64,.96); color: #fff6df;
+    border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 8px 14px;
+    font-weight: 800; font-size: 14px; text-align: center; pointer-events: none; opacity: 0; transition: .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @keyframes bloom { 0% { transform: scale(.84); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .bloom { animation: bloom .55s ease; }
   .big-score { font-size: 42px; font-weight: 800; margin: 4px 0; color: white; }
   .stars-row { font-size: 42px; letter-spacing: 4px; margin: 8px 0; }
   .stars-row i { font-style: normal; color: rgba(255,255,255,.22); display: inline-block; }
@@ -210,7 +260,7 @@
     .coach-art.icon { width: 104px; height: 78px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .g, .stars-row i.on, .pop { animation: none; }
+    .g, .stars-row i.on, .pop, .bloom { animation: none; }
   }
 </style>
 </head>
@@ -224,7 +274,9 @@
       <h1>Lumina</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
-      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small>Swap stones through 102 gardens.</small></button>
+      <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small id="play-match-sub">Swap stones through the gardens.</small></button>
+      <div id="daily-panel" class="daily"></div>
+      <button id="play-trophies" class="btn btn-ghost" type="button">Trophy Room</button>
       <button id="play-help" class="btn btn-ghost" type="button">How to Play</button>
       <p id="title-best" class="fine"></p>
       <p class="fine">No ads. Scores stay on this phone.</p>
@@ -251,9 +303,20 @@
       <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
-      <p>Your best stack score and your garden stars are saved on this phone. The speaker button turns sound off.</p>
+      <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
+  </section>
+  <section id="screen-trophies" class="screen">
+    <header class="hud">
+      <button id="trophy-back" class="icon-btn" type="button" aria-label="Back"></button>
+      <div class="hud-mid">
+        <div class="level-name">Trophy Room</div>
+        <div id="trophy-count" class="best-line">0 / 0 trophies</div>
+      </div>
+      <button id="trophy-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
+    </header>
+    <div id="trophy-scroll" class="scroll"></div>
   </section>
   <section id="screen-block" class="screen">
     <header class="hud">
@@ -306,12 +369,14 @@
       <button id="match-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
     </header>
     <div id="goal-row" class="goals"></div>
+    <div id="boost-row" class="boosts" hidden></div>
     <div class="stage" id="match-stage">
       <div id="match-banner" class="banner"></div>
       <canvas id="match-board" width="320" height="320" aria-label="Glow match board"></canvas>
     </div>
     <p id="match-tip" class="tip"></p>
   </section>
+  <div id="toast" class="toast" role="status"></div>
   <div id="overlay" class="overlay" hidden></div>
 </div>
 <canvas id="ghost" width="80" height="80" aria-hidden="true"></canvas>
@@ -1542,18 +1607,20 @@ function measure(canvas) {
   return { ctx, size, dpr, cell, origin, grid };
 }
 function drawBoardChrome(ctx, L) {
+  const theme = activeTheme();
   pathRound(ctx, L.origin - 8, L.origin - 8, L.grid + 16, L.grid + 16, 20);
-  ctx.fillStyle = 'rgba(7, 5, 22, 0.55)';
+  ctx.fillStyle = theme.frame;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.strokeStyle = theme.edge;
   ctx.lineWidth = 2;
   ctx.stroke();
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     const x = L.origin + c * L.cell, y = L.origin + r * L.cell;
     pathRound(ctx, x + 2, y + 2, L.cell - 4, L.cell - 4, 8);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillStyle = theme.cell;
     ctx.fill();
   }
+  if (theme.blossom) drawBlossom(ctx, L.origin + L.grid - 4, L.origin + 2, theme.blossom);
 }
 
 function prepArt(canvas, w, h) {
@@ -1694,11 +1761,662 @@ function loadSave() {
       unlocked: Math.min(LEVELS.length, Math.max(1, unlocked)),
       levels,
       tips: data.tips && typeof data.tips === 'object' ? data.tips : {},
-      tutorial: !!data.tutorial
+      tutorial: !!data.tutorial,
+      rewards: data.rewards && typeof data.rewards === 'object' ? data.rewards : null
     };
   } catch (e) { return base; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+const HINT_CAP = 5;
+const MOVE_CAP = 3;
+const THEMES = [
+  { id: 'night', name: 'Night', frame: 'rgba(7, 5, 22, 0.55)', cell: 'rgba(255,255,255,0.06)', edge: 'rgba(255,255,255,0.16)', blossom: '' },
+  { id: 'dawn', name: 'Dawn', frame: 'rgba(120, 62, 28, 0.5)', cell: 'rgba(255, 186, 110, 0.1)', edge: 'rgba(255, 206, 150, 0.4)', blossom: '#ffb15a' },
+  { id: 'tide', name: 'Tide', frame: 'rgba(16, 64, 96, 0.52)', cell: 'rgba(90, 180, 255, 0.1)', edge: 'rgba(160, 214, 255, 0.4)', blossom: '#7ec8ff' },
+  { id: 'moss', name: 'Moss', frame: 'rgba(16, 74, 42, 0.52)', cell: 'rgba(90, 210, 140, 0.1)', edge: 'rgba(160, 220, 180, 0.4)', blossom: '#5dce8a' },
+  { id: 'dusk', name: 'Dusk', frame: 'rgba(64, 32, 96, 0.52)', cell: 'rgba(180, 130, 255, 0.1)', edge: 'rgba(210, 180, 255, 0.42)', blossom: '#c08bff' },
+  { id: 'bloom', name: 'Bloom', frame: 'rgba(96, 32, 64, 0.52)', cell: 'rgba(255, 130, 170, 0.1)', edge: 'rgba(255, 190, 210, 0.42)', blossom: '#ff8eb8' }
+];
+const TROPHIES = [
+  { id: 'first-garden', name: 'First Light', text: 'Clear 1 garden.', kind: 'gardens', target: 1, mark: '1' },
+  { id: 'gardens-10', name: 'Ten Gardens', text: 'Clear 10 gardens.', kind: 'gardens', target: 10, mark: '10' },
+  { id: 'gardens-25', name: 'A Long Walk', text: 'Clear 25 gardens.', kind: 'gardens', target: 25, mark: '25' },
+  { id: 'gardens-50', name: 'Fifty Gardens', text: 'Clear 50 gardens.', kind: 'gardens', target: 50, mark: '50' },
+  { id: 'gardens-100', name: 'One Hundred', text: 'Clear 100 gardens.', kind: 'gardens', target: 100, mark: '100' },
+  { id: 'gardens-150', name: 'Farther Still', text: 'Clear 150 gardens.', kind: 'gardens', target: 150, mark: '150' },
+  { id: 'stars-20', name: 'A Pocket of Stars', text: 'Earn 20 stars.', kind: 'stars', target: 20, mark: '★' },
+  { id: 'stars-60', name: 'Star Basket', text: 'Earn 60 stars.', kind: 'stars', target: 60, mark: '★' },
+  { id: 'stars-150', name: 'Star Field', text: 'Earn 150 stars.', kind: 'stars', target: 150, mark: '★' },
+  { id: 'stars-300', name: 'Starlit Sky', text: 'Earn 300 stars.', kind: 'stars', target: 300, mark: '★' },
+  { id: 'perfect-1', name: 'Bright Bloom', text: 'Earn 3 stars on a garden.', kind: 'perfect', target: 1, mark: '3' },
+  { id: 'perfect-10', name: 'Ten Bright Gardens', text: 'Earn 3 stars on 10 gardens.', kind: 'perfect', target: 10, mark: '3' },
+  { id: 'perfect-25', name: 'Shining Path', text: 'Earn 3 stars on 25 gardens.', kind: 'perfect', target: 25, mark: '3' },
+  { id: 'dew', name: 'Dew Keeper', text: 'Clear a garden with puddles.', kind: 'obstacle', key: 'jelly', target: 1, mark: '💧' },
+  { id: 'thaw', name: 'First Thaw', text: 'Clear a garden with frost.', kind: 'obstacle', key: 'ice', target: 1, mark: '❄' },
+  { id: 'slate', name: 'Stonebreaker', text: 'Clear a garden with slate.', kind: 'obstacle', key: 'slate', target: 1, mark: '▣' },
+  { id: 'buds', name: 'Bud Tender', text: 'Clear a garden with buds.', kind: 'obstacle', key: 'buds', target: 1, mark: '❀' },
+  { id: 'puffs', name: 'Seed Chaser', text: 'Clear a garden with puffs.', kind: 'obstacle', key: 'puffs', target: 1, mark: '●' },
+  { id: 'wicks', name: 'Wick Warden', text: 'Clear a garden with wicks.', kind: 'obstacle', key: 'wicks', target: 1, mark: '✦' },
+  { id: 'gaps', name: 'Pathfinder', text: 'Clear a garden with gaps.', kind: 'obstacle', key: 'holes', target: 1, mark: '◇' },
+  { id: 'beam', name: 'Beam Maker', text: 'Make a Beam.', kind: 'beams', target: 1, mark: '↔' },
+  { id: 'nova', name: 'Nova Maker', text: 'Make a Nova.', kind: 'novas', target: 1, mark: '◎' },
+  { id: 'burst', name: 'Burst Maker', text: 'Make a Burst.', kind: 'bursts', target: 1, mark: '✸' },
+  { id: 'specials-20', name: 'Special Hands', text: 'Make 20 special stones.', kind: 'specials', target: 20, mark: '✦' },
+  { id: 'cascade', name: 'Chain Glow', text: 'Make a chain of 3 matches.', kind: 'cascade', target: 3, mark: '3' },
+  { id: 'lines-20', name: 'Line Stacker', text: 'Clear 20 lines in Stone Stack.', kind: 'lines', target: 20, mark: '—' },
+  { id: 'lines-100', name: 'Line Keeper', text: 'Clear 100 lines in Stone Stack.', kind: 'lines', target: 100, mark: '≡' },
+  { id: 'spotless', name: 'Spotless', text: 'Empty the Stone Stack board.', kind: 'spotless', target: 1, mark: '○' },
+  { id: 'streak-3', name: 'Three Days', text: 'Play 3 days in a row.', kind: 'streak', target: 3, mark: '3' },
+  { id: 'streak-7', name: 'A Week of Glow', text: 'Play 7 days in a row.', kind: 'streak', target: 7, mark: '7' }
+];
+const DAILY_POOL = [
+  { id: 'garden1', label: 'Clear 1 garden', kind: 'gardens', n: 1 },
+  { id: 'garden2', label: 'Clear 2 gardens', kind: 'gardens', n: 2 },
+  { id: 'stars3', label: 'Earn 3 stars', kind: 'stars', n: 3 },
+  { id: 'perfect1', label: 'Earn 3 stars on one garden', kind: 'perfect', n: 1 },
+  { id: 'lines8', label: 'Clear 8 lines in Stone Stack', kind: 'lines', n: 8 },
+  { id: 'special1', label: 'Make a Beam, Nova, or Burst', kind: 'specials', n: 1 },
+  { id: 'obstacle1', label: 'Clear a garden that has an obstacle', kind: 'obstacle', n: 1 },
+  { id: 'cascade1', label: 'Make a chain of 2 matches', kind: 'cascade', n: 2 }
+];
+let rewardModals = [];
+let toastQueue = [];
+let toastTimer = 0;
+
+function defaultRewards() {
+  return {
+    welcomed: false,
+    trophies: {},
+    milestones: {},
+    hints: 0,
+    moves: 0,
+    theme: 'night',
+    themes: { night: true },
+    ribbons: {},
+    stats: { lines: 0, beams: 0, novas: 0, bursts: 0, specials: 0, bestCascade: 0, spotless: 0 },
+    streak: { last: '', days: 0, bonuses: {} },
+    daily: blankDaily('')
+  };
+}
+function blankDaily(date) {
+  return { date: date, gardens: 0, stars: 0, lines: 0, specials: 0, perfect: 0, cascade: 0, obstacle: 0, done: {} };
+}
+function ensureRewards() {
+  if (!save.rewards || typeof save.rewards !== 'object') save.rewards = defaultRewards();
+  const R = save.rewards;
+  const blank = defaultRewards();
+  if (!R.trophies || typeof R.trophies !== 'object') R.trophies = {};
+  if (!R.milestones || typeof R.milestones !== 'object') R.milestones = {};
+  if (!R.themes || typeof R.themes !== 'object') R.themes = { night: true };
+  R.themes.night = true;
+  if (!R.ribbons || typeof R.ribbons !== 'object') R.ribbons = {};
+  if (!R.stats || typeof R.stats !== 'object') R.stats = blank.stats;
+  const statKeys = ['lines', 'beams', 'novas', 'bursts', 'specials', 'bestCascade', 'spotless'];
+  for (let i = 0; i < statKeys.length; i++) if (typeof R.stats[statKeys[i]] !== 'number') R.stats[statKeys[i]] = 0;
+  if (!R.streak || typeof R.streak !== 'object') R.streak = { last: '', days: 0, bonuses: {} };
+  if (!R.streak.bonuses || typeof R.streak.bonuses !== 'object') R.streak.bonuses = {};
+  if (typeof R.streak.days !== 'number') R.streak.days = 0;
+  if (!R.daily || typeof R.daily !== 'object') R.daily = blankDaily('');
+  if (!R.daily.done || typeof R.daily.done !== 'object') R.daily.done = {};
+  if (typeof R.hints !== 'number') R.hints = 0;
+  if (typeof R.moves !== 'number') R.moves = 0;
+  if (!R.theme) R.theme = 'night';
+  R.hints = Math.max(0, Math.min(HINT_CAP, R.hints));
+  R.moves = Math.max(0, Math.min(MOVE_CAP, R.moves));
+  return R;
+}
+function todayKey(date) {
+  const d = date || new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+function prevDateKey(key) {
+  const parts = String(key || '').split('-');
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (!Number.isFinite(d.getTime())) return '';
+  d.setDate(d.getDate() - 1);
+  return todayKey(d);
+}
+function clearedCount() {
+  let n = 0;
+  const levels = save.levels || {};
+  for (const key of Object.keys(levels)) if (levels[key] && levels[key].stars > 0) n++;
+  return n;
+}
+function starTotal() {
+  let n = 0;
+  const levels = save.levels || {};
+  for (const key of Object.keys(levels)) if (levels[key] && levels[key].stars > 0) n += levels[key].stars;
+  return n;
+}
+function perfectCount() {
+  let n = 0;
+  const levels = save.levels || {};
+  for (const key of Object.keys(levels)) if (levels[key] && levels[key].stars >= 3) n++;
+  return n;
+}
+function obstacleCleared(field) {
+  const levels = save.levels || {};
+  for (const key of Object.keys(levels)) {
+    const rec = levels[key];
+    const idx = Number(key) - 1;
+    if (rec && rec.stars > 0 && LEVELS[idx] && LEVELS[idx][field]) return true;
+  }
+  return false;
+}
+function trophyCurrent(t) {
+  const R = ensureRewards();
+  if (t.kind === 'gardens') return clearedCount();
+  if (t.kind === 'stars') return starTotal();
+  if (t.kind === 'perfect') return perfectCount();
+  if (t.kind === 'obstacle') return obstacleCleared(t.key) ? 1 : 0;
+  if (t.kind === 'beams') return R.stats.beams;
+  if (t.kind === 'novas') return R.stats.novas;
+  if (t.kind === 'bursts') return R.stats.bursts;
+  if (t.kind === 'specials') return R.stats.specials;
+  if (t.kind === 'cascade') return R.stats.bestCascade;
+  if (t.kind === 'lines') return R.stats.lines;
+  if (t.kind === 'spotless') return R.stats.spotless;
+  if (t.kind === 'streak') return R.streak.days || 0;
+  return 0;
+}
+function trophyEarned(t) { return trophyCurrent(t) >= t.target; }
+function nextMilestone() {
+  return Math.floor(clearedCount() / 5) * 5 + 5;
+}
+function addHints(n) {
+  const R = ensureRewards();
+  const before = R.hints;
+  R.hints = Math.min(HINT_CAP, R.hints + Math.max(0, n));
+  return R.hints - before;
+}
+function addMoves(n) {
+  const R = ensureRewards();
+  const before = R.moves;
+  R.moves = Math.min(MOVE_CAP, R.moves + Math.max(0, n));
+  return R.moves - before;
+}
+function grantMilestone(n) {
+  const R = ensureRewards();
+  const key = String(n);
+  if (R.milestones[key]) return null;
+  R.milestones[key] = true;
+  const tier = n % 20 === 0 ? 'big' : n % 10 === 0 ? 'mid' : 'small';
+  let hint = 0;
+  let move = 0;
+  let theme = null;
+  let ribbon = null;
+  if (tier === 'small') hint = 1;
+  if (tier === 'mid') move = 1;
+  if (tier === 'big') {
+    hint = 1;
+    move = 1;
+    const idx = n / 20;
+    if (THEMES[idx]) {
+      theme = THEMES[idx];
+      R.themes[theme.id] = true;
+    } else {
+      ribbon = { id: 'ribbon-' + idx, name: 'Ribbon ' + idx };
+      R.ribbons[ribbon.id] = ribbon.name;
+    }
+  }
+  return { n: n, tier: tier, hintGot: addHints(hint), moveGot: addMoves(move), theme: theme, ribbon: ribbon };
+}
+function milestoneBlurb(info) {
+  const bits = [];
+  if (info.theme) bits.push('The ' + info.theme.name + ' frame is yours. Choose it in the Trophy Room.');
+  else if (info.ribbon) bits.push('A garden ribbon is yours.');
+  if (info.hintGot && info.moveGot) bits.push('A hint and an extra move are in your pocket.');
+  else if (info.hintGot) bits.push('A hint is in your pocket. Use it when you want a glow.');
+  else if (info.moveGot) bits.push('An extra move is in your pocket for a hard garden.');
+  if (!bits.length) bits.push('Your pocket is full. This bloom is the prize.');
+  const lead = info.tier === 'big' ? 'A big bloom for ' : info.tier === 'mid' ? 'A brighter bloom for ' : 'A little bloom for ';
+  return lead + info.n + ' gardens. ' + bits.join(' ');
+}
+function takeNewTrophies() {
+  ensureRewards();
+  const fresh = [];
+  for (let i = 0; i < TROPHIES.length; i++) {
+    const t = TROPHIES[i];
+    if (save.rewards.trophies[t.id]) continue;
+    if (!trophyEarned(t)) continue;
+    save.rewards.trophies[t.id] = true;
+    fresh.push(t);
+  }
+  return fresh;
+}
+function dailyGoalsFor(dateStr) {
+  let h = 2166136261;
+  const text = String(dateStr || '');
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  const used = {};
+  const out = [];
+  let guard = 0;
+  while (out.length < 3 && guard < 40) {
+    guard++;
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    const i = h % DAILY_POOL.length;
+    if (used[i]) continue;
+    used[i] = 1;
+    out.push(DAILY_POOL[i]);
+  }
+  return out;
+}
+function rollDaily() {
+  const R = ensureRewards();
+  const today = todayKey();
+  if (R.daily.date !== today) R.daily = blankDaily(today);
+  return R.daily;
+}
+function todaysGoals() {
+  rollDaily();
+  return dailyGoalsFor(save.rewards.daily.date || todayKey());
+}
+function dailyValue(goal) {
+  const d = rollDaily();
+  if (goal.kind === 'gardens') return d.gardens || 0;
+  if (goal.kind === 'stars') return d.stars || 0;
+  if (goal.kind === 'lines') return d.lines || 0;
+  if (goal.kind === 'specials') return d.specials || 0;
+  if (goal.kind === 'perfect') return d.perfect || 0;
+  if (goal.kind === 'cascade') return d.cascade || 0;
+  if (goal.kind === 'obstacle') return d.obstacle || 0;
+  return 0;
+}
+function checkDailyGoals() {
+  const goals = todaysGoals();
+  const fresh = [];
+  for (let i = 0; i < goals.length; i++) {
+    const goal = goals[i];
+    if (save.rewards.daily.done[goal.id]) continue;
+    if (dailyValue(goal) < goal.n) continue;
+    save.rewards.daily.done[goal.id] = true;
+    fresh.push(goal);
+  }
+  return fresh;
+}
+function touchStreak() {
+  const R = ensureRewards();
+  const today = todayKey();
+  if (R.streak.last === today) return null;
+  if (R.streak.last && R.streak.last === prevDateKey(today)) R.streak.days += 1;
+  else R.streak.days = 1;
+  R.streak.last = today;
+  const days = R.streak.days;
+  const key = String(days);
+  if (R.streak.bonuses[key]) return null;
+  let hint = 0;
+  let move = 0;
+  if (days === 3) hint = 1;
+  else if (days >= 7 && days % 7 === 0) { hint = 1; move = 1; }
+  else return null;
+  R.streak.bonuses[key] = true;
+  return { days: days, hintGot: addHints(hint), moveGot: addMoves(move) };
+}
+function streakText(bonus) {
+  let gift = ' Your pocket is full. The streak still counts.';
+  if (bonus.hintGot && bonus.moveGot) gift = ' A hint and an extra move are yours.';
+  else if (bonus.hintGot) gift = ' A hint is yours.';
+  else if (bonus.moveGot) gift = ' An extra move is yours.';
+  return 'Day ' + bonus.days + ' in a row.' + gift;
+}
+function noteWin(level, stars) {
+  const d = rollDaily();
+  d.gardens += 1;
+  d.stars += stars;
+  if (stars >= 3) d.perfect += 1;
+  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.holes)) d.obstacle += 1;
+}
+function noteLines(n) {
+  const R = ensureRewards();
+  rollDaily();
+  R.stats.lines += n;
+  R.daily.lines += n;
+}
+function noteSpotless() {
+  const R = ensureRewards();
+  R.stats.spotless += 1;
+}
+function noteSpecials(kinds) {
+  const R = ensureRewards();
+  rollDaily();
+  for (let i = 0; i < kinds.length; i++) {
+    const kind = kinds[i];
+    R.stats.specials += 1;
+    R.daily.specials += 1;
+    if (kind === 'nova') R.stats.novas += 1;
+    else if (kind === 'burst') R.stats.bursts += 1;
+    else R.stats.beams += 1;
+  }
+}
+function noteCascade(n) {
+  const R = ensureRewards();
+  rollDaily();
+  if (n > R.stats.bestCascade) R.stats.bestCascade = n;
+  if (n > (R.daily.cascade || 0)) R.daily.cascade = n;
+}
+function toastFresh(fresh, goals) {
+  if (fresh.length === 1) pushToast('Trophy: ' + fresh[0].name);
+  else if (fresh.length > 1) pushToast(fresh.length + ' new trophies');
+  for (let i = 0; i < goals.length; i++) pushToast('Daily goal: ' + goals[i].label);
+}
+function noteMatchJuice(result) {
+  if (!save || !save.rewards) return;
+  if (result && result.specialKinds && result.specialKinds.length) noteSpecials(result.specialKinds);
+  if (M.cascade >= 2) noteCascade(M.cascade);
+  const fresh = takeNewTrophies();
+  const goals = checkDailyGoals();
+  toastFresh(fresh, goals);
+  if (fresh.length || goals.length || (result && result.specialKinds && result.specialKinds.length) || M.cascade >= 2) persist();
+}
+function noteStackClear(lineCount, emptied) {
+  if (!save || !save.rewards || lineCount <= 0) return;
+  noteLines(lineCount);
+  if (emptied) noteSpotless();
+  const fresh = takeNewTrophies();
+  const goals = checkDailyGoals();
+  toastFresh(fresh, goals);
+  persist();
+}
+function celebrateGarden(beforeCount) {
+  const after = clearedCount();
+  const trophies = takeNewTrophies();
+  const milestones = [];
+  for (let n = beforeCount + 1; n <= after; n++) {
+    if (n % 5 === 0) {
+      const info = grantMilestone(n);
+      if (info) milestones.push(info);
+    }
+  }
+  if (milestones.length || trophies.length) queueRewardCard(milestones, trophies);
+  return { milestones: milestones, trophies: trophies };
+}
+function activeTheme() {
+  const id = (save.rewards && save.rewards.theme) || 'night';
+  const owned = save.rewards && save.rewards.themes;
+  if (owned && id !== 'night' && !owned[id]) return THEMES[0];
+  for (let i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
+  return THEMES[0];
+}
+function applyTheme() {
+  const app = $('app');
+  if (app) app.dataset.theme = activeTheme().id;
+}
+function chooseTheme(id) {
+  const R = ensureRewards();
+  if (id !== 'night' && !R.themes[id]) return;
+  R.theme = id;
+  persist();
+  applyTheme();
+  renderTrophyRoom();
+}
+function paintBloom(canvas, tier) {
+  const ctx = prepArt(canvas, 132, 100);
+  const x = 66;
+  const y = 52;
+  const petals = tier === 'big' ? 8 : tier === 'mid' ? 6 : 5;
+  const colors = ['#ffb15a', '#ff8eb8', '#7ec8ff', '#5dce8a', '#c08bff', '#ffe08a'];
+  for (let i = 0; i < petals; i++) {
+    const a = -Math.PI / 2 + i * Math.PI * 2 / petals;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * 22, y + Math.sin(a) * 22, 12, 7, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  drawGem(ctx, x, y, 36, tier === 'big' ? 5 : tier === 'mid' ? 1 : 2, null, 1, 1);
+}
+function drawBlossom(ctx, x, y, color) {
+  if (!color) return;
+  ctx.save();
+  ctx.fillStyle = color;
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * 5, y + Math.sin(a) * 5, 3.2, 2, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#fff6df';
+  ctx.beginPath();
+  ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+function pushToast(text) {
+  if (!text) return;
+  toastQueue.push(text);
+  pumpToast();
+}
+function pumpToast() {
+  const node = $('toast');
+  if (!node || node.classList.contains('show') || toastTimer) return;
+  if (!$('overlay').hidden || rewardModals.length || !save.tutorial) return;
+  const text = toastQueue.shift();
+  if (!text) return;
+  node.textContent = text;
+  node.classList.add('show');
+  toastTimer = setTimeout(() => {
+    node.classList.remove('show');
+    toastTimer = setTimeout(() => {
+      toastTimer = 0;
+      if (!node.classList.contains('show')) node.textContent = '';
+      pumpToast();
+    }, 220);
+  }, 2200);
+}
+function queueRewardCard(milestones, trophies) {
+  rewardModals.push((card, done) => {
+    const top = milestones.length ? milestones[milestones.length - 1] : null;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'coach-art icon bloom';
+    canvas.setAttribute('aria-hidden', 'true');
+    card.appendChild(canvas);
+    paintBloom(canvas, top ? top.tier : 'small');
+    const title = top ? (top.n + ' gardens') : (trophies.length === 1 ? trophies[0].name : 'New trophies');
+    const h = el('h2', null, title);
+    h.id = 'reward-title';
+    card.appendChild(h);
+    if (top) card.appendChild(el('p', null, milestoneBlurb(top)));
+    if (trophies.length) {
+      const names = trophies.map((t) => t.name).join(', ');
+      card.appendChild(el('p', null, top ? ('Also new: ' + names + '.') : (trophies.length === 1 ? trophies[0].text : names + '.')));
+    }
+    const btn = makeBtn('btn-match', 'Lovely', done);
+    btn.id = 'reward-ok';
+    card.appendChild(btn);
+  });
+}
+function queueSummary(trophies, milestones) {
+  const R = ensureRewards();
+  const lines = [];
+  if (trophies.length) lines.push('You already earned ' + trophies.length + (trophies.length === 1 ? ' trophy.' : ' trophies.') + ' They are waiting in the Trophy Room.');
+  const gifts = [];
+  if (R.hints) gifts.push(R.hints + (R.hints === 1 ? ' hint' : ' hints'));
+  if (R.moves) gifts.push(R.moves + (R.moves === 1 ? ' extra move' : ' extra moves'));
+  if (milestones.length && gifts.length) lines.push('Garden gifts are in your pocket: ' + gifts.join(' and ') + '.');
+  else if (milestones.length) lines.push('Garden gifts are in your pocket.');
+  const frames = [];
+  for (let i = 0; i < THEMES.length; i++) if (THEMES[i].id !== 'night' && R.themes[THEMES[i].id]) frames.push(THEMES[i].name);
+  if (frames.length) lines.push('New frames: ' + frames.join(', ') + '.');
+  if (!lines.length) return;
+  rewardModals.push((card, done) => {
+    card.appendChild(el('h2', null, 'Look what you earned'));
+    for (let i = 0; i < lines.length; i++) card.appendChild(el('p', null, lines[i]));
+    card.appendChild(makeBtn('btn-match', 'Trophy Room', () => { done(); showScreen('screen-trophies'); }));
+    card.appendChild(makeBtn('btn-ghost', 'Nice', done));
+  });
+}
+function flushRewards() {
+  if (!rewardModals.length) { pumpToast(); return; }
+  if (!$('overlay').hidden) return;
+  const build = rewardModals.shift();
+  openSheet((card) => build(card, () => { hideOverlay(); flushRewards(); }), true);
+}
+function continueAfterWin(fn) {
+  hideOverlay();
+  const step = () => {
+    if (!rewardModals.length) { fn(); return; }
+    const build = rewardModals.shift();
+    openSheet((card) => build(card, () => { hideOverlay(); step(); }), true);
+  };
+  step();
+}
+function prepareRewards() {
+  const R = ensureRewards();
+  rollDaily();
+  const bonus = touchStreak();
+  if (!R.welcomed) {
+    const trophies = takeNewTrophies();
+    const milestones = [];
+    const cleared = clearedCount();
+    for (let n = 5; n <= cleared; n += 5) {
+      const info = grantMilestone(n);
+      if (info) milestones.push(info);
+    }
+    R.welcomed = true;
+    if (trophies.length || milestones.length) queueSummary(trophies, milestones);
+  } else if (bonus) pushToast(streakText(bonus));
+  const fresh = R.welcomed ? takeNewTrophies() : [];
+  if (R.welcomed && fresh.length === 1) pushToast('Trophy: ' + fresh[0].name);
+  else if (R.welcomed && fresh.length > 1) queueSummary(fresh, []);
+  persist();
+  applyTheme();
+  renderDaily();
+}
+function renderDaily() {
+  const panel = $('daily-panel');
+  if (!panel || !save.rewards) return;
+  const goals = todaysGoals();
+  const R = save.rewards;
+  panel.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'daily-head';
+  head.appendChild(el('strong', null, 'Today'));
+  head.appendChild(el('span', null, R.streak.days > 1 ? ('Day ' + R.streak.days + ' in a row') : 'Day 1'));
+  panel.appendChild(head);
+  for (let i = 0; i < goals.length; i++) {
+    const goal = goals[i];
+    const have = Math.min(goal.n, dailyValue(goal));
+    const done = !!R.daily.done[goal.id] || have >= goal.n;
+    const row = document.createElement('div');
+    row.className = 'daily-goal' + (done ? ' done' : '');
+    row.appendChild(el('span', null, goal.label));
+    row.appendChild(el('b', null, have + ' / ' + goal.n));
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = Math.round(have / goal.n * 100) + '%';
+    bar.appendChild(fill);
+    row.appendChild(bar);
+    panel.appendChild(row);
+  }
+}
+function renderBoosts() {
+  const row = $('boost-row');
+  if (!row) return;
+  row.innerHTML = '';
+  const R = save.rewards;
+  if (!R || (R.hints <= 0 && R.moves <= 0)) { row.hidden = true; return; }
+  row.hidden = false;
+  if (R.hints > 0) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn';
+    b.textContent = 'Hint · ' + R.hints;
+    b.addEventListener('click', () => { unlockAudio(); useHint(); });
+    row.appendChild(b);
+  }
+  if (R.moves > 0) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn';
+    b.textContent = 'Extra move · ' + R.moves;
+    b.addEventListener('click', () => { unlockAudio(); useMove(); });
+    row.appendChild(b);
+  }
+}
+function useHint() {
+  if (!save.rewards || save.rewards.hints <= 0) return;
+  if (M.phase !== 'idle') { pushToast('Wait for the stones to settle.'); return; }
+  if ((M.hintsUsed || 0) >= 2) { pushToast('This garden has had two hints.'); return; }
+  const hint = findBestMove(M.board);
+  if (!hint) { pushToast('No hint right now.'); return; }
+  save.rewards.hints -= 1;
+  M.hintsUsed = (M.hintsUsed || 0) + 1;
+  M.hint = hint;
+  M.idleTime = 0;
+  persist();
+  renderBoosts();
+  sfxTap();
+}
+function useMove() {
+  if (!save.rewards || save.rewards.moves <= 0) return;
+  if (M.phase !== 'idle') { pushToast('Wait for the stones to settle.'); return; }
+  if (M.moveUsed) { pushToast('One extra move each try.'); return; }
+  save.rewards.moves -= 1;
+  M.moveUsed = true;
+  M.moves += 1;
+  persist();
+  updateMatchHud();
+  sfxTap();
+  pushToast('One extra move.');
+}
+function renderTrophyRoom() {
+  const scroll = $('trophy-scroll');
+  if (!scroll) return;
+  const R = ensureRewards();
+  let earned = 0;
+  for (let i = 0; i < TROPHIES.length; i++) if (trophyEarned(TROPHIES[i])) earned++;
+  const count = $('trophy-count');
+  if (count) count.textContent = earned + ' / ' + TROPHIES.length + ' trophies';
+  scroll.innerHTML = '';
+  const pocket = el('p', 'pocket', 'Day ' + (R.streak.days || 1) + ' · Hints ' + R.hints + ' · Extra moves ' + R.moves);
+  scroll.appendChild(pocket);
+  scroll.appendChild(el('p', 'next-bloom', 'Next bloom at ' + nextMilestone() + ' gardens.'));
+  const swatches = document.createElement('div');
+  swatches.className = 'swatches';
+  for (let i = 0; i < THEMES.length; i++) {
+    const theme = THEMES[i];
+    const owned = !!R.themes[theme.id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swatch' + (R.theme === theme.id ? ' on' : '');
+    btn.disabled = !owned;
+    btn.textContent = owned ? theme.name : (theme.name + ' · ' + (i * 20));
+    btn.style.boxShadow = 'inset 0 0 0 3px ' + (theme.blossom || 'rgba(255,255,255,.2)');
+    if (owned) btn.addEventListener('click', () => { unlockAudio(); sfxTap(); chooseTheme(theme.id); });
+    swatches.appendChild(btn);
+  }
+  scroll.appendChild(swatches);
+  const ribbonNames = Object.keys(R.ribbons).map((id) => R.ribbons[id]);
+  if (ribbonNames.length) scroll.appendChild(el('p', 'pocket', 'Ribbons: ' + ribbonNames.join(', ')));
+  const list = document.createElement('div');
+  list.className = 'trophy-list';
+  for (let i = 0; i < TROPHIES.length; i++) {
+    const t = TROPHIES[i];
+    const have = trophyCurrent(t);
+    const got = have >= t.target;
+    const row = document.createElement('div');
+    row.className = 'trophy' + (got ? '' : ' locked');
+    const ico = el('div', 'trophy-ico', got ? t.mark : '🔒');
+    const body = document.createElement('div');
+    body.className = 'body';
+    body.appendChild(el('strong', null, t.name));
+    body.appendChild(el('p', null, t.text));
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = Math.round(Math.min(1, have / t.target) * 100) + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+    body.appendChild(el('div', 'meta', (got ? 'Earned' : (Math.min(have, t.target) + ' / ' + t.target))));
+    row.appendChild(ico);
+    row.appendChild(body);
+    list.appendChild(row);
+  }
+  scroll.appendChild(list);
+}
 function setMuted(m) {
   save.mute = !!m;
   persist();
@@ -1718,6 +2436,7 @@ function paintIcons() {
   $('match-back').innerHTML = ICON.back;
   $('level-back').innerHTML = ICON.back;
   $('help-back').innerHTML = ICON.back;
+  $('trophy-back').innerHTML = ICON.back;
   $('block-restart').innerHTML = ICON.restart;
   $('match-restart').innerHTML = ICON.restart;
   syncMute();
@@ -1744,6 +2463,7 @@ function hideOverlay() {
   ov.innerHTML = '';
   ov.classList.remove('solid');
   setScreensInert(false);
+  setTimeout(pumpToast, 0);
 }
 function openCard(build) {
   const ov = $('overlay');
@@ -1761,7 +2481,7 @@ function openSheet(build, solid) {
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-modal', 'true');
     build(card);
-    const primary = card.querySelector('#coach-next, #coach-got-it');
+    const primary = card.querySelector('#coach-next, #coach-got-it, #reward-ok');
     if (primary && primary.focus) primary.focus({ preventScroll: true });
   });
   $('overlay').classList.toggle('solid', !!solid);
@@ -1797,10 +2517,14 @@ function showScreen(id) {
   document.body.dataset.screen = id.replace('screen-', '');
   if (id === 'screen-title') refreshTitle();
   if (id === 'screen-levels') renderLevels();
+  if (id === 'screen-trophies') renderTrophyRoom();
   if (id !== 'screen-match' && id !== 'screen-block') hideOverlay();
 }
 function refreshTitle() {
   $('title-best').textContent = save.best ? 'Best stack: ' + fmt(save.best) : '';
+  const sub = $('play-match-sub');
+  if (sub) sub.textContent = 'Swap stones through ' + LEVELS.length + ' gardens.';
+  renderDaily();
 }
 function renderLevels() {
   const pages = levelPageCount();
@@ -2034,6 +2758,7 @@ function commitPlace(index, r, c) {
     let msg = emptied ? 'Spotless!' : names[Math.min(lineCount, 5)];
     if (!emptied && B.streak >= 2) msg += '  Streak x' + B.streak;
     showBlockBanner(msg);
+    try { noteStackClear(lineCount, emptied); } catch (err) {}
   }
   if (B.layout) {
     const anchor = placed[Math.floor(placed.length / 2)] || placed[0];
@@ -2352,6 +3077,7 @@ function finishTutorial(openHelp) {
   persist();
   if (openHelp) showScreen('screen-help');
   else hideOverlay();
+  flushRewards();
 }
 function showTutorial() {
   let step = 0;
@@ -2450,6 +3176,8 @@ function startLevel(index, opts) {
   M.moves = level.moves;
   M.cascade = 0;
   M.phase = 'idle';
+  M.hintsUsed = 0;
+  M.moveUsed = false;
   M.nextFn = null;
   M.waitElapsed = 0;
   M.hint = null;
@@ -2533,6 +3261,7 @@ function updateMatchHud() {
   mv.textContent = M.moves + (M.moves === 1 ? ' move' : ' moves');
   mv.classList.toggle('warn', M.moves <= 5);
   renderGoals();
+  renderBoosts();
 }
 function showBanner(text) {
   const banner = $('match-banner');
@@ -2556,6 +3285,7 @@ function juiceClear(result, fired) {
     if (result.removed >= 5) M.shake = Math.max(M.shake, 8);
   }
   if (fired || result.removed >= 8) buzz(14);
+  try { noteMatchJuice(result); } catch (err) {}
 }
 function beginFall() {
   applyGravity(M.board, M.colorCount);
@@ -2750,9 +3480,16 @@ function enterWin() {
   const level = LEVELS[M.levelIndex];
   const stars = starCount(level, M.score);
   const key = String(M.levelIndex + 1);
+  const beforeClear = clearedCount();
   const prev = save.levels[key] || { stars: 0, score: 0 };
   save.levels[key] = { stars: Math.max(prev.stars || 0, stars), score: Math.max(prev.score || 0, M.score) };
   save.unlocked = Math.min(LEVELS.length, Math.max(save.unlocked, M.levelIndex + 2));
+  try {
+    noteWin(level, stars);
+    celebrateGarden(beforeClear);
+    const goals = checkDailyGoals();
+    for (let i = 0; i < goals.length; i++) pushToast('Daily goal: ' + goals[i].label);
+  } catch (err) {}
   persist();
   sfxWin();
   confetti();
@@ -2771,9 +3508,9 @@ function enterWin() {
     card.appendChild(row);
     card.appendChild(el('p', null, level.name));
     card.appendChild(el('p', 'big-score', fmt(M.score)));
-    if (M.levelIndex < LEVELS.length - 1) card.appendChild(makeBtn('btn-match', 'Next garden', () => startLevel(M.levelIndex + 1)));
-    card.appendChild(makeBtn('btn-stack', 'Play again', () => startLevel(M.levelIndex)));
-    card.appendChild(makeBtn('btn-ghost', 'All gardens', () => showScreen('screen-levels')));
+    if (M.levelIndex < LEVELS.length - 1) card.appendChild(makeBtn('btn-match', 'Next garden', () => continueAfterWin(() => startLevel(M.levelIndex + 1))));
+    card.appendChild(makeBtn('btn-stack', 'Play again', () => continueAfterWin(() => startLevel(M.levelIndex))));
+    card.appendChild(makeBtn('btn-ghost', 'All gardens', () => continueAfterWin(() => showScreen('screen-levels'))));
   });
 }
 function enterLose() {
@@ -3186,6 +3923,50 @@ function runSelfTest() {
     save.tips = { puffs: true };
     check('puff intro once', unseenMechanics(LEVELS[52]).indexOf('puffs') < 0);
     save.tips = tipBackup;
+    const rewardKeep = save;
+    try {
+      save = { best: 0, mute: false, unlocked: 1, levels: {}, tips: {}, tutorial: true, rewards: null };
+      const mile5 = grantMilestone(5);
+      check('milestone 5', mile5 && mile5.tier === 'small' && mile5.hintGot === 1 && save.rewards.hints === 1);
+      check('milestone once', grantMilestone(5) === null);
+      const mile20 = grantMilestone(20);
+      check('milestone 20', mile20 && mile20.theme && mile20.theme.id === 'dawn' && save.rewards.themes.dawn);
+      const mile120 = grantMilestone(120);
+      check('milestone ribbon', mile120 && mile120.ribbon && mile120.ribbon.id === 'ribbon-6');
+      const hintsBefore = save.rewards.hints;
+      const hintsGained = addHints(20);
+      check('hint cap', hintsGained === 5 - hintsBefore && save.rewards.hints === 5);
+      const movesBefore = save.rewards.moves;
+      const movesGained = addMoves(9);
+      check('move cap', movesGained === 3 - movesBefore && save.rewards.moves === 3);
+      save.levels = { '1': { stars: 3, score: 10 }, '5': { stars: 1, score: 10 } };
+      check('cleared gardens', clearedCount() === 2 && starTotal() === 4 && perfectCount() === 1);
+      check('dew credited', obstacleCleared('jelly') && !obstacleCleared('wicks'));
+      check('next bloom', nextMilestone() === 5);
+      const dayA = dailyGoalsFor('2026-06-01');
+      const dayB = dailyGoalsFor('2026-06-01');
+      const dayC = dailyGoalsFor('2026-06-02');
+      const seenGoal = {};
+      let dailyUnique = dayA.length === 3;
+      for (let i = 0; i < dayA.length; i++) {
+        if (seenGoal[dayA[i].id] || dayA[i].id !== dayB[i].id) dailyUnique = false;
+        seenGoal[dayA[i].id] = 1;
+      }
+      check('daily goals', dailyUnique && dayC.length === 3);
+      const ids = {};
+      let trophyOk = TROPHIES.length >= 20 && TROPHIES.length <= 35;
+      for (let i = 0; i < TROPHIES.length; i++) {
+        const t = TROPHIES[i];
+        if (!t.id || ids[t.id] || !t.name || !t.text || !(t.target > 0)) trophyOk = false;
+        ids[t.id] = 1;
+      }
+      check('trophy table', trophyOk);
+      let first = null;
+      for (let i = 0; i < TROPHIES.length; i++) if (TROPHIES[i].id === 'first-garden') first = TROPHIES[i];
+      check('first trophy', first && trophyEarned(first));
+    } finally {
+      save = rewardKeep;
+    }
     let playable = 0;
     for (let i = 0; i < 6; i++) {
       const board = createBoard(LEVELS[i % LEVELS.length]);
@@ -3229,6 +4010,8 @@ function init() {
   });
   $('level-prev').addEventListener('click', () => { sfxTap(); levelPage--; renderLevels(); });
   $('level-next').addEventListener('click', () => { sfxTap(); levelPage++; renderLevels(); });
+  $('play-trophies').addEventListener('click', () => { unlockAudio(); sfxTap(); showScreen('screen-trophies'); });
+  $('trophy-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
   $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-tour').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
@@ -3255,10 +4038,12 @@ function init() {
   window.addEventListener('resize', setAppHeight);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', setAppHeight);
   window.addEventListener('pointerdown', () => unlockAudio(), { once: false });
+  rememberPassedMechanics();
+  prepareRewards();
   refreshTitle();
   showScreen('screen-title');
-  rememberPassedMechanics();
   if (!save.tutorial) showTutorial();
+  else flushRewards();
   setupNativeShell();
   if (!isNativeApp() && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
