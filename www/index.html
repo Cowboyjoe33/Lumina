@@ -4234,12 +4234,13 @@ function runSelfTest() {
     check('goals reeds clear', goalsMetOf({ score: 10, reeds: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0));
     check('goals bells', !goalsMetOf({ score: 10, bells: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals bells clear', goalsMetOf({ score: 10, bells: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0));
-    check('level count', LEVELS.length === 152);
+    check('level count', LEVELS.length === 177);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
     check('reed gardens', LEVELS[102].name === 'First Reed' && LEVELS[126].name === 'Fifth Glow' && patternCells(LEVELS[102].reeds, 102).length === 4);
     check('bell gardens', LEVELS[127].name === 'First Bell' && LEVELS[151].name === 'Sixth Glow' && patternCells(LEVELS[127].bells, 127).length === 4);
+    check('chime gardens', LEVELS[152].name === 'Bell Reed' && LEVELS[176].name === 'Seventh Glow' && patternCells(LEVELS[152].bells, 152).length === 4 && patternCells(LEVELS[152].reeds, 152).length === 4);
     let bellsReachable = true;
     const bellKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, bellColors: M.bellColors };
     for (let i = 127; i < LEVELS.length; i++) {

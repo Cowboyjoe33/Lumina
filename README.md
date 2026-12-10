@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 152 gardens.
+- **Glow Match** — swap stones to line up colors, through 177 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 

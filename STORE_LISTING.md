@@ -45,7 +45,7 @@ Stone Stack
 Drag glowing pieces onto the board. Fill a whole row or a whole column and those stones clear. Clear again on your next drop to build a streak. Empty the board for a Spotless bonus. The round ends when none of the three pieces fit. Your best score stays on this device.
 
 Glow Match
-Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 152 gardens.
+Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 177 gardens.
 
 Special stones:
 • Match 4 to make a Beam. It clears a whole row or column.
