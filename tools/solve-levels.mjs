@@ -40,6 +40,7 @@ const port = server.address().port;
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,
+  protocolTimeout: 900000,
   args: ['--no-sandbox', '--disable-dev-shm-usage']
 });
 const page = await browser.newPage();
