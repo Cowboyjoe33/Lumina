@@ -334,7 +334,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. Some gardens leave gaps. Stones fall through the gaps.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
@@ -424,6 +424,7 @@ const FONT = 'ui-rounded, "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif'
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIAGS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
 const STEPS = [[2, 0], [-2, 0], [0, 2], [0, -2]];
+const HOPS = [[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
 const GHOST_PAD = 6;
 const GHOST_LIFT = 36;
 const params = new URLSearchParams(location.search);
@@ -592,6 +593,15 @@ const MECHANIC_INTROS = [
       'One step away does nothing, and so does anything farther. Any other color does nothing. A darker mirror needs two shines.'
     ],
     draw: (ctx, x, y) => { drawMirror(ctx, x - 26, y, 70, 1, 0); drawMirror(ctx, x + 28, y, 76, 2, 1); }
+  },
+  {
+    key: 'crickets',
+    title: 'Crickets',
+    lines: [
+      'A cricket stays put and shows one stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer.',
+      'A straight line does nothing, and so does any other color. A darker cricket needs two chirps.'
+    ],
+    draw: (ctx, x, y) => { drawCricket(ctx, x - 26, y, 70, 1, 0); drawCricket(ctx, x + 28, y, 76, 2, 2); }
   }
 ];
 const TUTORIAL = [
@@ -652,7 +662,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null,
@@ -687,6 +697,7 @@ function blocked(r, c) {
   if (M.roots && M.roots[r] && M.roots[r][c] > 0) return true;
   if (M.lanterns && M.lanterns[r] && M.lanterns[r][c] > 0) return true;
   if (M.mirrors && M.mirrors[r] && M.mirrors[r][c] > 0) return true;
+  if (M.crickets && M.crickets[r] && M.crickets[r][c] > 0) return true;
   return false;
 }
 function solidAt(state, r, c) {
@@ -700,6 +711,7 @@ function solidAt(state, r, c) {
   if (state.roots && state.roots[r][c] > 0) return true;
   if (state.lanterns && state.lanterns[r][c] > 0) return true;
   if (state.mirrors && state.mirrors[r][c] > 0) return true;
+  if (state.crickets && state.crickets[r][c] > 0) return true;
   return false;
 }
 function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
@@ -891,6 +903,11 @@ function breakSolids(state, keys) {
       if (state.mirrors[r][c] < 0) state.mirrors[r][c] = 0;
       spark(state, r, c);
       n++;
+    } else if (state.crickets && state.crickets[r][c] > 0) {
+      state.crickets[r][c] -= 1;
+      if (state.crickets[r][c] < 0) state.crickets[r][c] = 0;
+      spark(state, r, c);
+      n++;
     }
   }
   if (n && state === M) {
@@ -994,6 +1011,8 @@ function explodeInto(state, clearSet) {
           /* A match beside a lantern does not light it. The color has to match, in its row or its column. */
         } else if (state.mirrors && state.mirrors[rr][cc] > 0) {
           /* A stone one step away does not shine a mirror. */
+        } else if (state.crickets && state.crickets[rr][cc] > 0) {
+          /* A stone one step away does not chirp a cricket. */
         } else solidHit.add(keyOf(rr, cc));
       }
     }
@@ -1039,6 +1058,20 @@ function explodeInto(state, clearSet) {
         if (!inside(rr, cc)) continue;
         if (!(state.mirrors[rr][cc] > 0)) continue;
         const want = state.mirrorColors && state.mirrorColors[rr][cc];
+        if (g.color === want) solidHit.add(keyOf(rr, cc));
+      }
+    }
+  }
+  if (state.crickets) {
+    for (const k of clearSet) {
+      const [r, c] = parseKey(k);
+      const g = board[r][c];
+      if (!g) continue;
+      for (const [dr, dc] of HOPS) {
+        const rr = r + dr, cc = c + dc;
+        if (!inside(rr, cc)) continue;
+        if (!(state.crickets[rr][cc] > 0)) continue;
+        const want = state.cricketColors && state.cricketColors[rr][cc];
         if (g.color === want) solidHit.add(keyOf(rr, cc));
       }
     }
@@ -1151,7 +1184,7 @@ function applyGravity(board, colorCount) {
     let open = [];
     for (let r = 0; r < 8; r++) {
       if (M.holes && M.holes[r][c]) continue;
-      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0)) {
+      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0) || (M.crickets && M.crickets[r][c] > 0)) {
         if (open.length) settleOpenRows(board, c, open, colorCount);
         open = [];
         board[r][c] = null;
@@ -1284,7 +1317,7 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft, cricketLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
@@ -1298,12 +1331,13 @@ function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budL
   if (level.roots && (rootLeft || 0) > 0) return false;
   if (level.lanterns && (lanternLeft || 0) > 0) return false;
   if (level.mirrors && (mirrorLeft || 0) > 0) return false;
+  if (level.crickets && (cricketLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors), countLayers(M.crickets));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -1862,6 +1896,43 @@ function drawMirror(ctx, x, y, cell, layers, color) {
   ctx.fill();
   ctx.restore();
 }
+function drawCricket(ctx, x, y, cell, layers, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  const dark = layers >= 2;
+  ctx.strokeStyle = dark ? '#3d5a32' : '#d8f5b0';
+  ctx.lineWidth = Math.max(1.4, cell * 0.045);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-cell * 0.06, cell * 0.04);
+  ctx.quadraticCurveTo(-cell * 0.32, -cell * 0.18, -cell * 0.1, -cell * 0.34);
+  ctx.moveTo(cell * 0.06, cell * 0.04);
+  ctx.quadraticCurveTo(cell * 0.32, -cell * 0.18, cell * 0.1, -cell * 0.34);
+  ctx.stroke();
+  ctx.fillStyle = dark ? '#4e6b3a' : '#b6e27a';
+  ctx.beginPath();
+  ctx.ellipse(0, cell * 0.08, cell * 0.11, cell * 0.18, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = dark ? '#24381c' : '#f4ffe4';
+  ctx.stroke();
+  ctx.strokeStyle = dark ? '#d8f5b0' : '#f4ffe4';
+  ctx.beginPath();
+  ctx.moveTo(-cell * 0.03, -cell * 0.08);
+  ctx.lineTo(-cell * 0.14, -cell * 0.3);
+  ctx.moveTo(cell * 0.03, -cell * 0.08);
+  ctx.lineTo(cell * 0.14, -cell * 0.3);
+  ctx.stroke();
+  const pal = COLORS[(color == null ? 0 : color) % COLORS.length];
+  ctx.fillStyle = pal.mid;
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.1, cell * 0.065, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.light;
+  ctx.beginPath();
+  ctx.arc(-cell * 0.02, cell * 0.07, cell * 0.026, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 function drawReed(ctx, x, y, cell, layers) {
   ctx.save();
   ctx.translate(x, y);
@@ -2145,6 +2216,7 @@ const TROPHIES = [
   { id: 'roots', name: 'Root Puller', text: 'Clear a garden with roots.', kind: 'obstacle', key: 'roots', target: 1, mark: '⚘' },
   { id: 'lanterns', name: 'Lamp Lighter', text: 'Clear a garden with lanterns.', kind: 'obstacle', key: 'lanterns', target: 1, mark: '✺' },
   { id: 'mirrors', name: 'Mirror Keeper', text: 'Clear a garden with mirrors.', kind: 'obstacle', key: 'mirrors', target: 1, mark: '◈' },
+  { id: 'crickets', name: 'Cricket Listener', text: 'Clear a garden with crickets.', kind: 'obstacle', key: 'crickets', target: 1, mark: '🦗' },
   { id: 'gaps', name: 'Pathfinder', text: 'Clear a garden with gaps.', kind: 'obstacle', key: 'holes', target: 1, mark: '◇' },
   { id: 'beam', name: 'Beam Maker', text: 'Make a Beam.', kind: 'beams', target: 1, mark: '↔' },
   { id: 'nova', name: 'Nova Maker', text: 'Make a Nova.', kind: 'novas', target: 1, mark: '◎' },
@@ -2414,7 +2486,7 @@ function noteWin(level, stars) {
   d.gardens += 1;
   d.stars += stars;
   if (stars >= 3) d.perfect += 1;
-  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.holes)) d.obstacle += 1;
+  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.crickets || level.holes)) d.obstacle += 1;
 }
 function noteLines(n) {
   const R = ensureRewards();
@@ -3447,6 +3519,27 @@ function paintMirrors(spec, index, colorCount) {
   }
   return { grid, colors };
 }
+function paintCrickets(spec, index, colorCount) {
+  const grid = blankGrid();
+  const colors = blankGrid();
+  if (!spec) return { grid, colors };
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    if (M.puffs && M.puffs[p.r][p.c] > 0) continue;
+    if (M.wicks && M.wicks[p.r][p.c] > 0) continue;
+    if (M.reeds && M.reeds[p.r][p.c] > 0) continue;
+    if (M.bells && M.bells[p.r][p.c] > 0) continue;
+    if (M.roots && M.roots[p.r][p.c] > 0) continue;
+    if (M.lanterns && M.lanterns[p.r][p.c] > 0) continue;
+    if (M.mirrors && M.mirrors[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+    colors[p.r][p.c] = bellHue(p.r, p.c, colorCount, index);
+  }
+  return { grid, colors };
+}
 function syncPuffViews() {
   if (!M.puffViews) M.puffViews = new Map();
   const alive = new Set();
@@ -3631,6 +3724,8 @@ function startLevel(index, opts) {
   M.lanternColors = null;
   M.mirrors = null;
   M.mirrorColors = null;
+  M.crickets = null;
+  M.cricketColors = null;
   M.puffViews = new Map();
   M.holes = paintMask(level.holes, index, false);
   M.slate = paintMask(level.slate, index, true);
@@ -3652,6 +3747,9 @@ function startLevel(index, opts) {
   const paintedMirrors = paintMirrors(level.mirrors, index, level.colors);
   M.mirrors = paintedMirrors.grid;
   M.mirrorColors = paintedMirrors.colors;
+  const paintedCrickets = paintCrickets(level.crickets, index, level.colors);
+  M.crickets = paintedCrickets.grid;
+  M.cricketColors = paintedCrickets.colors;
   M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
@@ -3753,6 +3851,10 @@ function renderGoals() {
   if (level.mirrors) {
     const left = countLayers(M.mirrors);
     row.appendChild(chip('Mirrors', left + ' left', left === 0));
+  }
+  if (level.crickets) {
+    const left = countLayers(M.crickets);
+    row.appendChild(chip('Crickets', left + ' left', left === 0));
   }
 }
 function updateMatchHud() {
@@ -3946,6 +4048,15 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (M.mirrors[rr][cc] > 0 && M.mirrorColors[rr][cc] === g.color) score += bonus;
           }
         }
+        if (level && level.crickets && M.crickets && M.cricketColors) {
+          const left = countLayers(M.crickets);
+          const bonus = left <= 4 ? 200 : 90;
+          for (const [dr, dc] of HOPS) {
+            const rr = p.r + dr, cc = p.c + dc;
+            if (!inside(rr, cc)) continue;
+            if (M.crickets[rr][cc] > 0 && M.cricketColors[rr][cc] === g.color) score += bonus;
+          }
+        }
       }
     }
   } finally { swapCells(board, r1, c1, r2, c2); }
@@ -4017,6 +4128,7 @@ function goalLines() {
   if (level.roots) lines.push('Roots ' + countLayers(M.roots) + ' left');
   if (level.lanterns) lines.push('Lanterns ' + countLayers(M.lanterns) + ' left');
   if (level.mirrors) lines.push('Mirrors ' + countLayers(M.mirrors) + ' left');
+  if (level.crickets) lines.push('Crickets ' + countLayers(M.crickets) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -4076,7 +4188,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2) || (level.crickets && countLayers(M.crickets) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -4233,6 +4345,12 @@ function drawMatch(L) {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.mirrors[r][c] > 0) {
       const hue = M.mirrorColors && M.mirrorColors[r][c];
       drawMirror(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.mirrors[r][c], hue);
+    }
+  }
+  if (M.crickets) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.crickets[r][c] > 0) {
+      const hue = M.cricketColors && M.cricketColors[r][c];
+      drawCricket(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.crickets[r][c], hue);
     }
   }
   if (M.jelly) {
@@ -4699,6 +4817,61 @@ function runSelfTest() {
     check('mirror blocks fall', mgb[3][0] && mgb[3][0].id === mgid && mgb[4][0] == null && mgb[7][0], 'row3 ' + (mgb[3][0] && mgb[3][0].id));
     M.mirrors = null;
     M.mirrorColors = null;
+    const cricketBoard = emptyGrid();
+    cricketBoard[1][0] = makeGem(0); cricketBoard[1][1] = makeGem(0); cricketBoard[1][2] = makeGem(0);
+    const cricketState = testState(cricketBoard);
+    cricketState.crickets = blankGrid();
+    cricketState.cricketColors = blankGrid();
+    cricketState.crickets[2][2] = 1;
+    cricketState.cricketColors[2][2] = 0;
+    cricketState.crickets[3][2] = 1;
+    cricketState.cricketColors[3][2] = 0;
+    cricketState.crickets[1][3] = 1;
+    cricketState.cricketColors[1][3] = 0;
+    cricketState.crickets[1][4] = 1;
+    cricketState.cricketColors[1][4] = 0;
+    cricketState.crickets[4][2] = 1;
+    cricketState.cricketColors[4][2] = 0;
+    cricketState.crickets[3][1] = 1;
+    cricketState.cricketColors[3][1] = 2;
+    explodeInto(cricketState, new Set(['1,0', '1,1', '1,2']));
+    check('cricket chirps a hop', cricketState.crickets[2][2] === 0);
+    check('cricket chirps the other hop', cricketState.crickets[3][2] === 0);
+    check('cricket ignores one step', cricketState.crickets[1][3] === 1);
+    check('cricket ignores a straight two steps', cricketState.crickets[1][4] === 1);
+    check('cricket ignores three steps', cricketState.crickets[4][2] === 1);
+    check('cricket ignores other color', cricketState.crickets[3][1] === 1);
+    const darkCricketBoard = emptyGrid();
+    darkCricketBoard[1][0] = makeGem(1); darkCricketBoard[1][1] = makeGem(1); darkCricketBoard[1][2] = makeGem(1);
+    const darkCricket = testState(darkCricketBoard);
+    darkCricket.crickets = blankGrid();
+    darkCricket.cricketColors = blankGrid();
+    darkCricket.crickets[2][2] = 2;
+    darkCricket.cricketColors[2][2] = 1;
+    explodeInto(darkCricket, new Set(['1,0', '1,1', '1,2']));
+    check('dark cricket chips', darkCricket.crickets[2][2] === 1);
+    explodeInto(darkCricket, new Set(['1,0', '1,1', '1,2']));
+    check('dark cricket clears', darkCricket.crickets[2][2] === 0);
+    const cricketBeam = emptyGrid();
+    cricketBeam[2][0] = makeGem(3);
+    cricketBeam[2][0].special = 'beamH';
+    const cricketBeamState = testState(cricketBeam);
+    cricketBeamState.crickets = blankGrid();
+    cricketBeamState.cricketColors = blankGrid();
+    cricketBeamState.crickets[2][4] = 1;
+    cricketBeamState.cricketColors[2][4] = 1;
+    explodeInto(cricketBeamState, new Set(['2,0']));
+    check('beam chirps cricket', cricketBeamState.crickets[2][4] === 0);
+    M.crickets = blankGrid();
+    M.crickets[4][0] = 1;
+    const cgb = emptyGrid();
+    const cgg = makeGem(1);
+    const cgid = cgg.id;
+    cgb[0][0] = cgg;
+    applyGravity(cgb, 4);
+    check('cricket blocks fall', cgb[3][0] && cgb[3][0].id === cgid && cgb[4][0] == null && cgb[7][0], 'row3 ' + (cgb[3][0] && cgb[3][0].id));
+    M.crickets = null;
+    M.cricketColors = null;
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -4726,7 +4899,9 @@ function runSelfTest() {
     check('goals lanterns clear', goalsMetOf({ score: 10, lanterns: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     check('goals mirrors', !goalsMetOf({ score: 10, mirrors: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals mirrors clear', goalsMetOf({ score: 10, mirrors: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
-    check('level count', LEVELS.length === 252);
+    check('goals crickets', !goalsMetOf({ score: 10, crickets: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
+    check('goals crickets clear', goalsMetOf({ score: 10, crickets: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 277);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
@@ -4736,6 +4911,7 @@ function runSelfTest() {
     check('root gardens', LEVELS[177].name === 'First Root' && LEVELS[201].name === 'Eighth Glow' && patternCells(LEVELS[177].roots, 177).length === 4);
     check('lantern gardens', LEVELS[202].name === 'First Lamp' && LEVELS[226].name === 'Ninth Glow' && patternCells(LEVELS[202].lanterns, 202).length === 4);
     check('mirror gardens', LEVELS[227].name === 'First Mirror' && LEVELS[251].name === 'Tenth Glow' && patternCells(LEVELS[227].mirrors, 227).length === 4);
+    check('cricket gardens', LEVELS[252].name === 'First Cricket' && LEVELS[276].name === 'Eleventh Glow' && patternCells(LEVELS[252].crickets, 252).length === 4);
     let bellsReachable = true;
     const bellKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, bellColors: M.bellColors };
     for (let i = 127; i < 177; i++) {
@@ -4823,7 +4999,7 @@ function runSelfTest() {
     M.roots = rootKeep.roots;
     check('roots can be pulled', rootsReachable);
     let lanternsReachable = true;
-    const lampKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors };
+    const lampKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
     for (let i = 202; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.lanterns) {
@@ -4840,6 +5016,7 @@ function runSelfTest() {
       M.roots = paintRoots(level.roots, i, level.colors).grid;
       M.lanterns = null;
       M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
+      M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
       const painted = paintLanterns(level.lanterns, i, level.colors);
       let count = 0;
       const blockedCell = (rr, cc) => {
@@ -4852,6 +5029,7 @@ function runSelfTest() {
         if (M.bells && M.bells[rr][cc] > 0) return true;
         if (M.roots && M.roots[rr][cc] > 0) return true;
         if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
+        if (M.crickets && M.crickets[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -4875,12 +5053,16 @@ function runSelfTest() {
     M.roots = lampKeep.roots;
     M.lanterns = lampKeep.lanterns;
     M.mirrors = lampKeep.mirrors;
+    M.crickets = lampKeep.crickets;
     check('lanterns can be lit', lanternsReachable);
     let mirrorsReachable = true;
-    const mirrorKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors };
+    const mirrorKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
     for (let i = 227; i < LEVELS.length; i++) {
       const level = LEVELS[i];
-      if (!level.mirrors) { mirrorsReachable = false; continue; }
+      if (!level.mirrors) {
+        if (i < 252) mirrorsReachable = false;
+        continue;
+      }
       M.holes = paintMask(level.holes, i, false);
       M.slate = paintMask(level.slate, i, true);
       M.buds = paintMask(level.buds, i, false);
@@ -4890,6 +5072,7 @@ function runSelfTest() {
       M.bells = paintBells(level.bells, i, level.colors).grid;
       M.roots = paintRoots(level.roots, i, level.colors).grid;
       M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
+      M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
       const painted = paintMirrors(level.mirrors, i, level.colors);
       let count = 0;
       const blockedStep = (rr, cc) => {
@@ -4903,6 +5086,7 @@ function runSelfTest() {
         if (M.bells && M.bells[rr][cc] > 0) return true;
         if (M.roots && M.roots[rr][cc] > 0) return true;
         if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
+        if (M.crickets && M.crickets[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -4925,7 +5109,61 @@ function runSelfTest() {
     M.roots = mirrorKeep.roots;
     M.lanterns = mirrorKeep.lanterns;
     M.mirrors = mirrorKeep.mirrors;
+    M.crickets = mirrorKeep.crickets;
     check('mirrors can be shone', mirrorsReachable);
+    let cricketsReachable = true;
+    const cricketKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
+    for (let i = 252; i < LEVELS.length; i++) {
+      const level = LEVELS[i];
+      if (!level.crickets) { cricketsReachable = false; continue; }
+      M.holes = paintMask(level.holes, i, false);
+      M.slate = paintMask(level.slate, i, true);
+      M.buds = paintMask(level.buds, i, false);
+      M.puffs = paintPuffs(level.puffs, i).grid;
+      M.wicks = paintWicks(level.wicks, i);
+      M.reeds = paintReeds(level.reeds, i);
+      M.bells = paintBells(level.bells, i, level.colors).grid;
+      M.roots = paintRoots(level.roots, i, level.colors).grid;
+      M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
+      M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
+      const painted = paintCrickets(level.crickets, i, level.colors);
+      let count = 0;
+      const blockedHop = (rr, cc) => {
+        if (!inside(rr, cc)) return true;
+        if (M.holes && M.holes[rr][cc]) return true;
+        if (M.slate && M.slate[rr][cc] > 0) return true;
+        if (M.buds && M.buds[rr][cc] > 0) return true;
+        if (M.puffs && M.puffs[rr][cc] > 0) return true;
+        if (M.wicks && M.wicks[rr][cc] > 0) return true;
+        if (M.reeds && M.reeds[rr][cc] > 0) return true;
+        if (M.bells && M.bells[rr][cc] > 0) return true;
+        if (M.roots && M.roots[rr][cc] > 0) return true;
+        if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
+        if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
+        if (painted.grid[rr][cc] > 0) return true;
+        return false;
+      };
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (!(painted.grid[r][c] > 0)) continue;
+        count++;
+        let open = false;
+        for (const [dr, dc] of HOPS) if (!blockedHop(r + dr, c + dc)) open = true;
+        if (!open) cricketsReachable = false;
+      }
+      if (count === 0) cricketsReachable = false;
+    }
+    M.holes = cricketKeep.holes;
+    M.slate = cricketKeep.slate;
+    M.buds = cricketKeep.buds;
+    M.puffs = cricketKeep.puffs;
+    M.wicks = cricketKeep.wicks;
+    M.reeds = cricketKeep.reeds;
+    M.bells = cricketKeep.bells;
+    M.roots = cricketKeep.roots;
+    M.lanterns = cricketKeep.lanterns;
+    M.mirrors = cricketKeep.mirrors;
+    M.crickets = cricketKeep.crickets;
+    check('crickets can be chirped', cricketsReachable);
     let collectOk = true;
     for (let i = 0; i < LEVELS.length; i++) {
       const goal = LEVELS[i].collect;
@@ -4983,6 +5221,11 @@ function runSelfTest() {
     check('mirror intro queued', mirrorIntro.indexOf('mirrors') >= 0 && mirrorIntro.indexOf('lanterns') < 0, mirrorIntro.join(','));
     save.tips = { mirrors: true };
     check('mirror intro once', unseenMechanics(LEVELS[227]).indexOf('mirrors') < 0);
+    save.tips = {};
+    const cricketIntro = unseenMechanics(LEVELS[252]);
+    check('cricket intro queued', cricketIntro.indexOf('crickets') >= 0 && cricketIntro.indexOf('mirrors') < 0, cricketIntro.join(','));
+    save.tips = { crickets: true };
+    check('cricket intro once', unseenMechanics(LEVELS[252]).indexOf('crickets') < 0);
     check('vibrate defaults on', vibrateSaved(undefined) && vibrateSaved(true) && !vibrateSaved(false));
     check('haptic throttle', hapticReady(200, 100) && !hapticReady(150, 100) && hapticReady(180, 100));
     save.tips = tipBackup;
@@ -5169,7 +5412,8 @@ function solveReport(extra) {
     bells: countLayers(M.bells),
     roots: countLayers(M.roots),
     lanterns: countLayers(M.lanterns),
-    mirrors: countLayers(M.mirrors)
+    mirrors: countLayers(M.mirrors),
+    crickets: countLayers(M.crickets)
   };
   if (extra) Object.assign(report, extra);
   return report;
