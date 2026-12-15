@@ -334,7 +334,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. Some gardens leave gaps. Stones fall through the gaps.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. A moth does not fall. It shows a stone color. Match that color two steps away on a slant to flutter one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two flutters. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
@@ -425,6 +425,7 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIAGS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
 const STEPS = [[2, 0], [-2, 0], [0, 2], [0, -2]];
 const HOPS = [[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
+const SLANTS = [[2, 2], [2, -2], [-2, 2], [-2, -2]];
 const GHOST_PAD = 6;
 const GHOST_LIFT = 36;
 const params = new URLSearchParams(location.search);
@@ -602,6 +603,15 @@ const MECHANIC_INTROS = [
       'A straight line does nothing, and so does any other color. A darker cricket needs two chirps.'
     ],
     draw: (ctx, x, y) => { drawCricket(ctx, x - 26, y, 70, 1, 0); drawCricket(ctx, x + 28, y, 76, 2, 2); }
+  },
+  {
+    key: 'moths',
+    title: 'Moths',
+    lines: [
+      'A moth stays put and shows one stone color. Match that color two steps away on a slant to flutter one layer.',
+      'A straight line does nothing, and one step on the slant does nothing. Any other color does nothing. A darker moth needs two flutters.'
+    ],
+    draw: (ctx, x, y) => { drawMoth(ctx, x - 26, y, 70, 1, 0); drawMoth(ctx, x + 28, y, 76, 2, 1); }
   }
 ];
 const TUTORIAL = [
@@ -662,7 +672,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, moths: null, mothColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null,
@@ -698,6 +708,7 @@ function blocked(r, c) {
   if (M.lanterns && M.lanterns[r] && M.lanterns[r][c] > 0) return true;
   if (M.mirrors && M.mirrors[r] && M.mirrors[r][c] > 0) return true;
   if (M.crickets && M.crickets[r] && M.crickets[r][c] > 0) return true;
+  if (M.moths && M.moths[r] && M.moths[r][c] > 0) return true;
   return false;
 }
 function solidAt(state, r, c) {
@@ -712,6 +723,7 @@ function solidAt(state, r, c) {
   if (state.lanterns && state.lanterns[r][c] > 0) return true;
   if (state.mirrors && state.mirrors[r][c] > 0) return true;
   if (state.crickets && state.crickets[r][c] > 0) return true;
+  if (state.moths && state.moths[r][c] > 0) return true;
   return false;
 }
 function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
@@ -908,6 +920,11 @@ function breakSolids(state, keys) {
       if (state.crickets[r][c] < 0) state.crickets[r][c] = 0;
       spark(state, r, c);
       n++;
+    } else if (state.moths && state.moths[r][c] > 0) {
+      state.moths[r][c] -= 1;
+      if (state.moths[r][c] < 0) state.moths[r][c] = 0;
+      spark(state, r, c);
+      n++;
     }
   }
   if (n && state === M) {
@@ -1013,6 +1030,8 @@ function explodeInto(state, clearSet) {
           /* A stone one step away does not shine a mirror. */
         } else if (state.crickets && state.crickets[rr][cc] > 0) {
           /* A stone one step away does not chirp a cricket. */
+        } else if (state.moths && state.moths[rr][cc] > 0) {
+          /* A stone one step away does not flutter a moth. */
         } else solidHit.add(keyOf(rr, cc));
       }
     }
@@ -1072,6 +1091,20 @@ function explodeInto(state, clearSet) {
         if (!inside(rr, cc)) continue;
         if (!(state.crickets[rr][cc] > 0)) continue;
         const want = state.cricketColors && state.cricketColors[rr][cc];
+        if (g.color === want) solidHit.add(keyOf(rr, cc));
+      }
+    }
+  }
+  if (state.moths) {
+    for (const k of clearSet) {
+      const [r, c] = parseKey(k);
+      const g = board[r][c];
+      if (!g) continue;
+      for (const [dr, dc] of SLANTS) {
+        const rr = r + dr, cc = c + dc;
+        if (!inside(rr, cc)) continue;
+        if (!(state.moths[rr][cc] > 0)) continue;
+        const want = state.mothColors && state.mothColors[rr][cc];
         if (g.color === want) solidHit.add(keyOf(rr, cc));
       }
     }
@@ -1184,7 +1217,7 @@ function applyGravity(board, colorCount) {
     let open = [];
     for (let r = 0; r < 8; r++) {
       if (M.holes && M.holes[r][c]) continue;
-      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0) || (M.crickets && M.crickets[r][c] > 0)) {
+      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0) || (M.crickets && M.crickets[r][c] > 0) || (M.moths && M.moths[r][c] > 0)) {
         if (open.length) settleOpenRows(board, c, open, colorCount);
         open = [];
         board[r][c] = null;
@@ -1317,7 +1350,7 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft, cricketLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft, cricketLeft, mothLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
@@ -1332,12 +1365,13 @@ function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budL
   if (level.lanterns && (lanternLeft || 0) > 0) return false;
   if (level.mirrors && (mirrorLeft || 0) > 0) return false;
   if (level.crickets && (cricketLeft || 0) > 0) return false;
+  if (level.moths && (mothLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors), countLayers(M.crickets));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors), countLayers(M.crickets), countLayers(M.moths));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -1933,6 +1967,44 @@ function drawCricket(ctx, x, y, cell, layers, color) {
   ctx.fill();
   ctx.restore();
 }
+function drawMoth(ctx, x, y, cell, layers, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  const dark = layers >= 2;
+  ctx.fillStyle = dark ? '#3a2a55' : '#d4c4f6';
+  ctx.strokeStyle = dark ? '#1c1230' : '#f7f1ff';
+  ctx.lineWidth = Math.max(1.1, cell * 0.03);
+  ctx.beginPath();
+  ctx.ellipse(-cell * 0.16, -cell * 0.02, cell * 0.16, cell * 0.22, -0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(cell * 0.16, -cell * 0.02, cell * 0.16, cell * 0.22, 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dark ? '#2a1c40' : '#f4eeff';
+  ctx.beginPath();
+  ctx.ellipse(0, cell * 0.04, cell * 0.045, cell * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = dark ? '#e4d8ff' : '#fff8ea';
+  ctx.lineWidth = Math.max(1.2, cell * 0.035);
+  ctx.beginPath();
+  ctx.moveTo(-cell * 0.02, -cell * 0.14);
+  ctx.quadraticCurveTo(-cell * 0.12, -cell * 0.3, -cell * 0.18, -cell * 0.22);
+  ctx.moveTo(cell * 0.02, -cell * 0.14);
+  ctx.quadraticCurveTo(cell * 0.12, -cell * 0.3, cell * 0.18, -cell * 0.22);
+  ctx.stroke();
+  const pal = COLORS[(color == null ? 0 : color) % COLORS.length];
+  ctx.fillStyle = pal.mid;
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.06, cell * 0.055, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.light;
+  ctx.beginPath();
+  ctx.arc(-cell * 0.016, cell * 0.04, cell * 0.02, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 function drawReed(ctx, x, y, cell, layers) {
   ctx.save();
   ctx.translate(x, y);
@@ -2217,6 +2289,7 @@ const TROPHIES = [
   { id: 'lanterns', name: 'Lamp Lighter', text: 'Clear a garden with lanterns.', kind: 'obstacle', key: 'lanterns', target: 1, mark: '✺' },
   { id: 'mirrors', name: 'Mirror Keeper', text: 'Clear a garden with mirrors.', kind: 'obstacle', key: 'mirrors', target: 1, mark: '◈' },
   { id: 'crickets', name: 'Cricket Listener', text: 'Clear a garden with crickets.', kind: 'obstacle', key: 'crickets', target: 1, mark: '🦗' },
+  { id: 'moths', name: 'Moth Watcher', text: 'Clear a garden with moths.', kind: 'obstacle', key: 'moths', target: 1, mark: '✧' },
   { id: 'gaps', name: 'Pathfinder', text: 'Clear a garden with gaps.', kind: 'obstacle', key: 'holes', target: 1, mark: '◇' },
   { id: 'beam', name: 'Beam Maker', text: 'Make a Beam.', kind: 'beams', target: 1, mark: '↔' },
   { id: 'nova', name: 'Nova Maker', text: 'Make a Nova.', kind: 'novas', target: 1, mark: '◎' },
@@ -2486,7 +2559,7 @@ function noteWin(level, stars) {
   d.gardens += 1;
   d.stars += stars;
   if (stars >= 3) d.perfect += 1;
-  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.crickets || level.holes)) d.obstacle += 1;
+  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.crickets || level.moths || level.holes)) d.obstacle += 1;
 }
 function noteLines(n) {
   const R = ensureRewards();
@@ -3540,6 +3613,28 @@ function paintCrickets(spec, index, colorCount) {
   }
   return { grid, colors };
 }
+function paintMoths(spec, index, colorCount) {
+  const grid = blankGrid();
+  const colors = blankGrid();
+  if (!spec) return { grid, colors };
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    if (M.puffs && M.puffs[p.r][p.c] > 0) continue;
+    if (M.wicks && M.wicks[p.r][p.c] > 0) continue;
+    if (M.reeds && M.reeds[p.r][p.c] > 0) continue;
+    if (M.bells && M.bells[p.r][p.c] > 0) continue;
+    if (M.roots && M.roots[p.r][p.c] > 0) continue;
+    if (M.lanterns && M.lanterns[p.r][p.c] > 0) continue;
+    if (M.mirrors && M.mirrors[p.r][p.c] > 0) continue;
+    if (M.crickets && M.crickets[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+    colors[p.r][p.c] = bellHue(p.r, p.c, colorCount, index);
+  }
+  return { grid, colors };
+}
 function syncPuffViews() {
   if (!M.puffViews) M.puffViews = new Map();
   const alive = new Set();
@@ -3726,6 +3821,8 @@ function startLevel(index, opts) {
   M.mirrorColors = null;
   M.crickets = null;
   M.cricketColors = null;
+  M.moths = null;
+  M.mothColors = null;
   M.puffViews = new Map();
   M.holes = paintMask(level.holes, index, false);
   M.slate = paintMask(level.slate, index, true);
@@ -3750,6 +3847,9 @@ function startLevel(index, opts) {
   const paintedCrickets = paintCrickets(level.crickets, index, level.colors);
   M.crickets = paintedCrickets.grid;
   M.cricketColors = paintedCrickets.colors;
+  const paintedMoths = paintMoths(level.moths, index, level.colors);
+  M.moths = paintedMoths.grid;
+  M.mothColors = paintedMoths.colors;
   M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
@@ -3855,6 +3955,10 @@ function renderGoals() {
   if (level.crickets) {
     const left = countLayers(M.crickets);
     row.appendChild(chip('Crickets', left + ' left', left === 0));
+  }
+  if (level.moths) {
+    const left = countLayers(M.moths);
+    row.appendChild(chip('Moths', left + ' left', left === 0));
   }
 }
 function updateMatchHud() {
@@ -4057,6 +4161,15 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (M.crickets[rr][cc] > 0 && M.cricketColors[rr][cc] === g.color) score += bonus;
           }
         }
+        if (level && level.moths && M.moths && M.mothColors) {
+          const left = countLayers(M.moths);
+          const bonus = left <= 4 ? 220 : 100;
+          for (const [dr, dc] of SLANTS) {
+            const rr = p.r + dr, cc = p.c + dc;
+            if (!inside(rr, cc)) continue;
+            if (M.moths[rr][cc] > 0 && M.mothColors[rr][cc] === g.color) score += bonus;
+          }
+        }
       }
     }
   } finally { swapCells(board, r1, c1, r2, c2); }
@@ -4129,6 +4242,7 @@ function goalLines() {
   if (level.lanterns) lines.push('Lanterns ' + countLayers(M.lanterns) + ' left');
   if (level.mirrors) lines.push('Mirrors ' + countLayers(M.mirrors) + ' left');
   if (level.crickets) lines.push('Crickets ' + countLayers(M.crickets) + ' left');
+  if (level.moths) lines.push('Moths ' + countLayers(M.moths) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -4188,7 +4302,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2) || (level.crickets && countLayers(M.crickets) <= 2);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2) || (level.crickets && countLayers(M.crickets) <= 2) || (level.moths && countLayers(M.moths) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -4351,6 +4465,12 @@ function drawMatch(L) {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.crickets[r][c] > 0) {
       const hue = M.cricketColors && M.cricketColors[r][c];
       drawCricket(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.crickets[r][c], hue);
+    }
+  }
+  if (M.moths) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.moths[r][c] > 0) {
+      const hue = M.mothColors && M.mothColors[r][c];
+      drawMoth(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.moths[r][c], hue);
     }
   }
   if (M.jelly) {
@@ -4872,6 +4992,64 @@ function runSelfTest() {
     check('cricket blocks fall', cgb[3][0] && cgb[3][0].id === cgid && cgb[4][0] == null && cgb[7][0], 'row3 ' + (cgb[3][0] && cgb[3][0].id));
     M.crickets = null;
     M.cricketColors = null;
+    const mothBoard = emptyGrid();
+    mothBoard[1][0] = makeGem(0); mothBoard[1][1] = makeGem(0); mothBoard[1][2] = makeGem(0);
+    const mothState = testState(mothBoard);
+    mothState.moths = blankGrid();
+    mothState.mothColors = blankGrid();
+    mothState.moths[3][2] = 1;
+    mothState.mothColors[3][2] = 0;
+    mothState.moths[3][3] = 1;
+    mothState.mothColors[3][3] = 0;
+    mothState.moths[2][2] = 1;
+    mothState.mothColors[2][2] = 0;
+    mothState.moths[2][1] = 1;
+    mothState.mothColors[2][1] = 0;
+    mothState.moths[1][4] = 1;
+    mothState.mothColors[1][4] = 0;
+    mothState.moths[3][1] = 1;
+    mothState.mothColors[3][1] = 0;
+    mothState.moths[3][4] = 1;
+    mothState.mothColors[3][4] = 2;
+    explodeInto(mothState, new Set(['1,0', '1,1', '1,2']));
+    check('moth flutters a slant', mothState.moths[3][2] === 0);
+    check('moth flutters the other slant', mothState.moths[3][3] === 0);
+    check('moth ignores a side', mothState.moths[2][2] === 1);
+    check('moth ignores one slant step', mothState.moths[2][1] === 1);
+    check('moth ignores a straight line', mothState.moths[1][4] === 1);
+    check('moth ignores a hop', mothState.moths[3][1] === 1);
+    check('moth ignores other color', mothState.moths[3][4] === 1);
+    const darkMothBoard = emptyGrid();
+    darkMothBoard[1][0] = makeGem(1); darkMothBoard[1][1] = makeGem(1); darkMothBoard[1][2] = makeGem(1);
+    const darkMoth = testState(darkMothBoard);
+    darkMoth.moths = blankGrid();
+    darkMoth.mothColors = blankGrid();
+    darkMoth.moths[3][2] = 2;
+    darkMoth.mothColors[3][2] = 1;
+    explodeInto(darkMoth, new Set(['1,0', '1,1', '1,2']));
+    check('dark moth chips', darkMoth.moths[3][2] === 1);
+    explodeInto(darkMoth, new Set(['1,0', '1,1', '1,2']));
+    check('dark moth clears', darkMoth.moths[3][2] === 0);
+    const mothBeam = emptyGrid();
+    mothBeam[2][0] = makeGem(3);
+    mothBeam[2][0].special = 'beamH';
+    const mothBeamState = testState(mothBeam);
+    mothBeamState.moths = blankGrid();
+    mothBeamState.mothColors = blankGrid();
+    mothBeamState.moths[2][4] = 1;
+    mothBeamState.mothColors[2][4] = 1;
+    explodeInto(mothBeamState, new Set(['2,0']));
+    check('beam flutters moth', mothBeamState.moths[2][4] === 0);
+    M.moths = blankGrid();
+    M.moths[4][0] = 1;
+    const ogb = emptyGrid();
+    const ogg = makeGem(1);
+    const ogid = ogg.id;
+    ogb[0][0] = ogg;
+    applyGravity(ogb, 4);
+    check('moth blocks fall', ogb[3][0] && ogb[3][0].id === ogid && ogb[4][0] == null && ogb[7][0], 'row3 ' + (ogb[3][0] && ogb[3][0].id));
+    M.moths = null;
+    M.mothColors = null;
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -4901,7 +5079,9 @@ function runSelfTest() {
     check('goals mirrors clear', goalsMetOf({ score: 10, mirrors: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     check('goals crickets', !goalsMetOf({ score: 10, crickets: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals crickets clear', goalsMetOf({ score: 10, crickets: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
-    check('level count', LEVELS.length === 277);
+    check('goals moths', !goalsMetOf({ score: 10, moths: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
+    check('goals moths clear', goalsMetOf({ score: 10, moths: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 302);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
@@ -4912,6 +5092,7 @@ function runSelfTest() {
     check('lantern gardens', LEVELS[202].name === 'First Lamp' && LEVELS[226].name === 'Ninth Glow' && patternCells(LEVELS[202].lanterns, 202).length === 4);
     check('mirror gardens', LEVELS[227].name === 'First Mirror' && LEVELS[251].name === 'Tenth Glow' && patternCells(LEVELS[227].mirrors, 227).length === 4);
     check('cricket gardens', LEVELS[252].name === 'First Cricket' && LEVELS[276].name === 'Eleventh Glow' && patternCells(LEVELS[252].crickets, 252).length === 4);
+    check('moth gardens', LEVELS[277].name === 'First Moth' && LEVELS[301].name === 'Twelfth Glow' && patternCells(LEVELS[277].moths, 277).length === 4);
     let bellsReachable = true;
     const bellKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, bellColors: M.bellColors };
     for (let i = 127; i < 177; i++) {
@@ -4999,7 +5180,7 @@ function runSelfTest() {
     M.roots = rootKeep.roots;
     check('roots can be pulled', rootsReachable);
     let lanternsReachable = true;
-    const lampKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
+    const lampKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths };
     for (let i = 202; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.lanterns) {
@@ -5017,6 +5198,7 @@ function runSelfTest() {
       M.lanterns = null;
       M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
       M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
+      M.moths = paintMoths(level.moths, i, level.colors).grid;
       const painted = paintLanterns(level.lanterns, i, level.colors);
       let count = 0;
       const blockedCell = (rr, cc) => {
@@ -5030,6 +5212,7 @@ function runSelfTest() {
         if (M.roots && M.roots[rr][cc] > 0) return true;
         if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
         if (M.crickets && M.crickets[rr][cc] > 0) return true;
+        if (M.moths && M.moths[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -5054,9 +5237,10 @@ function runSelfTest() {
     M.lanterns = lampKeep.lanterns;
     M.mirrors = lampKeep.mirrors;
     M.crickets = lampKeep.crickets;
+    M.moths = lampKeep.moths;
     check('lanterns can be lit', lanternsReachable);
     let mirrorsReachable = true;
-    const mirrorKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
+    const mirrorKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths };
     for (let i = 227; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.mirrors) {
@@ -5073,6 +5257,7 @@ function runSelfTest() {
       M.roots = paintRoots(level.roots, i, level.colors).grid;
       M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
       M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
+      M.moths = paintMoths(level.moths, i, level.colors).grid;
       const painted = paintMirrors(level.mirrors, i, level.colors);
       let count = 0;
       const blockedStep = (rr, cc) => {
@@ -5087,6 +5272,7 @@ function runSelfTest() {
         if (M.roots && M.roots[rr][cc] > 0) return true;
         if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
         if (M.crickets && M.crickets[rr][cc] > 0) return true;
+        if (M.moths && M.moths[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -5110,12 +5296,16 @@ function runSelfTest() {
     M.lanterns = mirrorKeep.lanterns;
     M.mirrors = mirrorKeep.mirrors;
     M.crickets = mirrorKeep.crickets;
+    M.moths = mirrorKeep.moths;
     check('mirrors can be shone', mirrorsReachable);
     let cricketsReachable = true;
-    const cricketKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets };
+    const cricketKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths };
     for (let i = 252; i < LEVELS.length; i++) {
       const level = LEVELS[i];
-      if (!level.crickets) { cricketsReachable = false; continue; }
+      if (!level.crickets) {
+        if (i < 277) cricketsReachable = false;
+        continue;
+      }
       M.holes = paintMask(level.holes, i, false);
       M.slate = paintMask(level.slate, i, true);
       M.buds = paintMask(level.buds, i, false);
@@ -5126,6 +5316,7 @@ function runSelfTest() {
       M.roots = paintRoots(level.roots, i, level.colors).grid;
       M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
       M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
+      M.moths = paintMoths(level.moths, i, level.colors).grid;
       const painted = paintCrickets(level.crickets, i, level.colors);
       let count = 0;
       const blockedHop = (rr, cc) => {
@@ -5140,6 +5331,7 @@ function runSelfTest() {
         if (M.roots && M.roots[rr][cc] > 0) return true;
         if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
         if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
+        if (M.moths && M.moths[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -5163,7 +5355,64 @@ function runSelfTest() {
     M.lanterns = cricketKeep.lanterns;
     M.mirrors = cricketKeep.mirrors;
     M.crickets = cricketKeep.crickets;
+    M.moths = cricketKeep.moths;
     check('crickets can be chirped', cricketsReachable);
+    let mothsReachable = true;
+    const mothKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths };
+    for (let i = 277; i < LEVELS.length; i++) {
+      const level = LEVELS[i];
+      if (!level.moths) { mothsReachable = false; continue; }
+      M.holes = paintMask(level.holes, i, false);
+      M.slate = paintMask(level.slate, i, true);
+      M.buds = paintMask(level.buds, i, false);
+      M.puffs = paintPuffs(level.puffs, i).grid;
+      M.wicks = paintWicks(level.wicks, i);
+      M.reeds = paintReeds(level.reeds, i);
+      M.bells = paintBells(level.bells, i, level.colors).grid;
+      M.roots = paintRoots(level.roots, i, level.colors).grid;
+      M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
+      M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
+      M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
+      const painted = paintMoths(level.moths, i, level.colors);
+      let count = 0;
+      const blockedSlant = (rr, cc) => {
+        if (!inside(rr, cc)) return true;
+        if (M.holes && M.holes[rr][cc]) return true;
+        if (M.slate && M.slate[rr][cc] > 0) return true;
+        if (M.buds && M.buds[rr][cc] > 0) return true;
+        if (M.puffs && M.puffs[rr][cc] > 0) return true;
+        if (M.wicks && M.wicks[rr][cc] > 0) return true;
+        if (M.reeds && M.reeds[rr][cc] > 0) return true;
+        if (M.bells && M.bells[rr][cc] > 0) return true;
+        if (M.roots && M.roots[rr][cc] > 0) return true;
+        if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
+        if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
+        if (M.crickets && M.crickets[rr][cc] > 0) return true;
+        if (painted.grid[rr][cc] > 0) return true;
+        return false;
+      };
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (!(painted.grid[r][c] > 0)) continue;
+        count++;
+        let open = false;
+        for (const [dr, dc] of SLANTS) if (!blockedSlant(r + dr, c + dc)) open = true;
+        if (!open) mothsReachable = false;
+      }
+      if (count === 0) mothsReachable = false;
+    }
+    M.holes = mothKeep.holes;
+    M.slate = mothKeep.slate;
+    M.buds = mothKeep.buds;
+    M.puffs = mothKeep.puffs;
+    M.wicks = mothKeep.wicks;
+    M.reeds = mothKeep.reeds;
+    M.bells = mothKeep.bells;
+    M.roots = mothKeep.roots;
+    M.lanterns = mothKeep.lanterns;
+    M.mirrors = mothKeep.mirrors;
+    M.crickets = mothKeep.crickets;
+    M.moths = mothKeep.moths;
+    check('moths can be fluttered', mothsReachable);
     let collectOk = true;
     for (let i = 0; i < LEVELS.length; i++) {
       const goal = LEVELS[i].collect;
@@ -5226,6 +5475,11 @@ function runSelfTest() {
     check('cricket intro queued', cricketIntro.indexOf('crickets') >= 0 && cricketIntro.indexOf('mirrors') < 0, cricketIntro.join(','));
     save.tips = { crickets: true };
     check('cricket intro once', unseenMechanics(LEVELS[252]).indexOf('crickets') < 0);
+    save.tips = {};
+    const mothIntro = unseenMechanics(LEVELS[277]);
+    check('moth intro queued', mothIntro.indexOf('moths') >= 0 && mothIntro.indexOf('crickets') < 0, mothIntro.join(','));
+    save.tips = { moths: true };
+    check('moth intro once', unseenMechanics(LEVELS[277]).indexOf('moths') < 0);
     check('vibrate defaults on', vibrateSaved(undefined) && vibrateSaved(true) && !vibrateSaved(false));
     check('haptic throttle', hapticReady(200, 100) && !hapticReady(150, 100) && hapticReady(180, 100));
     save.tips = tipBackup;
@@ -5260,7 +5514,7 @@ function runSelfTest() {
       }
       check('daily goals', dailyUnique && dayC.length === 3);
       const ids = {};
-      let trophyOk = TROPHIES.length >= 20 && TROPHIES.length <= 36;
+      let trophyOk = TROPHIES.length >= 20 && TROPHIES.length <= 37;
       for (let i = 0; i < TROPHIES.length; i++) {
         const t = TROPHIES[i];
         if (!t.id || ids[t.id] || !t.name || !t.text || !(t.target > 0)) trophyOk = false;
@@ -5413,7 +5667,8 @@ function solveReport(extra) {
     roots: countLayers(M.roots),
     lanterns: countLayers(M.lanterns),
     mirrors: countLayers(M.mirrors),
-    crickets: countLayers(M.crickets)
+    crickets: countLayers(M.crickets),
+    moths: countLayers(M.moths)
   };
   if (extra) Object.assign(report, extra);
   return report;
