@@ -4,7 +4,7 @@
 # It runs on every change. It does not need Apple secrets.
 #
 # The upload job runs on main only. It sends a build to App Store
-# Connect when these repository secrets all exist. Joey does not need
+# Connect when these repository secrets all exist. You do not need
 # a Mac. How to create the secrets is written in PUBLISHING.md.
 #   APP_STORE_CONNECT_API_KEY_ID
 #   APP_STORE_CONNECT_ISSUER_ID

@@ -2,14 +2,15 @@
 
 Copy these words into Google Play Console and App Store Connect. The pictures are in the `store-assets` folder.
 
-The app is published by **Joey Parker**.
+The app is published by **Load Link, Inc.**
 
 | | |
 | --- | --- |
 | App name | Lumina |
-| Developer | Joey Parker |
-| Android package name | `com.joeyparker.lumina` |
-| Apple bundle id | `com.joeyparker.lumina` |
+| Developer | Load Link, Inc. |
+| Contact email | jhjoedirt@yahoo.com |
+| Android package name | `com.loadlink.lumina` |
+| Apple bundle id | `com.loadlink.lumina` |
 | Version | 1.0.0 (build 1) |
 | Category | Games > Puzzle |
 | Price | Free |
@@ -18,7 +19,7 @@ The app is published by **Joey Parker**.
 | Privacy policy | https://cowboyjoe33.github.io/Lumina/privacy.html |
 | Support page | https://cowboyjoe33.github.io/Lumina/ |
 
-Before you submit, replace `TODO-contact-email` in `www/privacy.html` with a real email address, and put that same address in the store contact fields.
+The privacy page and the store contact fields use jhjoedirt@yahoo.com.
 
 ## Short description
 
@@ -58,7 +59,7 @@ Some gardens ask for more: collect one color, clear puddles, melt frost, crack s
 Made to be quiet
 Lumina has no ads, no accounts, and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the game works with no internet connection.
 
-Published by Joey Parker.
+Published by Load Link, Inc.
 ```
 
 ## Apple keywords

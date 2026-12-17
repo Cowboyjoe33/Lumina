@@ -2,47 +2,39 @@
 
 Lumina is ready to become an Android app and an iPhone app. The website stays where it is. This page is the path from this project to the stores.
 
-**Joey Parker** publishes Lumina himself, as an individual developer. The Google Play account and the Apple developer account are his own. They are not created yet. They are not company accounts. The name on both stores is Joey Parker.
+**Load Link, Inc.** publishes Lumina. The Apple app uses the existing Load Link, Inc. Apple Developer account. Do not create a separate personal Apple account. The name on both stores is Load Link, Inc.
 
-The Android package name and the Apple bundle id are both `com.joeyparker.lumina`. The first version is 1.0.0, build 1.
+The Android package name and the Apple bundle id are both `com.loadlink.lumina`. The first version is 1.0.0, build 1.
 
 You do not need to write code for the first upload. You do not need a Mac. GitHub builds both apps. The store words are in `STORE_LISTING.md`. The pictures are in `store-assets`.
 
-## 1. Create the two accounts
-
-Create these before the rest of the steps. Use Joey Parker's own name. Do not enroll as a company.
-
-### Google Play
-
-1. Open https://play.google.com/console and create a developer account.
-2. Choose an account for an **individual**, not an organization.
-3. The developer name on the store is **Joey Parker**.
-4. Pay the one-time registration fee. Google's fee for a personal account is $25.
-
-A new personal Play account has to run a closed test before the app can be offered to everyone. That rule is in section 5. It applies here because this account does not exist yet and it is a personal account.
+## 1. Use the Load Link, Inc. accounts
 
 ### Apple
 
-1. Open https://developer.apple.com/programs/enroll/ and start enrollment.
-2. Enroll as an **individual**. Apple asks for Joey Parker's legal name. The seller name on the App Store is that name.
-3. Pay the yearly fee. Apple's individual membership is $99 a year.
-4. Wait until the account says it is active. Enrollment can take a day or two. The upload in section 6 will not work before then.
+The Apple Developer account already exists. Sign in as **Load Link, Inc.** Do not enroll a new personal Apple account.
 
-## 2. Put a real email in the privacy policy
+1. Open https://developer.apple.com/account and confirm the membership is Load Link, Inc.
+2. The seller name on the App Store is Load Link, Inc.
+3. The bundle id for this app is `com.loadlink.lumina`. Register that App ID on the existing account if it is not there yet. Section 6 has that step.
 
-The privacy page names Joey Parker as the publisher. The contact line is still a placeholder.
+### Google Play
 
-1. Open `www/privacy.html`.
-2. Find `TODO-contact-email`.
-3. Replace it with an email address Joey will answer. Leave the publisher name as Joey Parker.
-4. Save the file and get that change onto the `main` branch (a normal merge is enough).
-5. Wait a minute, then open https://cowboyjoe33.github.io/Lumina/privacy.html and check that the real email is there.
+1. Open https://play.google.com/console and sign in with the Load Link, Inc. Play Console account.
+2. The developer name on the store is **Load Link, Inc.**
+3. The package name is `com.loadlink.lumina`.
 
-The stores will ask for that same link:
+If that Play account is a **personal** account created after November 13, 2023, Google requires a closed test before production. That rule is in section 5. A company **organization** account is usually excused from it. Look for a banner in Play Console about closed testing.
+
+## 2. The contact email
+
+The privacy page already names Load Link, Inc. as the publisher and lists the contact email `jhjoedirt@yahoo.com`.
+
+The stores will ask for this link:
 
 https://cowboyjoe33.github.io/Lumina/privacy.html
 
-Use the same email in the Play Console contact field and the App Store Connect support contact. Do this before you submit the app for review. Reviewers open the link.
+Use `jhjoedirt@yahoo.com` in the Play Console contact field and the App Store Connect support contact. Reviewers open the privacy link. After this change is on `main`, open the link and check that the email and Load Link, Inc. are on the page.
 
 ## 3. Make the Android upload key
 
@@ -52,7 +44,7 @@ You need Java installed so you have the `keytool` command.
 
 1. Open a terminal.
 2. Go to a private folder, not this project. For example your Documents folder.
-3. Run this. It will ask for a store password, a key password, and your name. Use Joey Parker as the name. The passwords can be the same. Write them down in the password manager before you continue.
+3. Run this. It will ask for a store password, a key password, and your name. Use Load Link, Inc. as the name. The passwords can be the same. Write them down in the password manager before you continue.
 
 ```bash
 keytool -genkeypair -v \
@@ -102,14 +94,14 @@ If these four secrets are missing, the Android workflow still runs. It uploads a
 
 ## 5. Create the app in Google Play Console
 
-1. Sign in at https://play.google.com/console with Joey Parker's account.
+1. Sign in at https://play.google.com/console with the Load Link, Inc. account.
 2. Click **Create app**.
 3. App name: `Lumina`.
 4. Default language: English (United States).
 5. App or game: **Game**.
 6. Free or paid: **Free**.
 7. Accept the declarations and create the app.
-8. The package name must be `com.joeyparker.lumina`. Play sets this from the file you upload. It can never be changed after the first upload, so upload the file from this project and no other.
+8. The package name must be `com.loadlink.lumina`. Play sets this from the file you upload. It can never be changed after the first upload, so upload the file from this project and no other.
 
 Work through the checklist Play shows on the dashboard. Use these answers.
 
@@ -117,7 +109,7 @@ Work through the checklist Play shows on the dashboard. Use these answers.
 
 Copy the short description, the full description, and the picture notes from `STORE_LISTING.md`.
 
-- Developer name: Joey Parker
+- Developer name: Load Link, Inc.
 - Icon: `store-assets/play-icon-512.png`
 - Feature graphic: `store-assets/play-feature-graphic-1024x500.png`
 - Phone screenshots, in this order: `android-phone-title.png`, `android-phone-stone-stack.png`, `android-phone-glow-match.png`, `android-phone-level-complete.png`
@@ -139,18 +131,18 @@ Fill in the questionnaire with the answers in `STORE_LISTING.md`. Every content 
 
 ### The closed test
 
-This account is a new personal account, so Google requires a closed test before production:
+If the Load Link, Inc. Play account is a **personal** account created after November 13, 2023, Google requires a closed test before production:
 
 - At least **12 testers** must opt in.
 - Those 12 must stay opted in for **14 days in a row**.
 - After that, you can apply for production access. Google reviews that application.
 
-Do this before you try to ship to everyone.
+A company **organization** account is usually excused from this rule. Look for a banner in Play Console about closed testing. If you see one, follow it. If you do not, you can still run a closed test first.
 
 1. In Play Console, open **Test and release → Testing → Closed testing**.
 2. Create a release and upload `app-release.aab`.
 3. When Play offers **Play App Signing**, accept it. Google then holds the key that players' phones trust. Your keystore stays the upload key.
-4. Add a list of tester emails. You need at least 12 people with Google accounts, and Joey can be one of them.
+4. Add a list of tester emails. You need at least 12 people with Google accounts.
 5. Share the opt-in link Play gives you. Each tester must open it and join.
 6. Wait until the dashboard shows 12 testers opted in, then wait 14 continuous days. If someone drops out, the 14 days start over for the group of 12.
 7. Apply for production. After that is approved, make a production release with the same AAB, or with a newer one.
@@ -165,8 +157,8 @@ The same workflow uploads a build to App Store Connect only when all four secret
 
 Create the app record in section 7 before the first upload, so Apple has a place to put the build. Also register the bundle id:
 
-1. Open https://developer.apple.com/account/resources/identifiers while signed in as Joey Parker.
-2. Add an App ID. Use `com.joeyparker.lumina`.
+1. Open https://developer.apple.com/account/resources/identifiers while signed in to the Load Link, Inc. account.
+2. Add an App ID. Use `com.loadlink.lumina`.
 
 ### Secrets
 
@@ -182,7 +174,7 @@ In the Lumina repository on GitHub, go to **Settings → Secrets and variables �
 To create the key, after the Apple account is active:
 
 1. In App Store Connect, open **Users and Access → Integrations → App Store Connect API**.
-2. Generate a team key with **Admin** access. An individual account uses the Account Holder's access.
+2. Generate a team key with **Admin** access on the Load Link, Inc. account.
 3. Download the `AuthKey_XXXXXXXX.p8` file. Apple lets you download it **once**. Store it with the Android keystore, in a password manager or on a backup disk.
 4. The Key ID is on that row. The Issuer ID is at the top of the same page.
 5. Turn the `.p8` file into one line with the same `base64` command as in section 3, and paste that line into `APP_STORE_CONNECT_API_KEY_BASE64`.
@@ -197,10 +189,10 @@ The app icon is already inside the Xcode project. A copy for your records is `st
 
 ## 7. Finish the app in App Store Connect
 
-1. Sign in at https://appstoreconnect.apple.com with Joey Parker's account.
+1. Sign in at https://appstoreconnect.apple.com with the Load Link, Inc. account.
 2. Click **My Apps → the plus button → New App**.
 3. Platform: iOS. Name: `Lumina`. Primary language: English (U.S.).
-4. Bundle ID: `com.joeyparker.lumina`. If it is not in the list, register it in section 6, then refresh this page.
+4. Bundle ID: `com.loadlink.lumina`. If it is not in the list, register it in section 6, then refresh this page.
 5. SKU: `lumina`. This is a private id for your records. It is not shown on the store. Do not change it later.
 6. User access: Full Access.
 7. Open the new version. The version number is 1.0.0.

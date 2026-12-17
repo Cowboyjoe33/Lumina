@@ -113,7 +113,7 @@ When a change is merged into `main`, GitHub runs `.github/workflows/pages.yml` a
 
 ## App stores
 
-Joey Parker publishes the phone apps himself, from his own Google Play account and his own Apple developer account. The steps are in `PUBLISHING.md`. The words and pictures for the store pages are in `STORE_LISTING.md`.
+Load Link, Inc. publishes the phone apps. The Apple app uses the existing Load Link, Inc. Apple Developer account. The steps are in `PUBLISHING.md`. The words and pictures for the store pages are in `STORE_LISTING.md`.
 
 ## If something seems wrong
 
