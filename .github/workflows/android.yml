@@ -1,0 +1,114 @@
+# Builds Lumina for Android.
+#
+# Every run uploads two files you can download from the Actions page:
+#   - a debug APK, which you can install on a phone for a quick test
+#   - a release AAB, which is the file Google Play accepts
+#
+# The release AAB is signed only when these repository secrets exist:
+#   ANDROID_KEYSTORE_BASE64
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+# How to create them is written in PUBLISHING.md.
+# If the secrets are missing, the AAB is still built, and it is unsigned.
+# Google Play will not accept an unsigned file.
+
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy the game into the Android project
+        run: npx cap sync android
+
+      - name: Set up the Android SDK
+        run: |
+          tools="$HOME/android-sdk/cmdline-tools/latest"
+          mkdir -p "$HOME/android-sdk/cmdline-tools"
+          curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+          rm -rf /tmp/cmdline-extract
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdline-extract
+          rm -rf "$tools"
+          mv /tmp/cmdline-extract/cmdline-tools "$tools"
+          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
+          yes | "$tools/bin/sdkmanager" --sdk_root="$HOME/android-sdk" --licenses >/dev/null || true
+          "$tools/bin/sdkmanager" --sdk_root="$HOME/android-sdk" \
+            "platforms;android-37.0" \
+            "platform-tools" \
+            "build-tools;37.0.0"
+
+      - name: Look for an upload key
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lumina-upload.keystore"
+            echo "Upload key found. The release bundle will be signed."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No upload key secret. The release bundle will be unsigned."
+          fi
+
+      - name: Build the debug APK and the release bundle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ steps.keystore.outputs.present == 'true' && format('{0}/lumina-upload.keystore', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleDebug bundleRelease --stacktrace --no-daemon
+
+      - name: Note whether the release bundle is signed
+        run: |
+          aab=$(echo android/app/build/outputs/bundle/release/*.aab)
+          if jarsigner -verify "$aab" 2>&1 | grep -q "jar is unsigned"; then
+            echo "Release bundle is unsigned: $(basename "$aab")"
+            echo "Add the keystore secrets from PUBLISHING.md, then run this workflow again."
+          else
+            echo "Release bundle is signed: $(basename "$aab")"
+          fi
+
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumina-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload the release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumina-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

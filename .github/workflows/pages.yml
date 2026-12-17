@@ -29,10 +29,12 @@ jobs:
         with:
           enablement: true
 
+      # The live site is only the web game. Native app projects stay in the repo
+      # and are not uploaded here.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "www"
 
       - name: Deploy to GitHub Pages
         id: deployment
