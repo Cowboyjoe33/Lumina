@@ -3,15 +3,21 @@
 # The compile job is unsigned and it is made for the iOS Simulator.
 # It runs on every change. It does not need Apple secrets.
 #
-# The upload job runs on main only. It sends a build to App Store
-# Connect when these repository secrets all exist. You do not need
-# a Mac. How to create the secrets is written in PUBLISHING.md.
+# The upload job runs on main only, including Run workflow.
+# It sends a build to App Store Connect when these repository
+# secrets all exist. You do not need a Mac. How to create the
+# secrets is written in PUBLISHING.md.
 #   APP_STORE_CONNECT_API_KEY_ID
 #   APP_STORE_CONNECT_ISSUER_ID
 #   APP_STORE_CONNECT_API_KEY_BASE64   (the AuthKey .p8 file, base64)
 #   APPLE_TEAM_ID
 # If any secret is missing, the upload is skipped and this workflow
 # still passes.
+#
+# The archive is unsigned. Signing happens when the archive is
+# exported. An App Store distribution profile does not need a
+# registered test device. A development profile does, and signing
+# during archive asks Apple for one.
 
 name: iOS
 
@@ -105,19 +111,25 @@ jobs:
           echo "$KEY_B64" | base64 -d > "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           chmod 600 "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           ARCHIVE="$RUNNER_TEMP/Lumina.xcarchive"
+          # Unsigned on purpose. Do not pass -allowProvisioningUpdates
+          # here. With automatic signing that flag asks Apple for an
+          # iOS App Development profile, which needs a registered device.
+          # DEVELOPMENT_TEAM is stored on the archive only. Export signs.
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$ARCHIVE" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KEY_ID}.p8" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER" \
             DEVELOPMENT_TEAM="$TEAM" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive
+          # App Store distribution signing. No device list.
+          # signingCertificate keeps export off the project's
+          # "iPhone Developer" identity. manageAppVersionAndBuildNumber
+          # stays off so the upload remains 1.0.0 (1).
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -129,10 +141,14 @@ jobs:
             <string>upload</string>
             <key>signingStyle</key>
             <string>automatic</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
             <key>teamID</key>
             <string>${TEAM}</string>
             <key>uploadSymbols</key>
             <true/>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
           </dict>
           </plist>
           PLIST
