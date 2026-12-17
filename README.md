@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 327 gardens.
+- **Glow Match** — swap stones to line up colors, through 352 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 
@@ -48,6 +48,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Crickets** do not fall. Each cricket shows a stone color. A match of that color a hop away, two steps one way and one step to the side, chirps one layer. A straight line does nothing, and so does a different color. A darker cricket needs two.
    - **Moths** do not fall. Each moth shows a stone color. A match of that color two steps away on a slant flutters one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two.
    - **Owls** do not fall. Each owl shows a stone color. A match of that color three steps away, in its row or its column, hoots one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two.
+   - **Hares** do not fall. Each hare shows a stone color. A match of that color a long leap away, three steps one way and one step to the side, bounds one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two.
 6. Finish every goal before you run out of moves. You earn 1, 2, or 3 stars from your score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 
