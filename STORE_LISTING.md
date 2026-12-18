@@ -46,7 +46,7 @@ Stone Stack
 Drag glowing pieces onto the board. Fill a whole row or a whole column and those stones clear. Clear again on your next drop to build a streak. Empty the board for a Spotless bonus. The round ends when none of the three pieces fit. Your best score stays on this device.
 
 Glow Match
-Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 352 gardens.
+Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 377 gardens.
 
 Special stones:
 • Match 4 to make a Beam. It clears a whole row or column.
@@ -54,7 +54,7 @@ Special stones:
 • Make a T or an L to make a Burst. It clears a small patch.
 • Swap two special stones for a bigger blast.
 
-Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, or bound hares. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
+Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, bound hares, or slink foxes. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
 
 Made to be quiet
 Lumina has no ads, no accounts, and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the game works with no internet connection.
