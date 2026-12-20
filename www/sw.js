@@ -1,5 +1,5 @@
 /* Lumina — offline cache. Original game, no tracking. */
-const CACHE = 'lumina-v22';
+const CACHE = 'lumina-v23';
 const FILES = [
   './',
   './index.html',

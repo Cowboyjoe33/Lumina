@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 402 gardens.
+- **Glow Match** — swap stones to line up colors, through 427 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 
@@ -17,7 +17,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 
 1. Tap **Stone Stack** on the title screen.
 2. Drag a piece from the bottom onto the board. It floats above your finger so you can see it.
-3. Fill a whole row or a whole column and those stones clear.
+3. If that spot would fill a whole row or a whole column, the whole line lights up before you let go. Then those stones clear.
 4. Clear on your next drop too and you build a **streak**, which is worth more points.
 5. Empty the whole board for a **Spotless** bonus.
 6. The round ends when none of the three pieces fit. Your best score is remembered on this phone.
@@ -51,6 +51,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Hares** do not fall. Each hare shows a stone color. A match of that color a long leap away, three steps one way and one step to the side, bounds one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two.
    - **Foxes** do not fall. Each fox shows a stone color. A match of that color a prowl away, three steps one way and two steps to the side, slinks one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two.
    - **Deer** do not fall. Each deer shows a stone color. A match of that color a long slant away, three steps one way and three steps to the side, springs one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two.
+   - **Herons** do not fall. Each heron shows a stone color. A match of that color four steps away, in its row or its column, wades one layer. Three steps away does nothing, and so does anything farther. A different color does nothing. A darker heron needs two.
 6. Finish every goal before you run out of moves. Leftover moves and leftover special stones add bonus points. You earn 1, 2, or 3 stars from the total score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 
