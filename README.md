@@ -17,7 +17,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 
 1. Tap **Stone Stack** on the title screen.
 2. Drag a piece from the bottom onto the board. It floats above your finger so you can see it.
-3. Fill a whole row or a whole column and those stones clear.
+3. If that spot would fill a whole row or a whole column, the whole line lights up before you let go. Then those stones clear.
 4. Clear on your next drop too and you build a **streak**, which is worth more points.
 5. Empty the whole board for a **Spotless** bonus.
 6. The round ends when none of the three pieces fit. Your best score is remembered on this phone.

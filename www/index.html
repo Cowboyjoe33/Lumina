@@ -331,7 +331,7 @@
     </header>
     <div class="scroll help-body">
       <h3>Stone Stack</h3>
-      <p>Drag a piece from the bottom onto the board. It sits above your finger so you can see where it lands. Fill a whole row or column and those stones clear. Clear again on the next drop to build a streak. Empty the whole board for a Spotless bonus. The round ends when none of the three pieces fit.</p>
+      <p>Drag a piece from the bottom onto the board. It sits above your finger so you can see where it lands. If that spot would fill a whole row or column, the whole line lights up before you let go. Then those stones clear. Clear again on the next drop to build a streak. Empty the whole board for a Spotless bonus. The round ends when none of the three pieces fit.</p>
       <h3>Glow Match</h3>
       <p>Swipe a stone into a neighbor, or tap one stone and then a neighbor. Line up 3 or more of the same color. New stones fall in, and chains can keep going.</p>
       <ul>
@@ -437,7 +437,8 @@ const LEAPS = [[3, 1], [3, -1], [-3, 1], [-3, -1], [1, 3], [1, -3], [-1, 3], [-1
 const PROWLS = [[3, 2], [3, -2], [-3, 2], [-3, -2], [2, 3], [2, -3], [-2, 3], [-2, -3]];
 const SPRINGS = [[3, 3], [3, -3], [-3, 3], [-3, -3]];
 const GHOST_PAD = 6;
-const GHOST_LIFT = 36;
+const GHOST_LIFT = 112;
+const GHOST_EDGE = 8;
 const params = new URLSearchParams(location.search);
 const FAST = params.has('fast') || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const COLORS = [
@@ -3480,8 +3481,35 @@ function clearDrag() {
   B.drag = null;
   B.preview = null;
   const ghost = $('ghost');
-  if (ghost) ghost.style.display = 'none';
+  if (ghost) {
+    ghost.style.display = 'none';
+    ghost._key = '';
+  }
   markDragSlot();
+}
+function heldPiece() {
+  if (!B.drag) return null;
+  if (B.drag.piece) return B.drag.piece;
+  return B.pieces[B.drag.index] || null;
+}
+function shapeKey(piece) {
+  return piece.shape.map((row) => row.map((v) => (v ? '1' : '0')).join('')).join('/');
+}
+function ghostPaintKey(piece, cell, dpr) {
+  return piece.w + 'x' + piece.h + ':' + piece.color + ':' + shapeKey(piece) + ':' + cell + ':' + dpr;
+}
+function floatingGhostBox(clientX, clientY, piece, cell) {
+  const w = piece.w * cell + GHOST_PAD * 2;
+  const h = piece.h * cell + GHOST_PAD * 2;
+  let left = clientX - w / 2;
+  let top = clientY - GHOST_LIFT - h;
+  const vw = window.innerWidth || 0;
+  const vh = window.innerHeight || 0;
+  if (top < GHOST_EDGE) top = GHOST_EDGE;
+  if (left < GHOST_EDGE) left = GHOST_EDGE;
+  if (vw && left + w > vw - GHOST_EDGE) left = Math.max(GHOST_EDGE, vw - GHOST_EDGE - w);
+  if (vh && top + h > vh - GHOST_EDGE) top = Math.max(GHOST_EDGE, vh - GHOST_EDGE - h);
+  return { left, top, w, h };
 }
 function markDragSlot() {
   document.querySelectorAll('#block-tray .slot').forEach((slot, i) => {
@@ -3522,7 +3550,7 @@ function paintGhost(piece, cell) {
   const w = piece.w * cell + GHOST_PAD * 2;
   const h = piece.h * cell + GHOST_PAD * 2;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const key = piece.w + 'x' + piece.h + ':' + piece.color + ':' + cell + ':' + dpr;
+  const key = ghostPaintKey(piece, cell, dpr);
   if (ghost._key === key) return;
   ghost._key = key;
   ghost.style.width = w + 'px';
@@ -3539,12 +3567,11 @@ function paintGhost(piece, cell) {
 }
 function computePreview(clientX, clientY) {
   const lay = B.layout;
-  const piece = B.drag && B.pieces[B.drag.index];
+  const piece = heldPiece();
   if (!lay || !piece) return null;
-  const gw = piece.w * lay.cell;
-  const gh = piece.h * lay.cell;
-  const shapeLeft = clientX - (gw + GHOST_PAD * 2) / 2 + GHOST_PAD;
-  const shapeTop = clientY - GHOST_LIFT - (gh + GHOST_PAD * 2) + GHOST_PAD;
+  const box = floatingGhostBox(clientX, clientY, piece, lay.cell);
+  const shapeLeft = box.left + GHOST_PAD;
+  const shapeTop = box.top + GHOST_PAD;
   const rect = $('block-board').getBoundingClientRect();
   const x = (shapeLeft - rect.left) * (lay.size / rect.width);
   const y = (shapeTop - rect.top) * (lay.size / rect.height);
@@ -3554,28 +3581,27 @@ function computePreview(clientX, clientY) {
 }
 function positionGhost(clientX, clientY) {
   const lay = B.layout;
-  const piece = B.drag && B.pieces[B.drag.index];
+  const piece = heldPiece();
   if (!lay || !piece) return;
   paintGhost(piece, lay.cell);
   const ghost = $('ghost');
-  const gw = piece.w * lay.cell;
-  const gh = piece.h * lay.cell;
   let left, top;
   if (B.preview && B.preview.overlaps) {
     const rect = $('block-board').getBoundingClientRect();
     left = rect.left + (lay.origin + B.preview.c * lay.cell) * (rect.width / lay.size) - GHOST_PAD;
     top = rect.top + (lay.origin + B.preview.r * lay.cell) * (rect.height / lay.size) - GHOST_PAD;
   } else {
-    left = clientX - (gw + GHOST_PAD * 2) / 2;
-    top = clientY - GHOST_LIFT - (gh + GHOST_PAD * 2);
+    const box = floatingGhostBox(clientX, clientY, piece, lay.cell);
+    left = box.left;
+    top = box.top;
   }
   ghost.style.display = 'block';
   ghost.style.left = left + 'px';
   ghost.style.top = top + 'px';
 }
-function commitPlace(index, r, c) {
-  const piece = B.pieces[index];
-  if (!piece || B.phase !== 'play' || !canPlace(B.grid, piece, r, c)) return false;
+function commitPlace(index, r, c, held) {
+  const piece = held || B.pieces[index];
+  if (!piece || B.pieces[index] !== piece || B.phase !== 'play' || !canPlace(B.grid, piece, r, c)) return false;
   B.pieces[index] = null;
   const placed = [];
   for (let y = 0; y < piece.h; y++) for (let x = 0; x < piece.w; x++) {
@@ -3680,6 +3706,10 @@ function updateBlock(dt) {
     }
   }
   if (B.trayDirty) renderTray();
+  if (B.drag && B.phase === 'play') {
+    B.preview = computePreview(B.drag.x, B.drag.y);
+    positionGhost(B.drag.x, B.drag.y);
+  }
   if (B.layout) drawBlock(B.layout);
 }
 function drawBlock(L) {
@@ -3689,18 +3719,23 @@ function drawBlock(L) {
   if (B.shake) ctx.translate((Math.random() - 0.5) * B.shake, (Math.random() - 0.5) * B.shake);
   drawBoardChrome(ctx, L);
   if (B.preview && B.preview.overlaps && B.drag) {
-    const piece = B.pieces[B.drag.index];
+    const piece = heldPiece();
     if (piece) {
       let goldR = new Set(), goldC = new Set();
       if (B.preview.valid) {
         const ln = lineWouldClear(B.grid, piece, B.preview.r, B.preview.c);
         goldR = ln.rows; goldC = ln.cols;
+        for (const rr of goldR) for (let cc = 0; cc < 8; cc++) fillCell(ctx, L, rr, cc, 'rgba(255, 206, 90, 0.42)');
+        for (const cc of goldC) for (let rr = 0; rr < 8; rr++) {
+          if (goldR.has(rr)) continue;
+          fillCell(ctx, L, rr, cc, 'rgba(255, 206, 90, 0.42)');
+        }
       }
       for (let y = 0; y < piece.h; y++) for (let x = 0; x < piece.w; x++) {
         if (!piece.shape[y][x]) continue;
         const rr = B.preview.r + y, cc = B.preview.c + x;
         const gold = B.preview.valid && (goldR.has(rr) || goldC.has(cc));
-        fillCell(ctx, L, rr, cc, gold ? 'rgba(255, 206, 90, 0.45)' : B.preview.valid ? 'rgba(90, 220, 150, 0.32)' : 'rgba(255, 90, 90, 0.32)');
+        fillCell(ctx, L, rr, cc, gold ? 'rgba(255, 214, 110, 0.55)' : B.preview.valid ? 'rgba(90, 220, 150, 0.32)' : 'rgba(255, 90, 90, 0.32)');
       }
     }
   }
@@ -3720,11 +3755,12 @@ function drawBlock(L) {
   drawFx(ctx, B);
 }
 function onSlotDown(e) {
-  if (B.phase !== 'play' || e.button) return;
+  if (B.phase !== 'play' || e.button || B.drag) return;
   const i = +e.currentTarget.dataset.i;
-  if (!B.pieces[i] || !B.layout) return;
+  const piece = B.pieces[i];
+  if (!piece || !B.layout) return;
   unlockAudio();
-  B.drag = { index: i, pid: e.pointerId, x: e.clientX, y: e.clientY };
+  B.drag = { index: i, pid: e.pointerId, x: e.clientX, y: e.clientY, piece };
   B.preview = computePreview(e.clientX, e.clientY);
   positionGhost(e.clientX, e.clientY);
   markDragSlot();
@@ -3734,6 +3770,8 @@ function onPointerMove(e) {
   if (!B.drag || e.pointerId !== B.drag.pid) return;
   if (B.phase !== 'play') { clearDrag(); return; }
   e.preventDefault();
+  B.drag.x = e.clientX;
+  B.drag.y = e.clientY;
   B.preview = computePreview(e.clientX, e.clientY);
   positionGhost(e.clientX, e.clientY);
 }
@@ -3741,9 +3779,10 @@ function onPointerUp(e) {
   if (!B.drag || e.pointerId !== B.drag.pid) return;
   const drag = B.drag;
   const preview = B.preview;
+  const piece = drag.piece;
   clearDrag();
   if (B.phase !== 'play') return;
-  if (preview && preview.valid) commitPlace(drag.index, preview.r, preview.c);
+  if (preview && preview.valid) commitPlace(drag.index, preview.r, preview.c, piece);
   else if (preview) {
     sfxBad();
     const slot = document.querySelector('#block-tray .slot[data-i="' + drag.index + '"]');
@@ -5150,6 +5189,28 @@ function runSelfTest() {
     for (let c = 0; c < 8; c++) full[3][c] = 1;
     const lines = findFullLines(full);
     check('full row', lines.rows.length === 1 && lines.rows[0] === 3 && lines.cols.length === 0, JSON.stringify(lines));
+    const tee = { shape: [[1, 1, 1], [0, 1, 0]], w: 3, h: 2, color: 1 };
+    const ell = { shape: [[1, 1, 1], [0, 0, 1]], w: 3, h: 2, color: 1 };
+    check('ghost key differs by shape', ghostPaintKey(tee, 46, 2) !== ghostPaintKey(ell, 46, 2), ghostPaintKey(tee, 46, 2) + ' vs ' + ghostPaintKey(ell, 46, 2));
+    check('ghost key stable', ghostPaintKey(tee, 46, 2) === ghostPaintKey({ shape: [[1, 1, 1], [0, 1, 0]], w: 3, h: 2, color: 1 }, 46, 2));
+    const almost = emptyGrid();
+    for (let c = 0; c < 7; c++) almost[2][c] = 1;
+    const one = { shape: [[1]], w: 1, h: 1, color: 1 };
+    const wouldRow = lineWouldClear(almost, one, 2, 7);
+    check('line would clear row', wouldRow.rows.has(2) && wouldRow.cols.size === 0, JSON.stringify({ rows: [...wouldRow.rows], cols: [...wouldRow.cols] }));
+    const almostCol = emptyGrid();
+    for (let r = 0; r < 7; r++) almostCol[r][4] = 2;
+    const wouldCol = lineWouldClear(almostCol, one, 7, 4);
+    check('line would clear column', wouldCol.cols.has(4) && wouldCol.rows.size === 0, JSON.stringify({ rows: [...wouldCol.rows], cols: [...wouldCol.cols] }));
+    const cross = emptyGrid();
+    for (let c = 0; c < 7; c++) cross[5][c] = 1;
+    for (let r = 0; r < 8; r++) if (r !== 5) cross[r][7] = 1;
+    const wouldBoth = lineWouldClear(cross, one, 5, 7);
+    check('line would clear row and column', wouldBoth.rows.has(5) && wouldBoth.cols.has(7), JSON.stringify({ rows: [...wouldBoth.rows], cols: [...wouldBoth.cols] }));
+    const liftBox = floatingGhostBox(180, 640, { w: 2, h: 2 }, 40);
+    check('ghost lift clears thumb', 640 - (liftBox.top + liftBox.h) >= 100, String(640 - (liftBox.top + liftBox.h)));
+    const topBox = floatingGhostBox(180, 40, { w: 3, h: 3 }, 40);
+    check('ghost stays on screen', topBox.top >= GHOST_EDGE, String(topBox.top));
     const b = emptyGrid();
     b[0][0] = makeGem(1); b[0][1] = makeGem(1); b[0][2] = makeGem(2);
     check('no short match', findGroups(b).length === 0);
@@ -6842,6 +6903,16 @@ window.__LUMINA = {
     return null;
   },
   preview: () => B.preview,
+  held: () => heldPiece(),
+  pieces: () => B.pieces.map((p) => p ? { shape: p.shape.map((row) => row.slice()), color: p.color, w: p.w, h: p.h } : null),
+  loadBlock: (grid, pieces) => {
+    B.grid = grid.map((row) => row.slice());
+    B.pieces = pieces.map((p) => p ? { shape: p.shape.map((row) => row.slice()), color: p.color, w: p.shape[0].length, h: p.shape.length } : null);
+    B.trayDirty = true;
+    B.phase = 'play';
+    clearDrag();
+  },
+  ghostKey: () => { const g = $('ghost'); return g ? g._key : ''; },
   levels: LEVELS.length,
   solve: (index) => greedySolve(index)
 };
