@@ -335,7 +335,7 @@
       <h3>Glow Match</h3>
       <p>Swipe a stone into a neighbor, or tap one stone and then a neighbor. Line up 3 or more of the same color. New stones fall in, and chains can keep going.</p>
       <ul>
-        <li>Match 4 to make a Beam. It clears a whole row or column.</li>
+        <li>Match 4 to make a Beam. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.</li>
         <li>Match 5 to make a Nova. It clears every stone of one color.</li>
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
@@ -829,8 +829,15 @@ function chooseCell(group, pivot, pivot2) {
   return group.cells[Math.floor(group.cells.length / 2)];
 }
 
+function swipeAxis(pivot, pivot2) {
+  if (!pivot || !pivot2) return null;
+  if (pivot.r === pivot2.r && pivot.c !== pivot2.c) return 'h';
+  if (pivot.c === pivot2.c && pivot.r !== pivot2.r) return 'v';
+  return null;
+}
 function planClears(groups, pivot, pivot2) {
   const rank = { beamH: 1, beamV: 1, burst: 2, nova: 3 };
+  const axis = swipeAxis(pivot, pivot2);
   const used = new Set();
   const spawnMap = new Map();
   const clearSet = new Set();
@@ -855,7 +862,8 @@ function planClears(groups, pivot, pivot2) {
     if (used.has(i) || g.len < 4) return;
     const cell = chooseCell(g, pivot, pivot2);
     const k = keyOf(cell.r, cell.c);
-    const special = g.len >= 5 ? 'nova' : (g.dir === 'h' ? 'beamH' : 'beamV');
+    const beamDir = axis || g.dir;
+    const special = g.len >= 5 ? 'nova' : (beamDir === 'h' ? 'beamH' : 'beamV');
     const prev = spawnMap.get(k);
     if (!prev || rank[special] >= rank[prev.special]) spawnMap.set(k, { r: cell.r, c: cell.c, color: g.color, special });
   });
@@ -5154,6 +5162,8 @@ function runSelfTest() {
     const plan4 = planClears(findGroups(b), { r: 0, c: 1 }, null);
     const sp4 = [...plan4.spawnMap.values()];
     check('beam from 4', sp4.length === 1 && sp4[0].special === 'beamH' && sp4[0].c === 1, JSON.stringify(sp4));
+    const along = [...planClears(findGroups(b), { r: 0, c: 3 }, { r: 0, c: 2 }).spawnMap.values()];
+    check('beam follows row swipe', along.length === 1 && along[0].special === 'beamH', JSON.stringify(along));
     b[0][4] = makeGem(1);
     const sp5 = [...planClears(findGroups(b), null, null).spawnMap.values()];
     check('nova from 5', sp5.length === 1 && sp5[0].special === 'nova', JSON.stringify(sp5));
@@ -5161,6 +5171,16 @@ function runSelfTest() {
     vb[0][2] = makeGem(4); vb[1][2] = makeGem(4); vb[2][2] = makeGem(4); vb[3][2] = makeGem(4);
     const vs = [...planClears(findGroups(vb), { r: 1, c: 2 }, null).spawnMap.values()];
     check('beam vertical', vs.length === 1 && vs[0].special === 'beamV', JSON.stringify(vs));
+    const down = [...planClears(findGroups(vb), { r: 3, c: 2 }, { r: 2, c: 2 }).spawnMap.values()];
+    check('beam follows column swipe', down.length === 1 && down[0].special === 'beamV', JSON.stringify(down));
+    const side = emptyGrid();
+    side[0][1] = makeGem(2); side[1][1] = makeGem(2); side[2][1] = makeGem(2); side[3][1] = makeGem(2);
+    const leftSwipe = [...planClears(findGroups(side), { r: 3, c: 1 }, { r: 3, c: 2 }).spawnMap.values()];
+    check('left swipe beam clears row', leftSwipe.length === 1 && leftSwipe[0].special === 'beamH' && leftSwipe[0].c === 1, JSON.stringify(leftSwipe));
+    const drop = emptyGrid();
+    drop[2][0] = makeGem(5); drop[2][1] = makeGem(5); drop[2][2] = makeGem(5); drop[2][3] = makeGem(5);
+    const downSwipe = [...planClears(findGroups(drop), { r: 2, c: 3 }, { r: 1, c: 3 }).spawnMap.values()];
+    check('down swipe beam clears column', downSwipe.length === 1 && downSwipe[0].special === 'beamV' && downSwipe[0].c === 3, JSON.stringify(downSwipe));
     const tb = emptyGrid();
     tb[1][1] = makeGem(3); tb[1][2] = makeGem(3); tb[1][3] = makeGem(3);
     tb[0][2] = makeGem(3); tb[2][2] = makeGem(3);

@@ -28,7 +28,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 2. Swipe a stone into a neighbor, or tap one stone and then a neighbor.
 3. Line up **3 or more** of the same color. Stones fall and new ones drop in. Chains can keep going.
 4. Special stones:
-   - **Beam** — match 4 in a line. Clears that whole row or column.
+   - **Beam** — match 4 in a line. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.
    - **Nova** — match 5 in a line. Clears every stone of one color.
    - **Burst** — make a T or an L. Clears a 3 by 3 patch.
    - Swap two special stones for a bigger blast.
