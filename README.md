@@ -31,7 +31,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Beam** — match 4 in a line. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.
    - **Nova** — match 5 in a line. Clears every stone of one color.
    - **Burst** — make a T or an L. Clears a 3 by 3 patch.
-   - Swap two special stones for a bigger blast.
+   - Swap two special stones for a bigger blast. Beam with Beam clears a cross. Beam with Burst clears three rows and three columns. Burst with Burst clears a 5 by 5 patch. Nova with Beam or Burst turns every stone of that color into the same special and sets them off. Nova with Nova still clears the whole board.
 5. Tap a goal at the top of a garden to see a picture and a short note about what to do. Some gardens ask for extra goals:
    - **Collect** a number of one color (Ember, Sun, Leaf, Tide, Dusk, or Bloom).
    - **Puddles** sit under stones and clear when you match on them.

@@ -351,7 +351,7 @@
         <li>Match 4 to make a Beam. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.</li>
         <li>Match 5 to make a Nova. It clears every stone of one color.</li>
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
-        <li>Swap two special stones for a bigger blast.</li>
+        <li>Swap two special stones for a bigger blast. Beam with Beam clears a cross. Beam with Burst clears three rows and three columns. Burst with Burst clears a 5 by 5 patch. Nova with Beam or Burst turns every stone of that color into the same special and sets them off.</li>
       </ul>
       <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. A moth does not fall. It shows a stone color. Match that color two steps away on a slant to flutter one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two flutters. An owl does not fall. It shows a stone color. Match that color three steps away, in its row or its column, to hoot one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two hoots. A hare does not fall. It shows a stone color. Match that color a long leap away, three steps one way and one step to the side, to bound one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two bounds. A fox does not fall. It shows a stone color. Match that color a prowl away, three steps one way and two steps to the side, to slink one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two slinks. A deer does not fall. It shows a stone color. Match that color a long slant away, three steps one way and three steps to the side, to spring one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two springs. A heron does not fall. It shows a stone color. Match that color four steps away, in its row or its column, to wade one layer. Three steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker heron needs two wades. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. When a garden is clear, leftover moves and leftover special stones add bonus points. Stars come from that total score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
@@ -747,7 +747,8 @@ const M = {
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null, goalHelp: false,
   shake: 0, pivot: null, pivot2: null, lastMove: null, bannerT: 0,
-  layout: null, fast: FAST, colorCount: 4, onScore: null
+  layout: null, fast: FAST, colorCount: 4, onScore: null,
+  comboShow: null, comboFx: null
 };
 const B = {
   grid: null, pieces: [], score: 0, streak: 0, bestAtStart: 0, phase: 'play',
@@ -1045,7 +1046,107 @@ function breakSolids(state, keys) {
     syncPuffViews();
   }
 }
-function explodeInto(state, clearSet) {
+function isBeamSpecial(special) { return special === 'beamH' || special === 'beamV'; }
+function comboKindOf(a, b) {
+  if (!a || !b || !a.special || !b.special) return null;
+  const ak = a.special === 'nova' ? 'nova' : (a.special === 'burst' ? 'burst' : (isBeamSpecial(a.special) ? 'beam' : null));
+  const bk = b.special === 'nova' ? 'nova' : (b.special === 'burst' ? 'burst' : (isBeamSpecial(b.special) ? 'beam' : null));
+  if (!ak || !bk) return null;
+  if (ak === 'nova' && bk === 'nova') return 'nova-nova';
+  if (ak === 'nova') return 'nova-' + bk;
+  if (bk === 'nova') return 'nova-' + ak;
+  if (ak === 'beam' && bk === 'beam') return 'beam-beam';
+  if ((ak === 'beam' && bk === 'burst') || (ak === 'burst' && bk === 'beam')) return 'beam-burst';
+  if (ak === 'burst' && bk === 'burst') return 'burst-burst';
+  return null;
+}
+function comboSpan(center, radius) {
+  let start = center - radius;
+  let end = center + radius;
+  if (start < 0) { end -= start; start = 0; }
+  if (end > 7) { start -= end - 7; end = 7; }
+  if (start < 0) start = 0;
+  return [start, end];
+}
+function fireCombo(state, board, clearSet, iceHit, solidHit, enqueue, combo) {
+  const a = board[combo.rA] && board[combo.rA][combo.cA];
+  const b = board[combo.rB] && board[combo.rB][combo.cB];
+  const kind = combo.kind || comboKindOf(a, b);
+  const blast = { kind, r: combo.rA, c: combo.cA, rows: [], cols: [] };
+  const hit = (r, c) => noteBlastTarget(state, board, clearSet, iceHit, solidHit, enqueue, r, c);
+  if (kind === 'nova-nova') {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) clearSet.add(keyOf(r, c));
+    if (a) a.special = null;
+    if (b) b.special = null;
+    for (let i = 0; i < 8; i++) { blast.rows.push(i); blast.cols.push(i); }
+    state.comboBlast = blast;
+    return;
+  }
+  if (kind === 'beam-beam') {
+    blast.rows.push(combo.rA);
+    blast.cols.push(combo.cA);
+    for (let c = 0; c < 8; c++) hit(combo.rA, c);
+    for (let r = 0; r < 8; r++) hit(r, combo.cA);
+    if (a) a.special = null;
+    if (b) b.special = null;
+    state.comboBlast = blast;
+    return;
+  }
+  if (kind === 'beam-burst') {
+    const rows = comboSpan(combo.rA, 1);
+    const cols = comboSpan(combo.cA, 1);
+    for (let r = rows[0]; r <= rows[1]; r++) {
+      blast.rows.push(r);
+      for (let c = 0; c < 8; c++) hit(r, c);
+    }
+    for (let c = cols[0]; c <= cols[1]; c++) {
+      blast.cols.push(c);
+      for (let r = 0; r < 8; r++) hit(r, c);
+    }
+    if (a) a.special = null;
+    if (b) b.special = null;
+    state.comboBlast = blast;
+    return;
+  }
+  if (kind === 'burst-burst') {
+    const rows = comboSpan(combo.rA, 2);
+    const cols = comboSpan(combo.cA, 2);
+    for (let r = rows[0]; r <= rows[1]; r++) for (let c = cols[0]; c <= cols[1]; c++) hit(r, c);
+    if (a) a.special = null;
+    if (b) b.special = null;
+    state.comboBlast = blast;
+    return;
+  }
+  if (kind === 'nova-beam' || kind === 'nova-burst') {
+    const beam = a && isBeamSpecial(a.special) ? a : (b && isBeamSpecial(b.special) ? b : null);
+    const burst = a && a.special === 'burst' ? a : (b && b.special === 'burst' ? b : null);
+    const partner = kind === 'nova-beam' ? beam : burst;
+    const color = partner ? partner.color : (a && a.special !== 'nova' ? a.color : (b ? b.color : 0));
+    const turnInto = kind === 'nova-beam' ? ((beam && beam.special) || 'beamH') : 'burst';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const g = board[r][c];
+      if (!g || g.color !== color) continue;
+      if (g.ice > 0) { hit(r, c); continue; }
+      g.special = turnInto;
+      clearSet.add(keyOf(r, c));
+      enqueue(keyOf(r, c));
+      if (kind === 'nova-beam') {
+        if (turnInto === 'beamH' && blast.rows.indexOf(r) < 0) blast.rows.push(r);
+        if (turnInto === 'beamV' && blast.cols.indexOf(c) < 0) blast.cols.push(c);
+      }
+    }
+    const novaAtA = a && a.special === 'nova';
+    const nova = novaAtA ? a : b;
+    const nr = novaAtA ? combo.rA : combo.rB;
+    const nc = novaAtA ? combo.cA : combo.cB;
+    if (nova && nova.special === 'nova') {
+      nova.special = null;
+      hit(nr, nc);
+    }
+    state.comboBlast = blast;
+  }
+}
+function explodeInto(state, clearSet, combo) {
   const board = state.board;
   const fired = new Set();
   const iceHit = new Set();
@@ -1057,6 +1158,7 @@ function explodeInto(state, clearSet) {
     const g = board[r] && board[r][c];
     if (g && g.special && g.ice <= 0) queue.push(k);
   };
+  if (combo) fireCombo(state, board, clearSet, iceHit, solidHit, enqueue, combo);
   for (const k of clearSet) enqueue(k);
   while (queue.length) {
     const k = queue.shift();
@@ -1666,6 +1768,10 @@ function spark(state, r, c) {
 function updateFx(state, dt) {
   state.shake = state.shake ? state.shake * Math.pow(0.04, dt) : 0;
   if (state.shake < 0.35) state.shake = 0;
+  if (state.comboFx) {
+    state.comboFx.age += dt;
+    if (state.comboFx.age >= state.comboFx.life) state.comboFx = null;
+  }
   const parts = state.particles;
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
@@ -1860,6 +1966,52 @@ function drawSpecial(ctx, special, cell, scale) {
       ctx.beginPath();
       ctx.arc(Math.cos(a) * s * 0.18, Math.sin(a) * s * 0.18, s * 0.03, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawComboFx(ctx, L, fx) {
+  if (!fx) return;
+  const p = Math.min(1, fx.age / Math.max(0.001, fx.life));
+  const cx = L.origin + fx.c * L.cell + L.cell / 2;
+  const cy = L.origin + fx.r * L.cell + L.cell / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(L.origin, L.origin, L.cell * 8, L.cell * 8);
+  ctx.clip();
+  const radius = (0.35 + p * 4.4) * L.cell;
+  ctx.globalAlpha = Math.max(0, 0.62 * (1 - p));
+  ctx.strokeStyle = '#fff4c4';
+  ctx.lineWidth = Math.max(2.2, L.cell * 0.13 * (1 - p * 0.6));
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = Math.max(0, 0.34 * (1 - p));
+  ctx.strokeStyle = '#9fe8ff';
+  ctx.lineWidth = Math.max(1.6, L.cell * 0.07);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2);
+  ctx.stroke();
+  const streak = Math.max(0, 0.78 * (1 - p));
+  if (streak > 0 && ((fx.rows && fx.rows.length) || (fx.cols && fx.cols.length))) {
+    ctx.globalAlpha = streak;
+    ctx.strokeStyle = '#fffdf4';
+    ctx.lineWidth = Math.max(2, L.cell * 0.14);
+    ctx.lineCap = 'round';
+    const reach = (0.6 + p * 4.6) * L.cell;
+    for (const r of fx.rows || []) {
+      const y = L.origin + r * L.cell + L.cell / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(L.origin, cx - reach), y);
+      ctx.lineTo(Math.min(L.origin + L.cell * 8, cx + reach), y);
+      ctx.stroke();
+    }
+    for (const c of fx.cols || []) {
+      const x = L.origin + c * L.cell + L.cell / 2;
+      ctx.beginPath();
+      ctx.moveTo(x, Math.max(L.origin, cy - reach));
+      ctx.lineTo(x, Math.min(L.origin + L.cell * 8, cy + reach));
+      ctx.stroke();
     }
   }
   ctx.restore();
@@ -2630,6 +2782,13 @@ function sfxClear(n) {
   beep(base * 1.5, 0.14, 'triangle', 0.14, 0.09);
 }
 function sfxSpecial() { beep(520, 0.16, 'sawtooth', 0.07, 0, 980); beep(780, 0.18, 'triangle', 0.22, 0.02, 1240); }
+function sfxCombo() {
+  noise(0.2, 0.11);
+  beep(196, 0.22, 'sawtooth', 0.07, 0, 98);
+  beep(392, 0.2, 'triangle', 0.2, 0.02, 784);
+  beep(659, 0.22, 'sine', 0.16, 0.07, 1318);
+  beep(988, 0.16, 'triangle', 0.12, 0.12, 523);
+}
 function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.18, 'triangle', 0.24, i * 0.09)); }
 function sfxLose() { beep(392, 0.16, 'sine', 0.18, 0, 330); beep(262, 0.22, 'triangle', 0.16, 0.12, 196); }
 function sfxShuffle() { noise(0.16, 0.1); beep(480, 0.08, 'sine', 0.16, 0.04, 720); }
@@ -2650,6 +2809,20 @@ function buzzClear() {
       return;
     }
     if (navigator.vibrate) navigator.vibrate(22);
+  } catch (e) {}
+}
+function buzzCombo() {
+  if (save.vibrate === false) return;
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  lastBuzz = now;
+  try {
+    const plugins = window.Capacitor && window.Capacitor.Plugins;
+    const haptics = plugins && plugins.Haptics;
+    if (isNativeApp() && haptics && haptics.impact) {
+      Promise.resolve(haptics.impact({ style: 'HEAVY' })).catch(function () {});
+      return;
+    }
+    if (navigator.vibrate) navigator.vibrate([18, 28, 36]);
   } catch (e) {}
 }
 
@@ -4502,6 +4675,8 @@ function startLevel(index, opts) {
   M.pivot2 = null;
   M.lastMove = null;
   M.bannerT = 0;
+  M.comboShow = null;
+  M.comboFx = null;
   M.fast = FAST;
   M.colorCount = level.colors;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.board[r][c]) M.board[r][c].spawnFrom = r - (FAST ? 1 : 8);
@@ -4814,9 +4989,25 @@ function showBanner(text) {
   M.bannerT = 1.15;
 }
 function waitThen(fn) { M.phase = 'wait'; M.waitElapsed = 0; M.nextFn = fn; }
-function juiceClear(result, fired) {
+function juiceClear(result, fired, combo) {
   if (!result) return;
-  if (result.specials || fired) {
+  if (combo) {
+    sfxCombo();
+    M.shake = Math.max(M.shake, 18);
+    showBanner('Combo!');
+    buzzCombo();
+    const blast = M.comboBlast || {};
+    M.comboFx = {
+      age: 0,
+      life: M.fast ? 0.16 : 0.58,
+      r: blast.r == null ? 3.5 : blast.r,
+      c: blast.c == null ? 3.5 : blast.c,
+      rows: blast.rows || [],
+      cols: blast.cols || [],
+      kind: combo.kind
+    };
+    M.comboBlast = null;
+  } else if (result.specials || fired) {
     sfxSpecial();
     M.shake = Math.max(M.shake, 11);
     const kind = result.specialKinds && result.specialKinds[0];
@@ -4827,7 +5018,7 @@ function juiceClear(result, fired) {
     if (M.cascade >= 2) showBanner('Cascade x' + M.cascade);
     if (result.removed >= 5) M.shake = Math.max(M.shake, 8);
   }
-  if ((result.removed > 0) || fired) buzzClear();
+  if (!combo && ((result.removed > 0) || fired)) buzzClear();
   try { noteMatchJuice(result); } catch (err) {}
 }
 function beginFall() {
@@ -4851,24 +5042,71 @@ function beginClear() {
   juiceClear(result, fired);
   waitThen(beginFall);
 }
-function beginSpecialSwap(rA, cA, rB, cB) {
-  const a = M.board[rA][cA], b = M.board[rB][cB];
+function resolveSpecialSwap(state, rA, cA, rB, cB) {
+  const board = state.board;
+  const a = board[rA] && board[rA][cA];
+  const b = board[rB] && board[rB][cB];
   const clearSet = new Set();
-  for (const g of findGroups(M.board)) for (const p of g.cells) clearSet.add(keyOf(p.r, p.c));
-  if (a && b && a.special === 'nova' && b.special === 'nova') {
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) clearSet.add(keyOf(r, c));
+  for (const g of findGroups(board)) for (const p of g.cells) clearSet.add(keyOf(p.r, p.c));
+  let combo = null;
+  if (a && b && a.special && b.special) {
+    combo = { rA, cA, rB, cB, kind: comboKindOf(a, b) };
   } else {
     if (a && a.special === 'nova' && b) a.effectColor = b.color;
     if (b && b.special === 'nova' && a) b.effectColor = a.color;
-    clearSet.add(keyOf(rA, cA));
-    clearSet.add(keyOf(rB, cB));
+    if (a) clearSet.add(keyOf(rA, cA));
+    if (b) clearSet.add(keyOf(rB, cB));
   }
+  const fired = explodeInto(state, clearSet, combo);
+  const result = consume(state, clearSet, new Map());
+  return { clearSet, fired, result, combo };
+}
+function startComboShow(rA, cA, rB, cB) {
+  M.phase = 'combo';
+  M.comboShow = {
+    rA, cA, rB, cB,
+    age: 0,
+    pull: M.fast ? 0.05 : 0.4
+  };
+  showBanner('Combo!');
+}
+function updateComboShow(dt) {
+  const show = M.comboShow;
+  if (!show) { M.phase = 'busy'; return; }
+  show.age += dt;
+  const t = Math.min(1, show.age / Math.max(0.001, show.pull));
+  const ease = t * t * (3 - 2 * t);
+  const midC = (show.cA + show.cB) / 2;
+  const midR = (show.rA + show.rB) / 2;
+  const gems = [M.board[show.rA] && M.board[show.rA][show.cA], M.board[show.rB] && M.board[show.rB][show.cB]];
+  const homes = [{ r: show.rA, c: show.cA }, { r: show.rB, c: show.cB }];
+  for (let i = 0; i < 2; i++) {
+    const g = gems[i];
+    const v = g && M.views.get(g.id);
+    if (!v) continue;
+    v.x = homes[i].c + (midC - homes[i].c) * ease;
+    v.y = homes[i].r + (midR - homes[i].r) * ease;
+    v.scale = 1 + 0.16 * Math.sin(Math.min(1, t) * Math.PI);
+    v.flash = 0.25 + 0.75 * t;
+  }
+  if (show.age >= show.pull) {
+    for (let i = 0; i < 2; i++) {
+      const g = gems[i];
+      const v = g && M.views.get(g.id);
+      if (!v) continue;
+      v.x = v.tx; v.y = v.ty; v.scale = 1; v.flash = 0;
+    }
+    const rA = show.rA, cA = show.cA, rB = show.rB, cB = show.cB;
+    M.comboShow = null;
+    beginSpecialSwap(rA, cA, rB, cB);
+  }
+}
+function beginSpecialSwap(rA, cA, rB, cB) {
   M.cascade = 1;
   M.pivot = null;
   M.pivot2 = null;
-  const fired = explodeInto(M, clearSet);
-  const result = consume(M, clearSet, new Map());
-  juiceClear(result, fired);
+  const resolved = resolveSpecialSwap(M, rA, cA, rB, cB);
+  juiceClear(resolved.result, resolved.fired, resolved.combo);
   waitThen(beginFall);
 }
 function finishResolve() {
@@ -5097,7 +5335,12 @@ function trySwap(r1, c1, r2, c2) {
   M.pivot2 = { r: r1, c: c1 };
   if (M.levelIndex === 0) $('match-tip').textContent = '';
   updateMatchHud();
-  waitThen(() => { if (specialSwap) beginSpecialSwap(r2, c2, r1, c1); else beginClear(); });
+  waitThen(() => {
+    if (!specialSwap) { beginClear(); return; }
+    const left = M.board[r2][c2], right = M.board[r1][c1];
+    if (left && right && left.special && right.special) startComboShow(r2, c2, r1, c1);
+    else beginSpecialSwap(r2, c2, r1, c1);
+  });
   return true;
 }
 function goalLines() {
@@ -5257,7 +5500,7 @@ function matchDirty() {
   return !!(level && (M.score > 0 || M.moves < level.moves));
 }
 function onMatchBack() {
-  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy') && matchDirty()) {
+  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy' || M.phase === 'combo') && matchDirty()) {
     confirmLeave("Leave this garden? This try won't be saved.", () => showScreen('screen-levels'));
   } else showScreen('screen-levels');
 }
@@ -5331,6 +5574,8 @@ function updateMatch(dt) {
       M.phase = 'busy';
       if (fn) fn();
     }
+  } else if (M.phase === 'combo') {
+    updateComboShow(dt);
   } else if (M.phase === 'idle') {
     if (!M.goalHelp) {
       M.idleTime += dt;
@@ -5468,8 +5713,18 @@ function drawMatch(L) {
     const x = L.origin + v.x * L.cell + L.cell / 2;
     const y = L.origin + v.y * L.cell + L.cell / 2;
     drawGem(ctx, x, y, L.cell, v.color, v.special, v.alpha, v.scale);
+    if (v.flash) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.72, v.flash * 0.7) * (v.alpha == null ? 1 : v.alpha);
+      ctx.fillStyle = '#fff8dc';
+      ctx.beginPath();
+      ctx.arc(x, y, L.cell * 0.42 * (v.scale || 1), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     if (v.ice > 0) drawIce(ctx, x, y, L.cell, v.ice, v.alpha);
   }
+  drawComboFx(ctx, L, M.comboFx);
   drawFx(ctx, M);
 }
 
@@ -5492,6 +5747,26 @@ function testState(board) {
     collected: [0, 0, 0, 0, 0, 0], cascade: 1, score: 0, particles: [], floats: [],
     layout: null, shake: 0, colorCount: 4, fast: true
   };
+}
+function fillCalmBoard(board) {
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) board[r][c] = makeGem((r * 2 + c) % 6);
+}
+function fillQuietBoard(board) {
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) board[r][c] = makeGem((r + c) % 2 === 0 ? 2 : 3);
+}
+function swapResolve(board, r1, c1, r2, c2, state) {
+  swapCells(board, r1, c1, r2, c2);
+  const st = state || testState(board);
+  return resolveSpecialSwap(st, r2, c2, r1, c1);
+}
+function cellGone(board, r, c) { return !board[r][c]; }
+function rowCleared(board, r) {
+  for (let c = 0; c < 8; c++) if (board[r][c]) return false;
+  return true;
+}
+function colCleared(board, c) {
+  for (let r = 0; r < 8; r++) if (board[r][c]) return false;
+  return true;
 }
 function runSelfTest() {
   const out = [];
@@ -5598,6 +5873,103 @@ function runSelfTest() {
     explodeInto(st, set);
     check('beam hits row', set.has('0,6') && set.has('0,7'), [...set].join(' '));
     check('beam breaks ice', bb[0][7].ice === 0);
+    const singleBeam = emptyGrid();
+    fillCalmBoard(singleBeam);
+    singleBeam[2][2].special = 'beamH';
+    const singleBeamSet = new Set(['2,2']);
+    explodeInto(testState(singleBeam), singleBeamSet);
+    consume(testState(singleBeam), singleBeamSet, new Map());
+    check('single beam still clears its row', rowCleared(singleBeam, 2) && !cellGone(singleBeam, 1, 2) && !cellGone(singleBeam, 3, 2), 'row2 gone=' + rowCleared(singleBeam, 2));
+    const singleBurst = emptyGrid();
+    fillCalmBoard(singleBurst);
+    singleBurst[3][3].special = 'burst';
+    const singleBurstSet = new Set(['3,3']);
+    explodeInto(testState(singleBurst), singleBurstSet);
+    consume(testState(singleBurst), singleBurstSet, new Map());
+    check('single burst still clears 3x3', cellGone(singleBurst, 2, 2) && cellGone(singleBurst, 4, 4) && !cellGone(singleBurst, 1, 3) && !cellGone(singleBurst, 3, 5));
+    const novaNormal = emptyGrid();
+    fillQuietBoard(novaNormal);
+    novaNormal[3][3].special = 'nova';
+    novaNormal[3][3].color = 4;
+    novaNormal[3][4].color = 1;
+    novaNormal[3][4].special = null;
+    novaNormal[0][1].color = 1;
+    novaNormal[6][6].color = 1;
+    swapResolve(novaNormal, 3, 3, 3, 4);
+    check('nova and normal still clears that color', cellGone(novaNormal, 3, 3) && cellGone(novaNormal, 3, 4) && cellGone(novaNormal, 0, 1) && cellGone(novaNormal, 6, 6) && !cellGone(novaNormal, 0, 0));
+    const beamBeam = emptyGrid();
+    fillCalmBoard(beamBeam);
+    beamBeam[3][3].special = 'beamH';
+    beamBeam[3][4].special = 'beamH';
+    swapResolve(beamBeam, 3, 3, 3, 4);
+    check('beam beam same way clears cross', rowCleared(beamBeam, 3) && colCleared(beamBeam, 4) && !cellGone(beamBeam, 2, 3) && !cellGone(beamBeam, 4, 5));
+    const beamBeamV = emptyGrid();
+    fillCalmBoard(beamBeamV);
+    beamBeamV[3][3].special = 'beamH';
+    beamBeamV[4][3].special = 'beamH';
+    swapResolve(beamBeamV, 3, 3, 4, 3);
+    check('beam beam stacked still clears one cross', rowCleared(beamBeamV, 4) && colCleared(beamBeamV, 3) && !rowCleared(beamBeamV, 3) && cellGone(beamBeamV, 3, 3));
+    const beamBurst = emptyGrid();
+    fillCalmBoard(beamBurst);
+    beamBurst[3][3].special = 'beamV';
+    beamBurst[3][4].special = 'burst';
+    swapResolve(beamBurst, 3, 3, 3, 4);
+    check('beam burst clears three rows and columns', rowCleared(beamBurst, 2) && rowCleared(beamBurst, 3) && rowCleared(beamBurst, 4) && colCleared(beamBurst, 3) && colCleared(beamBurst, 4) && colCleared(beamBurst, 5) && !cellGone(beamBurst, 1, 2) && !cellGone(beamBurst, 5, 6));
+    const burstBurst = emptyGrid();
+    fillCalmBoard(burstBurst);
+    burstBurst[3][3].special = 'burst';
+    burstBurst[3][4].special = 'burst';
+    swapResolve(burstBurst, 3, 3, 3, 4);
+    let fiveOk = true, fiveMiss = '';
+    for (let r = 1; r <= 5; r++) for (let c = 2; c <= 6; c++) if (!cellGone(burstBurst, r, c)) { fiveOk = false; fiveMiss = r + ',' + c; }
+    check('burst burst clears 5x5', fiveOk && !cellGone(burstBurst, 0, 4) && !cellGone(burstBurst, 3, 1) && !cellGone(burstBurst, 6, 4) && !cellGone(burstBurst, 3, 7), fiveMiss);
+    const novaBeam = emptyGrid();
+    fillQuietBoard(novaBeam);
+    novaBeam[3][3].special = 'nova';
+    novaBeam[3][3].color = 5;
+    novaBeam[3][4].special = 'beamH';
+    novaBeam[3][4].color = 1;
+    novaBeam[1][1].color = 1;
+    novaBeam[6][6].color = 1;
+    swapResolve(novaBeam, 3, 3, 3, 4);
+    check('nova beam turns color into beams', rowCleared(novaBeam, 1) && rowCleared(novaBeam, 3) && rowCleared(novaBeam, 6) && cellGone(novaBeam, 3, 3) && !rowCleared(novaBeam, 0) && !cellGone(novaBeam, 0, 0));
+    const novaBurst = emptyGrid();
+    fillQuietBoard(novaBurst);
+    novaBurst[3][3].special = 'nova';
+    novaBurst[3][3].color = 5;
+    novaBurst[3][4].special = 'burst';
+    novaBurst[3][4].color = 1;
+    novaBurst[1][1].color = 1;
+    novaBurst[6][2].color = 1;
+    swapResolve(novaBurst, 3, 3, 3, 4);
+    check('nova burst turns color into bursts', cellGone(novaBurst, 0, 0) && cellGone(novaBurst, 2, 2) && cellGone(novaBurst, 5, 1) && cellGone(novaBurst, 7, 3) && cellGone(novaBurst, 3, 3) && !cellGone(novaBurst, 0, 7) && !cellGone(novaBurst, 4, 7));
+    const novaNova = emptyGrid();
+    fillCalmBoard(novaNova);
+    novaNova[2][2].special = 'nova';
+    novaNova[2][3].special = 'nova';
+    swapResolve(novaNova, 2, 2, 2, 3);
+    let allGone = true;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (novaNova[r][c]) allGone = false;
+    check('nova nova still clears the board', allGone);
+    const comboSlate = emptyGrid();
+    fillCalmBoard(comboSlate);
+    comboSlate[3][3].special = 'beamH';
+    comboSlate[3][4].special = 'beamH';
+    const comboSlateState = testState(comboSlate);
+    comboSlateState.slate = blankGrid();
+    comboSlateState.slate[0][4] = 1;
+    comboSlate[0][4] = null;
+    swapResolve(comboSlate, 3, 3, 3, 4, comboSlateState);
+    check('combo hits slate like a special', comboSlateState.slate[0][4] === 0);
+    const comboCollect = emptyGrid();
+    fillCalmBoard(comboCollect);
+    comboCollect[3][3].special = 'burst';
+    comboCollect[3][4].special = 'burst';
+    const comboCollectState = testState(comboCollect);
+    swapResolve(comboCollect, 3, 3, 3, 4, comboCollectState);
+    let collected = 0;
+    for (let i = 0; i < 6; i++) collected += comboCollectState.collected[i] || 0;
+    check('combo counts collected stones', collected === 25, 'collected ' + collected);
     const ib = emptyGrid();
     ib[0][0] = makeGem(1); ib[0][1] = makeGem(1); ib[0][2] = makeGem(1);
     ib[1][0] = makeGem(2); ib[1][0].ice = 1;
@@ -7462,7 +7834,29 @@ window.__LUMINA = {
   },
   ghostKey: () => { const g = $('ghost'); return g ? g._key : ''; },
   levels: LEVELS.length,
-  solve: (index) => greedySolve(index)
+  solve: (index) => greedySolve(index),
+  setGem: (r, c, color, special) => {
+    if (!M.board || !inside(r, c)) return;
+    if (!M.board[r][c]) M.board[r][c] = makeGem(color);
+    M.board[r][c].color = color;
+    M.board[r][c].special = special || null;
+    M.board[r][c].ice = 0;
+    syncTargets(M);
+  },
+  paintCalm: () => {
+    if (!M.board) return;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if (blocked(r, c)) { M.board[r][c] = null; continue; }
+      M.board[r][c] = makeGem((r + c) % 2 === 0 ? 2 : 3);
+    }
+    M.views = new Map();
+    syncTargets(M);
+  },
+  banner: () => {
+    const el = $('match-banner');
+    return el ? el.textContent : '';
+  },
+  comboFx: () => !!(M.comboFx || M.comboShow)
 };
 
 function pumpUntilSettled() {
