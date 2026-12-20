@@ -418,5 +418,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Deer', moves: 54, score: 14250, s2: 15550, s3: 16850, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, deer: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Deer', moves: 70, score: 14000, s2: 15300, s3: 16600, colors: 5, holes: { kind: 'center' }, deer: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Deer', moves: 58, score: 15900, s2: 17200, s3: 18500, colors: 5, collect: [{ color: 4, n: 18 }], foxes: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, deer: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Sixteenth Glow', moves: 68, score: 13800, s2: 15100, s3: 16400, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, deer: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
+  { name: 'Sixteenth Glow', moves: 68, score: 13800, s2: 15100, s3: 16400, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, deer: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+
+  { name: 'First Heron', moves: 32, score: 31200, s2: 32300, s3: 33400, colors: 4, herons: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Heron Line', moves: 50, score: 15600, s2: 16700, s3: 17800, colors: 5, herons: { kind: 'box', r0: 4, r1: 4, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Herons', moves: 52, score: 15000, s2: 16100, s3: 17200, colors: 5, herons: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Heron', moves: 28, score: 28600, s2: 29700, s3: 30800, colors: 4, herons: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 3, layers: 2 } },
+  { name: 'Leaf Heron', moves: 50, score: 15800, s2: 16900, s3: 18000, colors: 5, collect: [{ color: 2, n: 18 }], herons: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Heron', moves: 56, score: 14600, s2: 15700, s3: 16800, colors: 5, holes: { kind: 'narrow' }, herons: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Heron Corners', moves: 56, score: 17200, s2: 18300, s3: 19400, colors: 5, herons: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 1, c1: 1 }, { r0: 1, r1: 1, c0: 6, c1: 6 }, { r0: 6, r1: 6, c0: 1, c1: 1 }, { r0: 6, r1: 6, c0: 6, c1: 6 }] } },
+  { name: 'Dew Heron', moves: 58, score: 17600, s2: 18700, s3: 19800, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Heron', moves: 56, score: 15200, s2: 16300, s3: 17400, colors: 5, collect: [{ color: 1, n: 20 }], herons: { kind: 'scatter', count: 4, layers: 1 } },
+  { name: 'Diamond Heron', moves: 44, score: 18600, s2: 19700, s3: 20800, colors: 4, holes: { kind: 'diamond' }, herons: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+  { name: 'Heron Posts', moves: 60, score: 13900, s2: 15000, s3: 16100, colors: 5, herons: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Heron', moves: 56, score: 13800, s2: 14900, s3: 16000, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, herons: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Heron', moves: 50, score: 15800, s2: 16900, s3: 18000, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Heron', moves: 52, score: 16200, s2: 17300, s3: 18400, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, herons: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Heron', moves: 66, score: 16500, s2: 17600, s3: 18700, colors: 5, holes: { kind: 'plus' }, herons: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Thick Heron', moves: 34, score: 30000, s2: 31100, s3: 32200, colors: 4, herons: { kind: 'scatter', count: 4, layers: 2 } },
+  { name: 'Ember Heron', moves: 54, score: 18600, s2: 19700, s3: 20800, colors: 5, collect: [{ color: 0, n: 18 }], herons: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Heron', moves: 52, score: 14200, s2: 15300, s3: 16400, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, herons: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Heron', moves: 54, score: 16400, s2: 17700, s3: 19000, colors: 5, herons: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Herons', moves: 60, score: 13600, s2: 14900, s3: 16200, colors: 5, herons: { kind: 'box', r0: 3, r1: 3, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Heron', moves: 70, score: 13000, s2: 14300, s3: 15600, colors: 6, collect: [{ color: 5, n: 16 }], herons: { kind: 'box', r0: 3, r1: 4, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Heron', moves: 54, score: 14500, s2: 15800, s3: 17100, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Heron', moves: 68, score: 14300, s2: 15600, s3: 16900, colors: 5, holes: { kind: 'center' }, herons: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Heron', moves: 54, score: 17000, s2: 18300, s3: 19600, colors: 5, collect: [{ color: 4, n: 18 }], deer: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Seventeenth Glow', moves: 68, score: 14100, s2: 15400, s3: 16700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, herons: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
 ];
