@@ -40,7 +40,7 @@ const port = server.address().port;
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,
-  protocolTimeout: 900000,
+  protocolTimeout: 1800000,
   args: ['--no-sandbox', '--disable-dev-shm-usage']
 });
 const page = await browser.newPage();
@@ -76,6 +76,7 @@ const table = await page.evaluate(async (tries, fromGarden, toGarden) => {
     rows.push({
       garden: i + 1,
       name: levels[i].name,
+      allowed: levels[i].moves,
       wins,
       tries,
       rate: wins / tries,
@@ -88,12 +89,12 @@ await browser.close();
 server.close();
 
 let failed = 0;
-console.log('garden\twins\trate\tname');
+console.log('garden\twins\trate\tmoves\tname');
 for (const row of table) {
   const pct = Math.round(row.rate * 100);
   if (row.wins === 0) failed++;
   const extra = row.loss ? '\t' + JSON.stringify(row.loss) : '';
-  console.log(row.garden + '\t' + row.wins + '/' + row.tries + '\t' + pct + '%\t' + row.name + extra);
+  console.log(row.garden + '\t' + row.wins + '/' + row.tries + '\t' + pct + '%\t' + row.allowed + extra + '\t' + row.name);
 }
 console.log(failed ? ('UNBEATEN ' + failed) : 'ALL BEATABLE');
 process.exit(failed ? 1 : 0);

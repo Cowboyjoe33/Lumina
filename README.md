@@ -28,7 +28,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 2. Swipe a stone into a neighbor, or tap one stone and then a neighbor.
 3. Line up **3 or more** of the same color. Stones fall and new ones drop in. Chains can keep going.
 4. Special stones:
-   - **Beam** — match 4 in a line. Clears that whole row or column.
+   - **Beam** — match 4 in a line. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.
    - **Nova** — match 5 in a line. Clears every stone of one color.
    - **Burst** — make a T or an L. Clears a 3 by 3 patch.
    - Swap two special stones for a bigger blast.
@@ -51,7 +51,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Hares** do not fall. Each hare shows a stone color. A match of that color a long leap away, three steps one way and one step to the side, bounds one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two.
    - **Foxes** do not fall. Each fox shows a stone color. A match of that color a prowl away, three steps one way and two steps to the side, slinks one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two.
    - **Deer** do not fall. Each deer shows a stone color. A match of that color a long slant away, three steps one way and three steps to the side, springs one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two.
-6. Finish every goal before you run out of moves. You earn 1, 2, or 3 stars from your score.
+6. Finish every goal before you run out of moves. Leftover moves and leftover special stones add bonus points. You earn 1, 2, or 3 stars from the total score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 
 The speaker button turns sound off. That choice is saved too.

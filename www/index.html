@@ -231,6 +231,12 @@
   @keyframes bloom { 0% { transform: scale(.84); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
   .bloom { animation: bloom .55s ease; }
   .big-score { font-size: 42px; font-weight: 800; margin: 4px 0; color: white; }
+  .bonus-tally {
+    margin: 8px 0 4px; padding: 10px 12px; border-radius: 16px;
+    background: rgba(255,255,255,.08); text-align: left;
+  }
+  .bonus-tally p { margin: 3px 0; font-size: 14px; color: #efe8ff; display: flex; justify-content: space-between; gap: 12px; }
+  .bonus-tally p.total { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.16); font-weight: 800; color: #fff6df; }
   .stars-row { font-size: 42px; letter-spacing: 4px; margin: 8px 0; }
   .stars-row i { font-style: normal; color: rgba(255,255,255,.22); display: inline-block; }
   .stars-row i.on { color: #ffd15c; animation: popstar .45s ease both; }
@@ -329,13 +335,13 @@
       <h3>Glow Match</h3>
       <p>Swipe a stone into a neighbor, or tap one stone and then a neighbor. Line up 3 or more of the same color. New stones fall in, and chains can keep going.</p>
       <ul>
-        <li>Match 4 to make a Beam. It clears a whole row or column.</li>
+        <li>Match 4 to make a Beam. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.</li>
         <li>Match 5 to make a Nova. It clears every stone of one color.</li>
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast.</li>
       </ul>
       <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. A moth does not fall. It shows a stone color. Match that color two steps away on a slant to flutter one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two flutters. An owl does not fall. It shows a stone color. Match that color three steps away, in its row or its column, to hoot one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two hoots. A hare does not fall. It shows a stone color. Match that color a long leap away, three steps one way and one step to the side, to bound one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two bounds. A fox does not fall. It shows a stone color. Match that color a prowl away, three steps one way and two steps to the side, to slink one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two slinks. A deer does not fall. It shows a stone color. Match that color a long slant away, three steps one way and three steps to the side, to spring one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two springs. Some gardens leave gaps. Stones fall through the gaps.</p>
-      <p>Reach every goal before you run out of moves. Stars come from your score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
+      <p>Reach every goal before you run out of moves. When a garden is clear, leftover moves and leftover special stones add bonus points. Stars come from that total score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
@@ -684,7 +690,7 @@ const TUTORIAL = [
     art: 'goals',
     lines: [
       'Each garden has goals, like a score to reach. Finish them before your moves run out.',
-      'You earn stars from your score. Clearing a garden opens the next one.'
+      'Leftover moves and leftover special stones add bonus points. Stars come from that score.'
     ]
   },
   {
@@ -823,8 +829,15 @@ function chooseCell(group, pivot, pivot2) {
   return group.cells[Math.floor(group.cells.length / 2)];
 }
 
+function swipeAxis(pivot, pivot2) {
+  if (!pivot || !pivot2) return null;
+  if (pivot.r === pivot2.r && pivot.c !== pivot2.c) return 'h';
+  if (pivot.c === pivot2.c && pivot.r !== pivot2.r) return 'v';
+  return null;
+}
 function planClears(groups, pivot, pivot2) {
   const rank = { beamH: 1, beamV: 1, burst: 2, nova: 3 };
+  const axis = swipeAxis(pivot, pivot2);
   const used = new Set();
   const spawnMap = new Map();
   const clearSet = new Set();
@@ -849,7 +862,8 @@ function planClears(groups, pivot, pivot2) {
     if (used.has(i) || g.len < 4) return;
     const cell = chooseCell(g, pivot, pivot2);
     const k = keyOf(cell.r, cell.c);
-    const special = g.len >= 5 ? 'nova' : (g.dir === 'h' ? 'beamH' : 'beamV');
+    const beamDir = axis || g.dir;
+    const special = g.len >= 5 ? 'nova' : (beamDir === 'h' ? 'beamH' : 'beamV');
     const prev = spawnMap.get(k);
     if (!prev || rank[special] >= rank[prev.special]) spawnMap.set(k, { r: cell.r, c: cell.c, color: g.color, special });
   });
@@ -4301,6 +4315,8 @@ function startLevel(index, opts) {
   M.floats = [];
   M.collected = [0, 0, 0, 0, 0, 0];
   M.score = 0;
+  M.playScore = 0;
+  M.winBonus = null;
   M.moves = level.moves;
   M.cascade = 0;
   M.phase = 'idle';
@@ -4747,6 +4763,35 @@ function starCount(level, score) {
   if (score >= level.s2) return 2;
   return 1;
 }
+const MOVE_BONUS = 50;
+const BLAST_BONUS = 100;
+const NOVA_BONUS = 160;
+function countBoardSpecials(board) {
+  const tally = { beams: 0, bursts: 0, novas: 0, total: 0 };
+  if (!board) return tally;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const gem = board[r][c];
+    if (!gem || !gem.special) continue;
+    if (gem.special === 'nova') tally.novas++;
+    else if (gem.special === 'burst') tally.bursts++;
+    else tally.beams++;
+    tally.total++;
+  }
+  return tally;
+}
+function leftoverBonus(movesLeft, specials) {
+  const left = Math.max(0, movesLeft || 0);
+  const beams = specials && specials.beams || 0;
+  const bursts = specials && specials.bursts || 0;
+  const novas = specials && specials.novas || 0;
+  return left * MOVE_BONUS + (beams + bursts) * BLAST_BONUS + novas * NOVA_BONUS;
+}
+function bonusLine(label, value) {
+  const p = document.createElement('p');
+  p.appendChild(el('span', null, label));
+  p.appendChild(el('span', null, value));
+  return p;
+}
 function confetti() {
   if (!M.layout) return;
   for (let i = 0; i < 6; i++) {
@@ -4759,6 +4804,13 @@ function enterWin() {
   if (M.phase === 'win') return;
   M.phase = 'win';
   const level = LEVELS[M.levelIndex];
+  const playScore = M.score || 0;
+  const leftoverMoves = Math.max(0, M.moves || 0);
+  const specials = countBoardSpecials(M.board);
+  const bonus = leftoverBonus(leftoverMoves, specials);
+  M.playScore = playScore;
+  M.winBonus = { leftoverMoves, specials, bonus, playScore };
+  M.score = playScore + bonus;
   const stars = starCount(level, M.score);
   const key = String(M.levelIndex + 1);
   const beforeClear = clearedCount();
@@ -4774,7 +4826,7 @@ function enterWin() {
   persist();
   sfxWin();
   confetti();
-  announce('Garden clear. ' + stars + (stars === 1 ? ' star.' : ' stars.'));
+  announce('Garden clear. ' + stars + (stars === 1 ? ' star.' : ' stars.') + ' Score ' + fmt(M.score) + '.');
   openCard((card) => {
     card.appendChild(el('h2', null, M.levelIndex === LEVELS.length - 1 ? 'Every garden glows' : 'Glowing job!'));
     const row = document.createElement('div');
@@ -4789,6 +4841,31 @@ function enterWin() {
     card.appendChild(row);
     card.appendChild(el('p', null, level.name));
     card.appendChild(el('p', 'big-score', fmt(M.score)));
+    const tally = document.createElement('div');
+    tally.className = 'bonus-tally';
+    tally.appendChild(bonusLine('Play score', fmt(playScore)));
+    tally.appendChild(bonusLine(
+      leftoverMoves + (leftoverMoves === 1 ? ' move left' : ' moves left'),
+      leftoverMoves + ' × ' + MOVE_BONUS + ' = ' + fmt(leftoverMoves * MOVE_BONUS)
+    ));
+    const blastCount = specials.beams + specials.bursts;
+    if (blastCount) {
+      tally.appendChild(bonusLine(
+        blastCount + (blastCount === 1 ? ' Beam or Burst left' : ' Beams or Bursts left'),
+        blastCount + ' × ' + BLAST_BONUS + ' = ' + fmt(blastCount * BLAST_BONUS)
+      ));
+    }
+    if (specials.novas) {
+      tally.appendChild(bonusLine(
+        specials.novas + (specials.novas === 1 ? ' Nova left' : ' Novas left'),
+        specials.novas + ' × ' + NOVA_BONUS + ' = ' + fmt(specials.novas * NOVA_BONUS)
+      ));
+    }
+    if (!specials.total) tally.appendChild(bonusLine('Special stones left', '0'));
+    const total = bonusLine('Garden score', fmt(M.score));
+    total.className = 'total';
+    tally.appendChild(total);
+    card.appendChild(tally);
     if (M.levelIndex < LEVELS.length - 1) card.appendChild(makeBtn('btn-match', 'Next garden', () => continueAfterWin(() => startLevel(M.levelIndex + 1))));
     card.appendChild(makeBtn('btn-stack', 'Play again', () => continueAfterWin(() => startLevel(M.levelIndex))));
     card.appendChild(makeBtn('btn-ghost', 'All gardens', () => continueAfterWin(() => showScreen('screen-levels'))));
@@ -5053,6 +5130,16 @@ function runSelfTest() {
     const t2 = scoreBlock(5, 2, 1, false);
     check('score streak', t2.points === 610 && t2.streak === 2, JSON.stringify(t2));
     check('score spotless', scoreBlock(4, 1, 0, true).points === 1140);
+    check('leftover move bonus', leftoverBonus(4, { beams: 0, bursts: 0, novas: 0 }) === 200);
+    check('leftover special bonus', leftoverBonus(0, { beams: 1, bursts: 1, novas: 1 }) === 360);
+    check('leftover mixed bonus', leftoverBonus(3, { beams: 2, bursts: 0, novas: 1 }) === 510);
+    const bonusBoard = emptyGrid();
+    bonusBoard[0][0] = makeGem(1); bonusBoard[0][0].special = 'beamH';
+    bonusBoard[1][1] = makeGem(2); bonusBoard[1][1].special = 'burst';
+    bonusBoard[2][2] = makeGem(3); bonusBoard[2][2].special = 'nova';
+    bonusBoard[3][3] = makeGem(4);
+    const counted = countBoardSpecials(bonusBoard);
+    check('count leftover specials', counted.beams === 1 && counted.bursts === 1 && counted.novas === 1 && counted.total === 3, JSON.stringify(counted));
     const grid = emptyGrid();
     const sq = { shape: [[1, 1], [1, 1]], w: 2, h: 2 };
     check('place ok', canPlace(grid, sq, 6, 6));
@@ -5075,6 +5162,8 @@ function runSelfTest() {
     const plan4 = planClears(findGroups(b), { r: 0, c: 1 }, null);
     const sp4 = [...plan4.spawnMap.values()];
     check('beam from 4', sp4.length === 1 && sp4[0].special === 'beamH' && sp4[0].c === 1, JSON.stringify(sp4));
+    const along = [...planClears(findGroups(b), { r: 0, c: 3 }, { r: 0, c: 2 }).spawnMap.values()];
+    check('beam follows row swipe', along.length === 1 && along[0].special === 'beamH', JSON.stringify(along));
     b[0][4] = makeGem(1);
     const sp5 = [...planClears(findGroups(b), null, null).spawnMap.values()];
     check('nova from 5', sp5.length === 1 && sp5[0].special === 'nova', JSON.stringify(sp5));
@@ -5082,6 +5171,16 @@ function runSelfTest() {
     vb[0][2] = makeGem(4); vb[1][2] = makeGem(4); vb[2][2] = makeGem(4); vb[3][2] = makeGem(4);
     const vs = [...planClears(findGroups(vb), { r: 1, c: 2 }, null).spawnMap.values()];
     check('beam vertical', vs.length === 1 && vs[0].special === 'beamV', JSON.stringify(vs));
+    const down = [...planClears(findGroups(vb), { r: 3, c: 2 }, { r: 2, c: 2 }).spawnMap.values()];
+    check('beam follows column swipe', down.length === 1 && down[0].special === 'beamV', JSON.stringify(down));
+    const side = emptyGrid();
+    side[0][1] = makeGem(2); side[1][1] = makeGem(2); side[2][1] = makeGem(2); side[3][1] = makeGem(2);
+    const leftSwipe = [...planClears(findGroups(side), { r: 3, c: 1 }, { r: 3, c: 2 }).spawnMap.values()];
+    check('left swipe beam clears row', leftSwipe.length === 1 && leftSwipe[0].special === 'beamH' && leftSwipe[0].c === 1, JSON.stringify(leftSwipe));
+    const drop = emptyGrid();
+    drop[2][0] = makeGem(5); drop[2][1] = makeGem(5); drop[2][2] = makeGem(5); drop[2][3] = makeGem(5);
+    const downSwipe = [...planClears(findGroups(drop), { r: 2, c: 3 }, { r: 1, c: 3 }).spawnMap.values()];
+    check('down swipe beam clears column', downSwipe.length === 1 && downSwipe[0].special === 'beamV' && downSwipe[0].c === 3, JSON.stringify(downSwipe));
     const tb = emptyGrid();
     tb[1][1] = makeGem(3); tb[1][2] = makeGem(3); tb[1][3] = makeGem(3);
     tb[0][2] = makeGem(3); tb[2][2] = makeGem(3);
@@ -6727,7 +6826,8 @@ window.__LUMINA = {
   tick: (dt) => tick(dt == null ? 0.05 : dt),
   pump: (n) => { for (let i = 0; i < (n || 8); i++) tick(0.05); },
   match: () => ({
-    score: M.score, moves: M.moves, phase: M.phase, level: M.levelIndex,
+    score: M.score, playScore: M.playScore || M.score, moves: M.moves, phase: M.phase, level: M.levelIndex,
+    bonus: M.winBonus || null,
     jelly: countJelly(M.jelly), ice: countIce(M.board),
     collected: (M.collected || []).slice(),
     goals: !!(M.board && goalsMet()),
@@ -6753,6 +6853,8 @@ function solveReport(extra) {
   const report = {
     win: M.phase === 'win',
     score: M.score,
+    playScore: M.playScore || M.score,
+    bonus: M.winBonus || null,
     moves: M.moves,
     jelly: countJelly(M.jelly),
     ice: countIce(M.board),
