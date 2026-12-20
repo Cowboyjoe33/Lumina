@@ -118,10 +118,23 @@
   .slot.nope { animation: nuh .22s linear; }
   @keyframes nuh { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .goals { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; }
-  .chip { background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 8px; min-width: 72px; }
+  .chip {
+    background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 8px 5px; min-width: 72px;
+    border: 1px solid rgba(255,255,255,.2); color: inherit; font: inherit; text-align: left;
+    cursor: pointer; touch-action: manipulation; box-shadow: 0 1px 0 rgba(255,255,255,.08);
+  }
+  .chip:active { transform: scale(.97); background: rgba(255,255,255,.14); }
   .chip .k { display: block; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+  .chip .k::after { content: " ›"; opacity: .55; font-weight: 800; letter-spacing: 0; }
   .chip .v { font-size: 13px; font-weight: 800; }
-  .chip.done { background: rgba(80,220,160,.2); }
+  .chip.done { background: rgba(80,220,160,.2); border-color: rgba(140, 240, 190, .35); }
+  .goal-card { position: relative; padding-top: 18px; }
+  .goal-card h2 { font-size: 24px; }
+  .goal-card p { font-size: 16px; line-height: 1.4; }
+  .goal-x {
+    position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 12px;
+    background: rgba(255,255,255,.1); color: #fff8ef; font-size: 24px; line-height: 1; padding: 0;
+  }
   .help-body { padding: 4px 16px 28px; }
   .help-body h3 { margin: 16px 0 6px; }
   .help-body p, .help-body li { color: #efe8ff; line-height: 1.45; }
@@ -732,7 +745,7 @@ const M = {
   board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, moths: null, mothColors: null, owls: null, owlColors: null, hares: null, hareColors: null, foxes: null, foxColors: null, deer: null, deerColors: null, herons: null, heronColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
-  hint: null, idleTime: 0, selected: null, pointer: null,
+  hint: null, idleTime: 0, selected: null, pointer: null, goalHelp: false,
   shake: 0, pivot: null, pivot2: null, lastMove: null, bannerT: 0,
   layout: null, fast: FAST, colorCount: 4, onScore: null
 };
@@ -3400,6 +3413,8 @@ function hideOverlay() {
   ov.innerHTML = '';
   ov.classList.remove('solid');
   setScreensInert(false);
+  ov.onclick = null;
+  M.goalHelp = false;
   setTimeout(pumpToast, 0);
 }
 function openCard(build) {
@@ -3418,7 +3433,7 @@ function openSheet(build, solid) {
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-modal', 'true');
     build(card);
-    const primary = card.querySelector('#coach-next, #coach-got-it, #reward-ok');
+    const primary = card.querySelector('#coach-next, #coach-got-it, #reward-ok, #goal-help-close');
     if (primary && primary.focus) primary.focus({ preventScroll: true });
   });
   $('overlay').classList.toggle('solid', !!solid);
@@ -4473,6 +4488,7 @@ function startLevel(index, opts) {
   M.moves = level.moves;
   M.cascade = 0;
   M.phase = 'idle';
+  M.goalHelp = false;
   M.hintsUsed = 0;
   M.moveUsed = false;
   M.nextFn = null;
@@ -4501,11 +4517,193 @@ function startLevel(index, opts) {
     showMechanicQueue(pending, () => { hideOverlay(); beginLevelPlay(); });
   } else beginLevelPlay();
 }
-function chip(label, value, done, colorIndex) {
-  const d = el('div', 'chip' + (done ? ' done' : ''));
+function sampleLayerHue(layers, colors) {
+  const look = { layer: 1, hue: 0 };
+  if (!layers) return look;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (layers[r][c] > 0) {
+      look.layer = layers[r][c];
+      if (colors) look.hue = colors[r][c] || 0;
+      return look;
+    }
+  }
+  return look;
+}
+function sampleIceLook() {
+  const look = { color: 3, layers: 1 };
+  if (!M.board) return look;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const gem = M.board[r][c];
+    if (gem && gem.ice > 0) return { color: gem.color, layers: gem.ice };
+  }
+  return look;
+}
+function goalHelpCopy(goal) {
+  const level = LEVELS[M.levelIndex] || {};
+  if (!goal || !goal.kind) return { title: 'Goal', text: 'Finish this goal before your moves run out.' };
+  if (goal.kind === 'score') {
+    return { title: 'Score', text: 'Reach ' + fmt(level.score || 0) + ' points by matching stones.' };
+  }
+  if (goal.kind === 'collect') {
+    const name = COLORS[goal.color] ? COLORS[goal.color].name : 'matching';
+    const n = goal.n || 0;
+    return { title: name, text: 'Collect ' + n + ' ' + name + ' stones by matching them.' };
+  }
+  if (goal.kind === 'jelly') return { title: 'Puddles', text: 'Clear every puddle. Match a stone sitting on a puddle. A darker puddle needs two matches.' };
+  if (goal.kind === 'ice') return { title: 'Frost', text: 'Melt every frost. Match next to a frosted stone, or hit it with a special.' };
+  if (goal.kind === 'slate') return { title: 'Slate', text: 'Clear every slate. Match beside it, or hit it with a special. A darker slate needs two hits.' };
+  if (goal.kind === 'buds') return { title: 'Buds', text: 'Open every bud. Match beside a bud and it opens. A new stone grows there.' };
+  if (goal.kind === 'puffs') return { title: 'Puffs', text: 'Clear every puff. Match beside a puff. Puffs fall with the stones. A darker puff needs two hits.' };
+  if (goal.kind === 'wicks') return { title: 'Wicks', text: 'Clear every wick. Match beside any part of a wick. The whole connected wick burns one layer.' };
+  if (goal.kind === 'reeds') return { title: 'Reeds', text: 'Clear every reed. Match just above or just below a reed. A match beside it does nothing.' };
+  if (goal.kind === 'bells') return { title: 'Bells', text: 'Clear every bell. Each bell shows one color. Match that color beside the bell. Any other color does nothing.' };
+  if (goal.kind === 'roots') return { title: 'Roots', text: 'Clear every root. Each root shows one color. Match that color on a corner next to the root. A match on a side does nothing.' };
+  if (goal.kind === 'lanterns') return { title: 'Lanterns', text: 'Clear every lantern. Each lantern shows one color. Match that color in its row or column, even from far away.' };
+  if (goal.kind === 'mirrors') return { title: 'Mirrors', text: 'Clear every mirror. Each mirror shows one color. Match that color two steps away, in its row or column. One step away does nothing.' };
+  if (goal.kind === 'crickets') return { title: 'Crickets', text: 'Clear every cricket. Each cricket shows one color. Match that color a hop away: two steps one way and one to the side.' };
+  if (goal.kind === 'moths') return { title: 'Moths', text: 'Clear every moth. Each moth shows one color. Match that color two steps away on a slant. A straight line does nothing.' };
+  if (goal.kind === 'owls') return { title: 'Owls', text: 'Clear every owl. Each owl shows one color. Match that color three steps away, in its row or column.' };
+  if (goal.kind === 'hares') return { title: 'Hares', text: 'Clear every hare. Each hare shows one color. Match that color a long leap away: three steps one way and one to the side.' };
+  if (goal.kind === 'foxes') return { title: 'Foxes', text: 'Clear every fox. Each fox shows one color. Match that color a prowl away: three steps one way and two to the side.' };
+  if (goal.kind === 'deer') return { title: 'Deer', text: 'Clear every deer. Each deer shows one color. Match that color a long slant away: three steps one way and three to the side.' };
+  if (goal.kind === 'herons') return { title: 'Herons', text: 'Clear every heron. Each heron shows one color. Match that color four steps away, in its row or column. Three steps away does nothing.' };
+  return { title: 'Goal', text: 'Finish this goal before your moves run out.' };
+}
+function paintGoalHelpArt(canvas, goal) {
+  const ctx = prepArt(canvas, 132, 100);
+  const x = 66, y = 52;
+  if (!goal || goal.kind === 'score') {
+    ctx.font = '800 42px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffd15c';
+    ctx.fillText('★★', 50, 52);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillText('★', 96, 52);
+    return;
+  }
+  if (goal.kind === 'collect') {
+    drawGem(ctx, x, y, 78, goal.color, null, 1, 1);
+    return;
+  }
+  if (goal.kind === 'jelly') {
+    const look = sampleLayerHue(M.jelly);
+    drawPuddle(ctx, x, y + 8, 78, look.layer);
+    drawGem(ctx, x, y - 6, 64, 1, null, 1, 1);
+    return;
+  }
+  if (goal.kind === 'ice') {
+    const look = sampleIceLook();
+    drawGem(ctx, x, y, 64, look.color, null, 1, 1);
+    drawIce(ctx, x, y, 78, look.layers, 1);
+    return;
+  }
+  if (goal.kind === 'slate') {
+    drawSlate(ctx, x, y, 78, sampleLayerHue(M.slate).layer);
+    return;
+  }
+  if (goal.kind === 'buds') {
+    drawBud(ctx, x, y, 82);
+    return;
+  }
+  if (goal.kind === 'puffs') {
+    drawPuff(ctx, x, y, 78, sampleLayerHue(M.puffs).layer, 1);
+    return;
+  }
+  if (goal.kind === 'wicks') {
+    drawWick(ctx, x, y, 82, sampleLayerHue(M.wicks).layer, { left: true, right: true, up: false, down: false });
+    return;
+  }
+  if (goal.kind === 'reeds') {
+    drawReed(ctx, x, y, 82, sampleLayerHue(M.reeds).layer);
+    return;
+  }
+  const painted = {
+    bells: [M.bells, M.bellColors, drawBell],
+    roots: [M.roots, M.rootColors, drawRoot],
+    lanterns: [M.lanterns, M.lanternColors, drawLantern],
+    mirrors: [M.mirrors, M.mirrorColors, drawMirror],
+    crickets: [M.crickets, M.cricketColors, drawCricket],
+    moths: [M.moths, M.mothColors, drawMoth],
+    owls: [M.owls, M.owlColors, drawOwl],
+    hares: [M.hares, M.hareColors, drawHare],
+    foxes: [M.foxes, M.foxColors, drawFox],
+    deer: [M.deer, M.deerColors, drawDeer],
+    herons: [M.herons, M.heronColors, drawHeron]
+  };
+  const row = painted[goal.kind];
+  if (row) {
+    const look = sampleLayerHue(row[0], row[1]);
+    row[2](ctx, x, y, 82, look.layer, look.hue);
+  }
+}
+function closeGoalHelp() {
+  hideOverlay();
+}
+function showGoalHelp(goal) {
+  if (screen !== 'screen-match' || !goal) return;
+  const copy = goalHelpCopy(goal);
+  M.goalHelp = true;
+  M.hint = null;
+  M.idleTime = 0;
+  M.selected = null;
+  M.pointer = null;
+  openSheet((card) => {
+    card.classList.add('goal-card');
+    card.setAttribute('aria-label', copy.title);
+    const closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.className = 'goal-x';
+    closeX.id = 'goal-help-x';
+    closeX.setAttribute('aria-label', 'Close');
+    closeX.textContent = '×';
+    closeX.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      sfxTap();
+      closeGoalHelp();
+    });
+    card.appendChild(closeX);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'coach-art icon';
+    canvas.id = 'goal-help-art';
+    canvas.setAttribute('aria-hidden', 'true');
+    card.appendChild(canvas);
+    paintGoalHelpArt(canvas, goal);
+    const h = el('h2', null, copy.title);
+    h.id = 'goal-help-title';
+    card.appendChild(h);
+    card.setAttribute('aria-labelledby', 'goal-help-title');
+    const body = el('p', null, copy.text);
+    body.id = 'goal-help-text';
+    card.appendChild(body);
+    const close = makeBtn('btn-ghost', 'Close', closeGoalHelp);
+    close.id = 'goal-help-close';
+    card.appendChild(close);
+    card.addEventListener('click', () => closeGoalHelp());
+  });
+  const ov = $('overlay');
+  ov.onclick = (e) => {
+    if (e.target === ov) closeGoalHelp();
+  };
+  announce(copy.title + '. ' + copy.text);
+}
+function chip(label, value, done, colorIndex, goal) {
+  const d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'chip' + (done ? ' done' : '');
   d.appendChild(el('span', 'k', label));
   d.appendChild(el('span', 'v', value + (done ? ' ✓' : '')));
   if (colorIndex != null) d.style.boxShadow = 'inset 0 0 0 2px ' + COLORS[colorIndex].mid;
+  d.setAttribute('aria-label', label + ' ' + value + '. Tap for help.');
+  if (goal) d.dataset.goal = goal.kind === 'collect' ? 'collect-' + goal.color : goal.kind;
+  d.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    unlockAudio();
+    sfxTap();
+    showGoalHelp(goal);
+  });
   return d;
 }
 function renderGoals() {
@@ -4513,82 +4711,82 @@ function renderGoals() {
   const level = LEVELS[M.levelIndex];
   if (!row || !level || !M.jelly) return;
   row.innerHTML = '';
-  row.appendChild(chip('Score', fmt(M.score) + ' / ' + fmt(level.score), M.score >= level.score));
+  row.appendChild(chip('Score', fmt(M.score) + ' / ' + fmt(level.score), M.score >= level.score, null, { kind: 'score' }));
   if (level.collect) for (const c of level.collect) {
     const have = M.collected[c.color] || 0;
-    row.appendChild(chip(COLORS[c.color].name, have + ' / ' + c.n, have >= c.n, c.color));
+    row.appendChild(chip(COLORS[c.color].name, have + ' / ' + c.n, have >= c.n, c.color, { kind: 'collect', color: c.color, n: c.n }));
   }
   if (level.jelly) {
     const left = countJelly(M.jelly);
-    row.appendChild(chip('Puddles', left + ' left', left === 0));
+    row.appendChild(chip('Puddles', left + ' left', left === 0, null, { kind: 'jelly' }));
   }
   if (level.ice) {
     const left = countIce(M.board);
-    row.appendChild(chip('Frost', left + ' left', left === 0));
+    row.appendChild(chip('Frost', left + ' left', left === 0, null, { kind: 'ice' }));
   }
   if (level.slate) {
     const left = countLayers(M.slate);
-    row.appendChild(chip('Slate', left + ' left', left === 0));
+    row.appendChild(chip('Slate', left + ' left', left === 0, null, { kind: 'slate' }));
   }
   if (level.buds) {
     const left = countLayers(M.buds);
-    row.appendChild(chip('Buds', left + ' left', left === 0));
+    row.appendChild(chip('Buds', left + ' left', left === 0, null, { kind: 'buds' }));
   }
   if (level.puffs) {
     const left = countLayers(M.puffs);
-    row.appendChild(chip('Puffs', left + ' left', left === 0));
+    row.appendChild(chip('Puffs', left + ' left', left === 0, null, { kind: 'puffs' }));
   }
   if (level.wicks) {
     const left = countLayers(M.wicks);
-    row.appendChild(chip('Wicks', left + ' left', left === 0));
+    row.appendChild(chip('Wicks', left + ' left', left === 0, null, { kind: 'wicks' }));
   }
   if (level.reeds) {
     const left = countLayers(M.reeds);
-    row.appendChild(chip('Reeds', left + ' left', left === 0));
+    row.appendChild(chip('Reeds', left + ' left', left === 0, null, { kind: 'reeds' }));
   }
   if (level.bells) {
     const left = countLayers(M.bells);
-    row.appendChild(chip('Bells', left + ' left', left === 0));
+    row.appendChild(chip('Bells', left + ' left', left === 0, null, { kind: 'bells' }));
   }
   if (level.roots) {
     const left = countLayers(M.roots);
-    row.appendChild(chip('Roots', left + ' left', left === 0));
+    row.appendChild(chip('Roots', left + ' left', left === 0, null, { kind: 'roots' }));
   }
   if (level.lanterns) {
     const left = countLayers(M.lanterns);
-    row.appendChild(chip('Lanterns', left + ' left', left === 0));
+    row.appendChild(chip('Lanterns', left + ' left', left === 0, null, { kind: 'lanterns' }));
   }
   if (level.mirrors) {
     const left = countLayers(M.mirrors);
-    row.appendChild(chip('Mirrors', left + ' left', left === 0));
+    row.appendChild(chip('Mirrors', left + ' left', left === 0, null, { kind: 'mirrors' }));
   }
   if (level.crickets) {
     const left = countLayers(M.crickets);
-    row.appendChild(chip('Crickets', left + ' left', left === 0));
+    row.appendChild(chip('Crickets', left + ' left', left === 0, null, { kind: 'crickets' }));
   }
   if (level.moths) {
     const left = countLayers(M.moths);
-    row.appendChild(chip('Moths', left + ' left', left === 0));
+    row.appendChild(chip('Moths', left + ' left', left === 0, null, { kind: 'moths' }));
   }
   if (level.owls) {
     const left = countLayers(M.owls);
-    row.appendChild(chip('Owls', left + ' left', left === 0));
+    row.appendChild(chip('Owls', left + ' left', left === 0, null, { kind: 'owls' }));
   }
   if (level.hares) {
     const left = countLayers(M.hares);
-    row.appendChild(chip('Hares', left + ' left', left === 0));
+    row.appendChild(chip('Hares', left + ' left', left === 0, null, { kind: 'hares' }));
   }
   if (level.foxes) {
     const left = countLayers(M.foxes);
-    row.appendChild(chip('Foxes', left + ' left', left === 0));
+    row.appendChild(chip('Foxes', left + ' left', left === 0, null, { kind: 'foxes' }));
   }
   if (level.deer) {
     const left = countLayers(M.deer);
-    row.appendChild(chip('Deer', left + ' left', left === 0));
+    row.appendChild(chip('Deer', left + ' left', left === 0, null, { kind: 'deer' }));
   }
   if (level.herons) {
     const left = countLayers(M.herons);
-    row.appendChild(chip('Herons', left + ' left', left === 0));
+    row.appendChild(chip('Herons', left + ' left', left === 0, null, { kind: 'herons' }));
   }
 }
 function updateMatchHud() {
@@ -4869,6 +5067,7 @@ function findBestMove(board) {
   return best;
 }
 function trySwap(r1, c1, r2, c2) {
+  if (M.goalHelp) return false;
   if (M.phase !== 'idle') return false;
   if (!inside(r1, c1) || !inside(r2, c2)) return false;
   if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
@@ -5078,7 +5277,7 @@ function cellFromEvent(e) {
   return { r, c };
 }
 function onMatchDown(e) {
-  if (screen !== 'screen-match' || M.phase !== 'idle' || e.button) return;
+  if (screen !== 'screen-match' || M.goalHelp || M.phase !== 'idle' || e.button) return;
   unlockAudio();
   const cell = cellFromEvent(e);
   M.pointer = { x: e.clientX, y: e.clientY, r: cell && cell.r, c: cell && cell.c, moved: false, id: e.pointerId };
@@ -5133,9 +5332,11 @@ function updateMatch(dt) {
       if (fn) fn();
     }
   } else if (M.phase === 'idle') {
-    M.idleTime += dt;
-    const delay = M.levelIndex === 0 ? 2.4 : 6;
-    if (!M.hint && M.idleTime > delay) M.hint = findBestMove(M.board);
+    if (!M.goalHelp) {
+      M.idleTime += dt;
+      const delay = M.levelIndex === 0 ? 2.4 : 6;
+      if (!M.hint && M.idleTime > delay) M.hint = findBestMove(M.board);
+    }
   }
   if (M.layout) drawMatch(M.layout);
 }
@@ -5250,12 +5451,12 @@ function drawMatch(L) {
       drawPuddle(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.jelly[r][c]);
     }
   }
-  if (M.hint && M.phase === 'idle') {
+  if (M.hint && M.phase === 'idle' && !M.goalHelp) {
     const pulse = 0.28 + 0.22 * Math.sin(animClock * 5);
     fillCell(ctx, L, M.hint.r1, M.hint.c1, 'rgba(255, 226, 140, ' + pulse + ')');
     fillCell(ctx, L, M.hint.r2, M.hint.c2, 'rgba(255, 226, 140, ' + pulse + ')');
   }
-  if (M.selected && M.phase === 'idle') {
+  if (M.selected && M.phase === 'idle' && !M.goalHelp) {
     const x = L.origin + M.selected.c * L.cell, y = L.origin + M.selected.r * L.cell;
     pathRound(ctx, x + 2, y + 2, L.cell - 4, L.cell - 4, 8);
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -7082,6 +7283,64 @@ function runSelfTest() {
       if (!findGroups(board).length && boardHasMove(board)) playable++;
     }
     check('boards playable', playable === 6, String(playable));
+    const helpKeep = { index: M.levelIndex, jelly: M.jelly, board: M.board, buds: M.buds, bells: M.bells, herons: M.herons, colors: M.bellColors, heronColors: M.heronColors, moves: M.moves, score: M.score, phase: M.phase, goalHelp: M.goalHelp };
+    const helpScreen = screen;
+    try {
+      M.levelIndex = 10;
+      const duskHelp = goalHelpCopy({ kind: 'collect', color: 4, n: 15 });
+      check('dusk goal help', duskHelp.title === 'Dusk' && duskHelp.text === 'Collect 15 Dusk stones by matching them.', duskHelp.text);
+      const scoreHelp = goalHelpCopy({ kind: 'score' });
+      check('score goal help', /points by matching stones/.test(scoreHelp.text), scoreHelp.text);
+      const kinds = ['score', 'jelly', 'ice', 'slate', 'buds', 'puffs', 'wicks', 'reeds', 'bells', 'roots', 'lanterns', 'mirrors', 'crickets', 'moths', 'owls', 'hares', 'foxes', 'deer', 'herons'];
+      let helpOk = true;
+      for (let i = 0; i < kinds.length; i++) {
+        const copy = goalHelpCopy({ kind: kinds[i] });
+        if (!copy.title || !copy.text || copy.text.length < 12) helpOk = false;
+      }
+      for (let c = 0; c < COLORS.length; c++) {
+        const copy = goalHelpCopy({ kind: 'collect', color: c, n: 12 });
+        if (copy.text !== 'Collect 12 ' + COLORS[c].name + ' stones by matching them.') helpOk = false;
+      }
+      check('goal help covers kinds', helpOk);
+      check('bells help names color rule', /Match that color beside the bell/.test(goalHelpCopy({ kind: 'bells' }).text));
+      check('reeds help names direction', /above or just below/.test(goalHelpCopy({ kind: 'reeds' }).text));
+      check('herons help names four steps', /four steps away/.test(goalHelpCopy({ kind: 'herons' }).text));
+      startLevel(10, { skipIntro: true });
+      const duskChip = document.querySelector('#goal-row .chip[data-goal="collect-4"]');
+      const budsLevel = LEVELS.findIndex((level) => level && level.name === 'First Buds');
+      check('dusk chip exists', !!duskChip && duskChip.tagName === 'BUTTON', duskChip && duskChip.tagName);
+      const movesBefore = M.moves;
+      const scoreBefore = M.score;
+      if (duskChip) duskChip.click();
+      const helpText = $('goal-help-text');
+      check('dusk card opens', M.goalHelp && !$('overlay').hidden && helpText && helpText.textContent.indexOf('Dusk') >= 0, helpText && helpText.textContent);
+      check('goal tap keeps moves', M.moves === movesBefore && M.score === scoreBefore);
+      check('goal card blocks swap', trySwap(0, 0, 0, 1) === false && M.moves === movesBefore);
+      closeGoalHelp();
+      check('goal card closes', !M.goalHelp && $('overlay').hidden);
+      if (budsLevel >= 0) {
+        startLevel(budsLevel, { skipIntro: true });
+        const budChip = document.querySelector('#goal-row .chip[data-goal="buds"]');
+        if (budChip) budChip.click();
+        check('buds card opens', !!budChip && $('goal-help-text') && /Open every bud/.test($('goal-help-text').textContent));
+        closeGoalHelp();
+      } else check('buds card opens', false, 'missing First Buds');
+    } finally {
+      hideOverlay();
+      M.levelIndex = helpKeep.index;
+      M.jelly = helpKeep.jelly;
+      M.board = helpKeep.board;
+      M.buds = helpKeep.buds;
+      M.bells = helpKeep.bells;
+      M.herons = helpKeep.herons;
+      M.bellColors = helpKeep.colors;
+      M.heronColors = helpKeep.heronColors;
+      M.moves = helpKeep.moves;
+      M.score = helpKeep.score;
+      M.phase = helpKeep.phase;
+      M.goalHelp = helpKeep.goalHelp;
+      if (helpScreen) showScreen(helpScreen);
+    }
   } catch (err) {
     out.push({ name: 'threw', ok: false, detail: String(err && err.stack || err) });
   }

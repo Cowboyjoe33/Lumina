@@ -32,7 +32,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Nova** — match 5 in a line. Clears every stone of one color.
    - **Burst** — make a T or an L. Clears a 3 by 3 patch.
    - Swap two special stones for a bigger blast.
-5. Some gardens ask for extra goals:
+5. Tap a goal at the top of a garden to see a picture and a short note about what to do. Some gardens ask for extra goals:
    - **Collect** a number of one color (Ember, Sun, Leaf, Tide, Dusk, or Bloom).
    - **Puddles** sit under stones and clear when you match on them.
    - **Frost** pins a stone. A match next to it, or a special, melts a layer.
