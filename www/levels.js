@@ -445,5 +445,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Heron', moves: 54, score: 14500, s2: 15800, s3: 17100, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Heron', moves: 68, score: 14300, s2: 15600, s3: 16900, colors: 5, holes: { kind: 'center' }, herons: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Heron', moves: 54, score: 17000, s2: 18300, s3: 19600, colors: 5, collect: [{ color: 4, n: 18 }], deer: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, herons: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Seventeenth Glow', moves: 68, score: 14100, s2: 15400, s3: 16700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, herons: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
+  { name: 'Seventeenth Glow', moves: 68, score: 14100, s2: 15400, s3: 16700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, herons: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+
+  { name: 'First Otter', moves: 30, score: 33800, s2: 34900, s3: 36000, colors: 4, otters: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Otter Line', moves: 46, score: 16200, s2: 17300, s3: 18400, colors: 5, otters: { kind: 'box', r0: 4, r1: 4, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Otters', moves: 48, score: 17600, s2: 18700, s3: 19800, colors: 5, otters: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Otter', moves: 26, score: 31800, s2: 32900, s3: 34000, colors: 4, otters: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 3, layers: 2 } },
+  { name: 'Leaf Otter', moves: 46, score: 16400, s2: 17500, s3: 18600, colors: 5, collect: [{ color: 2, n: 18 }], otters: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Otter', moves: 56, score: 14800, s2: 15900, s3: 17000, colors: 5, holes: { kind: 'narrow' }, otters: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Otter Corners', moves: 52, score: 17800, s2: 18900, s3: 20000, colors: 5, otters: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 1, c1: 1 }, { r0: 1, r1: 1, c0: 6, c1: 6 }, { r0: 6, r1: 6, c0: 1, c1: 1 }, { r0: 6, r1: 6, c0: 6, c1: 6 }] } },
+  { name: 'Dew Otter', moves: 54, score: 18200, s2: 19300, s3: 20400, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Otter', moves: 52, score: 17600, s2: 18700, s3: 19800, colors: 5, collect: [{ color: 1, n: 20 }], otters: { kind: 'scatter', count: 4, layers: 1 } },
+  { name: 'Diamond Otter', moves: 40, score: 19200, s2: 20300, s3: 21400, colors: 4, holes: { kind: 'diamond' }, otters: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+  { name: 'Otter Posts', moves: 56, score: 14500, s2: 15600, s3: 16700, colors: 5, otters: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Otter', moves: 52, score: 14400, s2: 15500, s3: 16600, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, otters: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Otter', moves: 46, score: 16400, s2: 17500, s3: 18600, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Otter', moves: 48, score: 16800, s2: 17900, s3: 19000, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, otters: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Otter', moves: 60, score: 17100, s2: 18200, s3: 19300, colors: 5, holes: { kind: 'plus' }, otters: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Thick Otter', moves: 32, score: 33200, s2: 34300, s3: 35400, colors: 4, otters: { kind: 'scatter', count: 4, layers: 2 } },
+  { name: 'Ember Otter', moves: 50, score: 19200, s2: 20300, s3: 21400, colors: 5, collect: [{ color: 0, n: 18 }], otters: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Otter', moves: 48, score: 14800, s2: 15900, s3: 17000, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, otters: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Otter', moves: 50, score: 17000, s2: 18300, s3: 19600, colors: 5, otters: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Otters', moves: 56, score: 14200, s2: 15500, s3: 16800, colors: 5, otters: { kind: 'box', r0: 3, r1: 3, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Otter', moves: 68, score: 12600, s2: 13900, s3: 15200, colors: 6, collect: [{ color: 5, n: 16 }], otters: { kind: 'box', r0: 3, r1: 4, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Otter', moves: 50, score: 15100, s2: 16400, s3: 17700, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Otter', moves: 62, score: 14900, s2: 16200, s3: 17500, colors: 5, holes: { kind: 'center' }, otters: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Otter', moves: 50, score: 17600, s2: 18900, s3: 20200, colors: 5, collect: [{ color: 4, n: 18 }], herons: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Eighteenth Glow', moves: 62, score: 14700, s2: 16000, s3: 17300, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, otters: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
 ];

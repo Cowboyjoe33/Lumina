@@ -353,7 +353,7 @@
         <li>Make a T or an L to make a Burst. It clears a 3 by 3 patch.</li>
         <li>Swap two special stones for a bigger blast. Beam with Beam clears a cross. Beam with Burst clears three rows and three columns. Burst with Burst clears a 5 by 5 patch. Nova with Beam or Burst turns every stone of that color into the same special and sets them off.</li>
       </ul>
-      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. A moth does not fall. It shows a stone color. Match that color two steps away on a slant to flutter one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two flutters. An owl does not fall. It shows a stone color. Match that color three steps away, in its row or its column, to hoot one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two hoots. A hare does not fall. It shows a stone color. Match that color a long leap away, three steps one way and one step to the side, to bound one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two bounds. A fox does not fall. It shows a stone color. Match that color a prowl away, three steps one way and two steps to the side, to slink one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two slinks. A deer does not fall. It shows a stone color. Match that color a long slant away, three steps one way and three steps to the side, to spring one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two springs. A heron does not fall. It shows a stone color. Match that color four steps away, in its row or its column, to wade one layer. Three steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker heron needs two wades. Some gardens leave gaps. Stones fall through the gaps.</p>
+      <p>Puddles sit under stones and clear when you match on them. Frost pins a stone until a nearby match or a special melts a layer. Slate does not fall, and each hit cracks one layer. A bud opens when you match beside it, and a new stone grows there. A puff falls with the stones, and a match beside it clears one layer. A darker puff needs two. A wick does not fall. Match beside any part of it and the whole connected wick burns one layer. A darker wick needs two. A reed does not fall. Match in the cell above it or below it to cut one layer. A match beside it does nothing. A darker reed needs two. A bell does not fall. It shows a stone color. Match that color beside it to ring one layer. A different color does nothing. A darker bell needs two. A root does not fall. It shows a stone color. Match that color on a corner next to it to pull one layer. A match on a side, or of another color, does nothing. A darker root needs two. A lantern does not fall. It shows a stone color. Match that color in its row or its column to light one layer, even from far away. A different color does nothing. A darker lantern needs two. A mirror does not fall. It shows a stone color. Match that color two steps away, in its row or its column, to shine one layer. One step away does nothing, and so does anything farther. A different color does nothing. A darker mirror needs two shines. A cricket does not fall. It shows a stone color. Match that color a hop away, two steps one way and one step to the side, to chirp one layer. A straight line does nothing, and so does a different color. A darker cricket needs two chirps. A moth does not fall. It shows a stone color. Match that color two steps away on a slant to flutter one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two flutters. An owl does not fall. It shows a stone color. Match that color three steps away, in its row or its column, to hoot one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two hoots. A hare does not fall. It shows a stone color. Match that color a long leap away, three steps one way and one step to the side, to bound one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two bounds. A fox does not fall. It shows a stone color. Match that color a prowl away, three steps one way and two steps to the side, to slink one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two slinks. A deer does not fall. It shows a stone color. Match that color a long slant away, three steps one way and three steps to the side, to spring one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two springs. A heron does not fall. It shows a stone color. Match that color four steps away, in its row or its column, to wade one layer. Three steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker heron needs two wades. An otter does not fall. It shows a stone color. Match that color a glide away, four steps one way and one step to the side, to glide one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker otter needs two glides. Some gardens leave gaps. Stones fall through the gaps.</p>
       <p>Reach every goal before you run out of moves. When a garden is clear, leftover moves and leftover special stones add bonus points. Stars come from that total score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
@@ -450,6 +450,7 @@ const LEAPS = [[3, 1], [3, -1], [-3, 1], [-3, -1], [1, 3], [1, -3], [-1, 3], [-1
 const PROWLS = [[3, 2], [3, -2], [-3, 2], [-3, -2], [2, 3], [2, -3], [-2, 3], [-2, -3]];
 const SPRINGS = [[3, 3], [3, -3], [-3, 3], [-3, -3]];
 const WADES = [[4, 0], [-4, 0], [0, 4], [0, -4]];
+const GLIDES = [[4, 1], [4, -1], [-4, 1], [-4, -1], [1, 4], [1, -4], [-1, 4], [-1, -4]];
 const GHOST_PAD = 6;
 const GHOST_LIFT = 112;
 const GHOST_EDGE = 8;
@@ -682,6 +683,15 @@ const MECHANIC_INTROS = [
       'Three steps away does nothing, and so does anything farther. A slant does nothing. Any other color does nothing. A darker heron needs two wades.'
     ],
     draw: (ctx, x, y) => { drawHeron(ctx, x - 26, y, 70, 1, 0); drawHeron(ctx, x + 28, y, 76, 2, 1); }
+  },
+  {
+    key: 'otters',
+    title: 'Otters',
+    lines: [
+      'An otter stays put and shows one stone color. Match that color a glide away, four steps one way and one step to the side, to glide one layer.',
+      'A straight line does nothing, and a long leap does nothing. Any other color does nothing. A darker otter needs two glides.'
+    ],
+    draw: (ctx, x, y) => { drawOtter(ctx, x - 26, y, 70, 1, 0); drawOtter(ctx, x + 28, y, 76, 2, 1); }
   }
 ];
 const TUTORIAL = [
@@ -742,7 +752,7 @@ let animClock = 0;
 let lastFrame = 0;
 const sfx = { ctx: null, master: null };
 const M = {
-  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, moths: null, mothColors: null, owls: null, owlColors: null, hares: null, hareColors: null, foxes: null, foxColors: null, deer: null, deerColors: null, herons: null, heronColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
+  board: null, jelly: null, holes: null, slate: null, buds: null, puffs: null, puffIds: null, wicks: null, reeds: null, bells: null, bellColors: null, roots: null, rootColors: null, lanterns: null, lanternColors: null, mirrors: null, mirrorColors: null, crickets: null, cricketColors: null, moths: null, mothColors: null, owls: null, owlColors: null, hares: null, hareColors: null, foxes: null, foxColors: null, deer: null, deerColors: null, herons: null, heronColors: null, otters: null, otterColors: null, puffViews: new Map(), views: new Map(), particles: [], floats: [],
   score: 0, moves: 0, collected: [0, 0, 0, 0, 0, 0], cascade: 0,
   phase: 'idle', nextFn: null, waitElapsed: 0, levelIndex: 0,
   hint: null, idleTime: 0, selected: null, pointer: null, goalHelp: false,
@@ -785,6 +795,7 @@ function blocked(r, c) {
   if (M.foxes && M.foxes[r] && M.foxes[r][c] > 0) return true;
   if (M.deer && M.deer[r] && M.deer[r][c] > 0) return true;
   if (M.herons && M.herons[r] && M.herons[r][c] > 0) return true;
+  if (M.otters && M.otters[r] && M.otters[r][c] > 0) return true;
   return false;
 }
 function solidAt(state, r, c) {
@@ -805,6 +816,7 @@ function solidAt(state, r, c) {
   if (state.foxes && state.foxes[r][c] > 0) return true;
   if (state.deer && state.deer[r][c] > 0) return true;
   if (state.herons && state.herons[r][c] > 0) return true;
+  if (state.otters && state.otters[r][c] > 0) return true;
   return false;
 }
 function blankGrid() { return Array.from({ length: 8 }, () => Array(8).fill(0)); }
@@ -1039,6 +1051,11 @@ function breakSolids(state, keys) {
       if (state.herons[r][c] < 0) state.herons[r][c] = 0;
       spark(state, r, c);
       n++;
+    } else if (state.otters && state.otters[r][c] > 0) {
+      state.otters[r][c] -= 1;
+      if (state.otters[r][c] < 0) state.otters[r][c] = 0;
+      spark(state, r, c);
+      n++;
     }
   }
   if (n && state === M) {
@@ -1257,6 +1274,8 @@ function explodeInto(state, clearSet, combo) {
           /* A stone one step away does not spring a deer. */
         } else if (state.herons && state.herons[rr][cc] > 0) {
           /* A stone one step away does not wade a heron. */
+        } else if (state.otters && state.otters[rr][cc] > 0) {
+          /* A stone one step away does not glide an otter. */
         } else solidHit.add(keyOf(rr, cc));
       }
     }
@@ -1404,6 +1423,20 @@ function explodeInto(state, clearSet, combo) {
       }
     }
   }
+  if (state.otters) {
+    for (const k of clearSet) {
+      const [r, c] = parseKey(k);
+      const g = board[r][c];
+      if (!g) continue;
+      for (const [dr, dc] of GLIDES) {
+        const rr = r + dr, cc = c + dc;
+        if (!inside(rr, cc)) continue;
+        if (!(state.otters[rr][cc] > 0)) continue;
+        const want = state.otterColors && state.otterColors[rr][cc];
+        if (g.color === want) solidHit.add(keyOf(rr, cc));
+      }
+    }
+  }
   breakSolids(state, solidHit);
   return fired.size;
 }
@@ -1512,7 +1545,7 @@ function applyGravity(board, colorCount) {
     let open = [];
     for (let r = 0; r < 8; r++) {
       if (M.holes && M.holes[r][c]) continue;
-      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0) || (M.crickets && M.crickets[r][c] > 0) || (M.moths && M.moths[r][c] > 0) || (M.owls && M.owls[r][c] > 0) || (M.hares && M.hares[r][c] > 0) || (M.foxes && M.foxes[r][c] > 0) || (M.deer && M.deer[r][c] > 0) || (M.herons && M.herons[r][c] > 0)) {
+      if ((M.slate && M.slate[r][c] > 0) || (M.buds && M.buds[r][c] > 0) || (M.wicks && M.wicks[r][c] > 0) || (M.reeds && M.reeds[r][c] > 0) || (M.bells && M.bells[r][c] > 0) || (M.roots && M.roots[r][c] > 0) || (M.lanterns && M.lanterns[r][c] > 0) || (M.mirrors && M.mirrors[r][c] > 0) || (M.crickets && M.crickets[r][c] > 0) || (M.moths && M.moths[r][c] > 0) || (M.owls && M.owls[r][c] > 0) || (M.hares && M.hares[r][c] > 0) || (M.foxes && M.foxes[r][c] > 0) || (M.deer && M.deer[r][c] > 0) || (M.herons && M.herons[r][c] > 0) || (M.otters && M.otters[r][c] > 0)) {
         if (open.length) settleOpenRows(board, c, open, colorCount);
         open = [];
         board[r][c] = null;
@@ -1645,7 +1678,7 @@ function shapeOverlaps(piece, r, c) {
   }
   return false;
 }
-function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft, cricketLeft, mothLeft, owlLeft, hareLeft, foxLeft, deerLeft, heronLeft) {
+function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budLeft, puffLeft, wickLeft, reedLeft, bellLeft, rootLeft, lanternLeft, mirrorLeft, cricketLeft, mothLeft, owlLeft, hareLeft, foxLeft, deerLeft, heronLeft, otterLeft) {
   if (score < (level.score || 0)) return false;
   if (level.collect) for (const c of level.collect) if ((collected[c.color] || 0) < c.n) return false;
   if (level.jelly && jellyLeft > 0) return false;
@@ -1666,12 +1699,13 @@ function goalsMetOf(level, score, collected, jellyLeft, iceLeft, slateLeft, budL
   if (level.foxes && (foxLeft || 0) > 0) return false;
   if (level.deer && (deerLeft || 0) > 0) return false;
   if (level.herons && (heronLeft || 0) > 0) return false;
+  if (level.otters && (otterLeft || 0) > 0) return false;
   return true;
 }
 function goalsMet() {
   const level = LEVELS[M.levelIndex];
   if (!level || !M.board || !M.jelly) return false;
-  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors), countLayers(M.crickets), countLayers(M.moths), countLayers(M.owls), countLayers(M.hares), countLayers(M.foxes), countLayers(M.deer), countLayers(M.herons));
+  return goalsMetOf(level, M.score, M.collected, countJelly(M.jelly), countIce(M.board), countLayers(M.slate), countLayers(M.buds), countLayers(M.puffs), countLayers(M.wicks), countLayers(M.reeds), countLayers(M.bells), countLayers(M.roots), countLayers(M.lanterns), countLayers(M.mirrors), countLayers(M.crickets), countLayers(M.moths), countLayers(M.owls), countLayers(M.hares), countLayers(M.foxes), countLayers(M.deer), countLayers(M.herons), countLayers(M.otters));
 }
 function countJelly(jelly) {
   if (!jelly) return 0;
@@ -2585,6 +2619,52 @@ function drawHeron(ctx, x, y, cell, layers, color) {
   ctx.fill();
   ctx.restore();
 }
+function drawOtter(ctx, x, y, cell, layers, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  const dark = layers >= 2;
+  ctx.fillStyle = dark ? '#4a3424' : '#c48a52';
+  ctx.strokeStyle = dark ? '#24180f' : '#f3d7b0';
+  ctx.lineWidth = Math.max(1.1, cell * 0.03);
+  ctx.beginPath();
+  ctx.ellipse(-cell * 0.1, -cell * 0.16, cell * 0.045, cell * 0.04, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(cell * 0.1, -cell * 0.16, cell * 0.045, cell * 0.04, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, cell * 0.06, cell * 0.16, cell * 0.13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dark ? '#2a1c12' : '#6a4428';
+  ctx.beginPath();
+  ctx.ellipse(0, cell * 0.1, cell * 0.05, cell * 0.035, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = dark ? '#1a120c' : '#2a1a10';
+  ctx.beginPath();
+  ctx.arc(-cell * 0.05, cell * 0.0, cell * 0.016, 0, Math.PI * 2);
+  ctx.arc(cell * 0.05, cell * 0.0, cell * 0.016, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = dark ? '#d8c2a4' : '#fff4e4';
+  ctx.beginPath();
+  ctx.moveTo(-cell * 0.04, cell * 0.1);
+  ctx.lineTo(-cell * 0.2, cell * 0.06);
+  ctx.moveTo(-cell * 0.04, cell * 0.12);
+  ctx.lineTo(-cell * 0.2, cell * 0.14);
+  ctx.moveTo(cell * 0.04, cell * 0.1);
+  ctx.lineTo(cell * 0.2, cell * 0.06);
+  ctx.moveTo(cell * 0.04, cell * 0.12);
+  ctx.lineTo(cell * 0.2, cell * 0.14);
+  ctx.stroke();
+  const pal = COLORS[(color == null ? 0 : color) % COLORS.length];
+  ctx.fillStyle = pal.mid;
+  ctx.beginPath();
+  ctx.arc(0, cell * 0.2, cell * 0.046, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.light;
+  ctx.beginPath();
+  ctx.arc(-cell * 0.014, cell * 0.186, cell * 0.015, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 function drawReed(ctx, x, y, cell, layers) {
   ctx.save();
   ctx.translate(x, y);
@@ -2896,6 +2976,7 @@ const TROPHIES = [
   { id: 'foxes', name: 'Fox Slinker', text: 'Clear a garden with foxes.', kind: 'obstacle', key: 'foxes', target: 1, mark: '🦊' },
   { id: 'deer', name: 'Deer Springer', text: 'Clear a garden with deer.', kind: 'obstacle', key: 'deer', target: 1, mark: '🦌' },
   { id: 'herons', name: 'Heron Watcher', text: 'Clear a garden with herons.', kind: 'obstacle', key: 'herons', target: 1, mark: '🪶' },
+  { id: 'otters', name: 'Otter Glider', text: 'Clear a garden with otters.', kind: 'obstacle', key: 'otters', target: 1, mark: '🦦' },
   { id: 'gaps', name: 'Pathfinder', text: 'Clear a garden with gaps.', kind: 'obstacle', key: 'holes', target: 1, mark: '◇' },
   { id: 'beam', name: 'Beam Maker', text: 'Make a Beam.', kind: 'beams', target: 1, mark: '↔' },
   { id: 'nova', name: 'Nova Maker', text: 'Make a Nova.', kind: 'novas', target: 1, mark: '◎' },
@@ -3165,7 +3246,7 @@ function noteWin(level, stars) {
   d.gardens += 1;
   d.stars += stars;
   if (stars >= 3) d.perfect += 1;
-  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.crickets || level.moths || level.owls || level.hares || level.foxes || level.deer || level.herons || level.holes)) d.obstacle += 1;
+  if (level && (level.jelly || level.ice || level.slate || level.buds || level.puffs || level.wicks || level.reeds || level.bells || level.roots || level.lanterns || level.mirrors || level.crickets || level.moths || level.owls || level.hares || level.foxes || level.deer || level.herons || level.otters || level.holes)) d.obstacle += 1;
 }
 function noteLines(n) {
   const R = ensureRewards();
@@ -4406,6 +4487,34 @@ function paintHerons(spec, index, colorCount) {
   }
   return { grid, colors };
 }
+function paintOtters(spec, index, colorCount) {
+  const grid = blankGrid();
+  const colors = blankGrid();
+  if (!spec) return { grid, colors };
+  const layers = spec.layers || 1;
+  for (const p of patternCells(spec, index)) {
+    if (M.holes && M.holes[p.r][p.c]) continue;
+    if (M.slate && M.slate[p.r][p.c] > 0) continue;
+    if (M.buds && M.buds[p.r][p.c] > 0) continue;
+    if (M.puffs && M.puffs[p.r][p.c] > 0) continue;
+    if (M.wicks && M.wicks[p.r][p.c] > 0) continue;
+    if (M.reeds && M.reeds[p.r][p.c] > 0) continue;
+    if (M.bells && M.bells[p.r][p.c] > 0) continue;
+    if (M.roots && M.roots[p.r][p.c] > 0) continue;
+    if (M.lanterns && M.lanterns[p.r][p.c] > 0) continue;
+    if (M.mirrors && M.mirrors[p.r][p.c] > 0) continue;
+    if (M.crickets && M.crickets[p.r][p.c] > 0) continue;
+    if (M.moths && M.moths[p.r][p.c] > 0) continue;
+    if (M.owls && M.owls[p.r][p.c] > 0) continue;
+    if (M.hares && M.hares[p.r][p.c] > 0) continue;
+    if (M.foxes && M.foxes[p.r][p.c] > 0) continue;
+    if (M.deer && M.deer[p.r][p.c] > 0) continue;
+    if (M.herons && M.herons[p.r][p.c] > 0) continue;
+    grid[p.r][p.c] = layers;
+    colors[p.r][p.c] = bellHue(p.r, p.c, colorCount, index);
+  }
+  return { grid, colors };
+}
 function syncPuffViews() {
   if (!M.puffViews) M.puffViews = new Map();
   const alive = new Set();
@@ -4604,6 +4713,8 @@ function startLevel(index, opts) {
   M.deerColors = null;
   M.herons = null;
   M.heronColors = null;
+  M.otters = null;
+  M.otterColors = null;
   M.puffViews = new Map();
   M.holes = paintMask(level.holes, index, false);
   M.slate = paintMask(level.slate, index, true);
@@ -4646,6 +4757,9 @@ function startLevel(index, opts) {
   const paintedHerons = paintHerons(level.herons, index, level.colors);
   M.herons = paintedHerons.grid;
   M.heronColors = paintedHerons.colors;
+  const paintedOtters = paintOtters(level.otters, index, level.colors);
+  M.otters = paintedOtters.grid;
+  M.otterColors = paintedOtters.colors;
   M.colorCount = level.colors;
   M.board = createBoard(level);
   M.jelly = createJelly(level, index);
@@ -4742,6 +4856,7 @@ function goalHelpCopy(goal) {
   if (goal.kind === 'foxes') return { title: 'Foxes', text: 'Clear every fox. Each fox shows one color. Match that color a prowl away: three steps one way and two to the side.' };
   if (goal.kind === 'deer') return { title: 'Deer', text: 'Clear every deer. Each deer shows one color. Match that color a long slant away: three steps one way and three to the side.' };
   if (goal.kind === 'herons') return { title: 'Herons', text: 'Clear every heron. Each heron shows one color. Match that color four steps away, in its row or column. Three steps away does nothing.' };
+  if (goal.kind === 'otters') return { title: 'Otters', text: 'Clear every otter. Each otter shows one color. Match that color a glide away: four steps one way and one to the side.' };
   return { title: 'Goal', text: 'Finish this goal before your moves run out.' };
 }
 function paintGoalHelpArt(canvas, goal) {
@@ -4804,7 +4919,8 @@ function paintGoalHelpArt(canvas, goal) {
     hares: [M.hares, M.hareColors, drawHare],
     foxes: [M.foxes, M.foxColors, drawFox],
     deer: [M.deer, M.deerColors, drawDeer],
-    herons: [M.herons, M.heronColors, drawHeron]
+    herons: [M.herons, M.heronColors, drawHeron],
+    otters: [M.otters, M.otterColors, drawOtter]
   };
   const row = painted[goal.kind];
   if (row) {
@@ -4962,6 +5078,10 @@ function renderGoals() {
   if (level.herons) {
     const left = countLayers(M.herons);
     row.appendChild(chip('Herons', left + ' left', left === 0, null, { kind: 'herons' }));
+  }
+  if (level.otters) {
+    const left = countLayers(M.otters);
+    row.appendChild(chip('Otters', left + ' left', left === 0, null, { kind: 'otters' }));
   }
 }
 function updateMatchHud() {
@@ -5281,6 +5401,15 @@ function estimateSwap(board, r1, c1, r2, c2) {
             if (M.herons[rr][cc] > 0 && M.heronColors[rr][cc] === g.color) score += bonus;
           }
         }
+        if (level && level.otters && M.otters && M.otterColors) {
+          const left = countLayers(M.otters);
+          const bonus = left <= 4 ? 340 : 160;
+          for (const [dr, dc] of GLIDES) {
+            const rr = p.r + dr, cc = p.c + dc;
+            if (!inside(rr, cc)) continue;
+            if (M.otters[rr][cc] > 0 && M.otterColors[rr][cc] === g.color) score += bonus;
+          }
+        }
       }
     }
   } finally { swapCells(board, r1, c1, r2, c2); }
@@ -5365,6 +5494,7 @@ function goalLines() {
   if (level.foxes) lines.push('Foxes ' + countLayers(M.foxes) + ' left');
   if (level.deer) lines.push('Deer ' + countLayers(M.deer) + ' left');
   if (level.herons) lines.push('Herons ' + countLayers(M.herons) + ' left');
+  if (level.otters) lines.push('Otters ' + countLayers(M.otters) + ' left');
   return lines;
 }
 function starCount(level, score) {
@@ -5485,7 +5615,7 @@ function enterLose() {
   M.phase = 'lose';
   sfxLose();
   const level = LEVELS[M.levelIndex];
-  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2) || (level.crickets && countLayers(M.crickets) <= 2) || (level.moths && countLayers(M.moths) <= 2) || (level.owls && countLayers(M.owls) <= 2) || (level.hares && countLayers(M.hares) <= 2) || (level.foxes && countLayers(M.foxes) <= 2) || (level.deer && countLayers(M.deer) <= 2) || (level.herons && countLayers(M.herons) <= 2);
+  const close = M.score >= level.score * 0.8 || (level.jelly && countJelly(M.jelly) <= 4) || (level.ice && countIce(M.board) <= 3) || (level.puffs && countLayers(M.puffs) <= 2) || (level.wicks && countLayers(M.wicks) <= 2) || (level.reeds && countLayers(M.reeds) <= 2) || (level.bells && countLayers(M.bells) <= 2) || (level.roots && countLayers(M.roots) <= 2) || (level.lanterns && countLayers(M.lanterns) <= 2) || (level.mirrors && countLayers(M.mirrors) <= 2) || (level.crickets && countLayers(M.crickets) <= 2) || (level.moths && countLayers(M.moths) <= 2) || (level.owls && countLayers(M.owls) <= 2) || (level.hares && countLayers(M.hares) <= 2) || (level.foxes && countLayers(M.foxes) <= 2) || (level.deer && countLayers(M.deer) <= 2) || (level.herons && countLayers(M.herons) <= 2) || (level.otters && countLayers(M.otters) <= 2);
   announce('Out of moves.');
   openCard((card) => {
     card.appendChild(el('h2', null, 'Out of moves'));
@@ -5688,6 +5818,12 @@ function drawMatch(L) {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.herons[r][c] > 0) {
       const hue = M.heronColors && M.heronColors[r][c];
       drawHeron(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.herons[r][c], hue);
+    }
+  }
+  if (M.otters) {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (M.otters[r][c] > 0) {
+      const hue = M.otterColors && M.otterColors[r][c];
+      drawOtter(ctx, L.origin + c * L.cell + L.cell / 2, L.origin + r * L.cell + L.cell / 2, L.cell, M.otters[r][c], hue);
     }
   }
   if (M.jelly) {
@@ -6764,6 +6900,73 @@ function runSelfTest() {
     check('heron blocks fall', heronFall[3][0] && heronFall[3][0].id === heronGemId && heronFall[4][0] == null && heronFall[7][0], 'row3 ' + (heronFall[3][0] && heronFall[3][0].id));
     M.herons = null;
     M.heronColors = null;
+    const otterBoard = emptyGrid();
+    otterBoard[1][1] = makeGem(0);
+    const otterState = testState(otterBoard);
+    otterState.otters = blankGrid();
+    otterState.otterColors = blankGrid();
+    otterState.otters[5][2] = 1;
+    otterState.otterColors[5][2] = 0;
+    otterState.otters[5][0] = 1;
+    otterState.otterColors[5][0] = 0;
+    otterState.otters[0][5] = 1;
+    otterState.otterColors[0][5] = 0;
+    otterState.otters[5][1] = 1;
+    otterState.otterColors[5][1] = 0;
+    otterState.otters[4][2] = 1;
+    otterState.otterColors[4][2] = 0;
+    otterState.otters[4][3] = 1;
+    otterState.otterColors[4][3] = 0;
+    otterState.otters[3][2] = 1;
+    otterState.otterColors[3][2] = 0;
+    otterState.otters[1][5] = 1;
+    otterState.otterColors[1][5] = 0;
+    otterState.otters[3][3] = 1;
+    otterState.otterColors[3][3] = 0;
+    otterState.otters[2][5] = 1;
+    otterState.otterColors[2][5] = 2;
+    explodeInto(otterState, new Set(['1,1']));
+    check('otter glides four down and one across', otterState.otters[5][2] === 0);
+    check('otter glides the other four down', otterState.otters[5][0] === 0);
+    check('otter glides four across and one up', otterState.otters[0][5] === 0);
+    check('otter ignores four steps down', otterState.otters[5][1] === 1);
+    check('otter ignores a long leap', otterState.otters[4][2] === 1);
+    check('otter ignores a prowl', otterState.otters[4][3] === 1);
+    check('otter ignores a hop', otterState.otters[3][2] === 1);
+    check('otter ignores four steps across', otterState.otters[1][5] === 1);
+    check('otter ignores a slant', otterState.otters[3][3] === 1);
+    check('otter ignores other color', otterState.otters[2][5] === 1);
+    const darkOtterBoard = emptyGrid();
+    darkOtterBoard[1][1] = makeGem(0);
+    const darkOtter = testState(darkOtterBoard);
+    darkOtter.otters = blankGrid();
+    darkOtter.otterColors = blankGrid();
+    darkOtter.otters[5][2] = 2;
+    darkOtter.otterColors[5][2] = 0;
+    explodeInto(darkOtter, new Set(['1,1']));
+    check('dark otter chips', darkOtter.otters[5][2] === 1);
+    explodeInto(darkOtter, new Set(['1,1']));
+    check('dark otter clears', darkOtter.otters[5][2] === 0);
+    const otterBeam = emptyGrid();
+    otterBeam[2][0] = makeGem(3);
+    otterBeam[2][0].special = 'beamH';
+    const otterBeamState = testState(otterBeam);
+    otterBeamState.otters = blankGrid();
+    otterBeamState.otterColors = blankGrid();
+    otterBeamState.otters[2][4] = 1;
+    otterBeamState.otterColors[2][4] = 1;
+    explodeInto(otterBeamState, new Set(['2,0']));
+    check('beam glides otter', otterBeamState.otters[2][4] === 0);
+    M.otters = blankGrid();
+    M.otters[4][0] = 1;
+    const otterFall = emptyGrid();
+    const otterGem = makeGem(1);
+    const otterGemId = otterGem.id;
+    otterFall[0][0] = otterGem;
+    applyGravity(otterFall, 4);
+    check('otter blocks fall', otterFall[3][0] && otterFall[3][0].id === otterGemId && otterFall[4][0] == null && otterFall[7][0], 'row3 ' + (otterFall[3][0] && otterFall[3][0].id));
+    M.otters = null;
+    M.otterColors = null;
     const sb = emptyGrid();
     sb[0][0] = makeGem(1); sb[0][1] = makeGem(1); sb[0][2] = makeGem(2); sb[0][3] = makeGem(1);
     check('swap valid', isSwapValid(sb, 0, 2, 0, 3));
@@ -6805,7 +7008,9 @@ function runSelfTest() {
     check('goals deer clear', goalsMetOf({ score: 10, deer: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     check('goals herons', !goalsMetOf({ score: 10, herons: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals herons clear', goalsMetOf({ score: 10, herons: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
-    check('level count', LEVELS.length === 427);
+    check('goals otters', !goalsMetOf({ score: 10, otters: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
+    check('goals otters clear', goalsMetOf({ score: 10, otters: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    check('level count', LEVELS.length === 452);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
@@ -6822,6 +7027,7 @@ function runSelfTest() {
     check('fox gardens', LEVELS[352].name === 'First Fox' && LEVELS[376].name === 'Fifteenth Glow' && patternCells(LEVELS[352].foxes, 352).length === 4);
     check('deer gardens', LEVELS[377].name === 'First Deer' && LEVELS[401].name === 'Sixteenth Glow' && patternCells(LEVELS[377].deer, 377).length === 4);
     check('heron gardens', LEVELS[402].name === 'First Heron' && LEVELS[426].name === 'Seventeenth Glow' && patternCells(LEVELS[402].herons, 402).length === 4);
+    check('otter gardens', LEVELS[427].name === 'First Otter' && LEVELS[451].name === 'Eighteenth Glow' && patternCells(LEVELS[427].otters, 427).length === 4);
     let bellsReachable = true;
     const bellKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, bellColors: M.bellColors };
     for (let i = 127; i < 177; i++) {
@@ -7286,7 +7492,7 @@ function runSelfTest() {
     M.foxes = hareKeep.foxes;
     check('hares can be bounded', haresReachable);
     let foxesReachable = true;
-    const foxKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons };
+    const foxKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons, otters: M.otters };
     for (let i = 352; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.foxes) {
@@ -7311,6 +7517,7 @@ function runSelfTest() {
       M.foxes = painted.grid;
       M.deer = paintDeer(level.deer, i, level.colors).grid;
       M.herons = paintHerons(level.herons, i, level.colors).grid;
+      M.otters = paintOtters(level.otters, i, level.colors).grid;
       let count = 0;
       const blockedProwl = (rr, cc) => {
         if (!inside(rr, cc)) return true;
@@ -7330,6 +7537,7 @@ function runSelfTest() {
         if (M.hares && M.hares[rr][cc] > 0) return true;
         if (M.deer && M.deer[rr][cc] > 0) return true;
         if (M.herons && M.herons[rr][cc] > 0) return true;
+        if (M.otters && M.otters[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -7359,9 +7567,10 @@ function runSelfTest() {
     M.foxes = foxKeep.foxes;
     M.deer = foxKeep.deer;
     M.herons = foxKeep.herons;
+    M.otters = foxKeep.otters;
     check('foxes can be slunk', foxesReachable);
     let deerReachable = true;
-    const deerKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons };
+    const deerKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons, otters: M.otters };
     for (let i = 377; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.deer) {
@@ -7384,6 +7593,7 @@ function runSelfTest() {
       M.hares = paintHares(level.hares, i, level.colors).grid;
       M.foxes = paintFoxes(level.foxes, i, level.colors).grid;
       M.herons = paintHerons(level.herons, i, level.colors).grid;
+      M.otters = paintOtters(level.otters, i, level.colors).grid;
       const painted = paintDeer(level.deer, i, level.colors);
       let count = 0;
       const blockedSpring = (rr, cc) => {
@@ -7404,6 +7614,7 @@ function runSelfTest() {
         if (M.hares && M.hares[rr][cc] > 0) return true;
         if (M.foxes && M.foxes[rr][cc] > 0) return true;
         if (M.herons && M.herons[rr][cc] > 0) return true;
+        if (M.otters && M.otters[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -7433,9 +7644,10 @@ function runSelfTest() {
     M.foxes = deerKeep.foxes;
     M.deer = deerKeep.deer;
     M.herons = deerKeep.herons;
+    M.otters = deerKeep.otters;
     check('deer can be sprung', deerReachable);
     let heronsReachable = true;
-    const heronKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons };
+    const heronKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons, otters: M.otters };
     for (let i = 402; i < LEVELS.length; i++) {
       const level = LEVELS[i];
       if (!level.herons) {
@@ -7458,6 +7670,7 @@ function runSelfTest() {
       M.hares = paintHares(level.hares, i, level.colors).grid;
       M.foxes = paintFoxes(level.foxes, i, level.colors).grid;
       M.deer = paintDeer(level.deer, i, level.colors).grid;
+      M.otters = paintOtters(level.otters, i, level.colors).grid;
       const painted = paintHerons(level.herons, i, level.colors);
       let count = 0;
       const blockedWade = (rr, cc) => {
@@ -7478,6 +7691,7 @@ function runSelfTest() {
         if (M.hares && M.hares[rr][cc] > 0) return true;
         if (M.foxes && M.foxes[rr][cc] > 0) return true;
         if (M.deer && M.deer[rr][cc] > 0) return true;
+        if (M.otters && M.otters[rr][cc] > 0) return true;
         if (painted.grid[rr][cc] > 0) return true;
         return false;
       };
@@ -7507,7 +7721,85 @@ function runSelfTest() {
     M.foxes = heronKeep.foxes;
     M.deer = heronKeep.deer;
     M.herons = heronKeep.herons;
+    M.otters = heronKeep.otters;
     check('herons can be waded', heronsReachable);
+    let ottersReachable = true;
+    const otterKeep = { holes: M.holes, slate: M.slate, buds: M.buds, puffs: M.puffs, wicks: M.wicks, reeds: M.reeds, bells: M.bells, roots: M.roots, lanterns: M.lanterns, mirrors: M.mirrors, crickets: M.crickets, moths: M.moths, owls: M.owls, hares: M.hares, foxes: M.foxes, deer: M.deer, herons: M.herons, otters: M.otters };
+    for (let i = 427; i < LEVELS.length; i++) {
+      const level = LEVELS[i];
+      if (!level.otters) {
+        if (i < 452) ottersReachable = false;
+        continue;
+      }
+      M.holes = paintMask(level.holes, i, false);
+      M.slate = paintMask(level.slate, i, true);
+      M.buds = paintMask(level.buds, i, false);
+      M.puffs = paintPuffs(level.puffs, i).grid;
+      M.wicks = paintWicks(level.wicks, i);
+      M.reeds = paintReeds(level.reeds, i);
+      M.bells = paintBells(level.bells, i, level.colors).grid;
+      M.roots = paintRoots(level.roots, i, level.colors).grid;
+      M.lanterns = paintLanterns(level.lanterns, i, level.colors).grid;
+      M.mirrors = paintMirrors(level.mirrors, i, level.colors).grid;
+      M.crickets = paintCrickets(level.crickets, i, level.colors).grid;
+      M.moths = paintMoths(level.moths, i, level.colors).grid;
+      M.owls = paintOwls(level.owls, i, level.colors).grid;
+      M.hares = paintHares(level.hares, i, level.colors).grid;
+      M.foxes = paintFoxes(level.foxes, i, level.colors).grid;
+      M.deer = paintDeer(level.deer, i, level.colors).grid;
+      M.herons = paintHerons(level.herons, i, level.colors).grid;
+      const painted = paintOtters(level.otters, i, level.colors);
+      let count = 0;
+      const blockedGlide = (rr, cc) => {
+        if (!inside(rr, cc)) return true;
+        if (M.holes && M.holes[rr][cc]) return true;
+        if (M.slate && M.slate[rr][cc] > 0) return true;
+        if (M.buds && M.buds[rr][cc] > 0) return true;
+        if (M.puffs && M.puffs[rr][cc] > 0) return true;
+        if (M.wicks && M.wicks[rr][cc] > 0) return true;
+        if (M.reeds && M.reeds[rr][cc] > 0) return true;
+        if (M.bells && M.bells[rr][cc] > 0) return true;
+        if (M.roots && M.roots[rr][cc] > 0) return true;
+        if (M.lanterns && M.lanterns[rr][cc] > 0) return true;
+        if (M.mirrors && M.mirrors[rr][cc] > 0) return true;
+        if (M.crickets && M.crickets[rr][cc] > 0) return true;
+        if (M.moths && M.moths[rr][cc] > 0) return true;
+        if (M.owls && M.owls[rr][cc] > 0) return true;
+        if (M.hares && M.hares[rr][cc] > 0) return true;
+        if (M.foxes && M.foxes[rr][cc] > 0) return true;
+        if (M.deer && M.deer[rr][cc] > 0) return true;
+        if (M.herons && M.herons[rr][cc] > 0) return true;
+        if (painted.grid[rr][cc] > 0) return true;
+        return false;
+      };
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (!(painted.grid[r][c] > 0)) continue;
+        count++;
+        let open = false;
+        for (const [dr, dc] of GLIDES) if (!blockedGlide(r + dr, c + dc)) open = true;
+        if (!open) ottersReachable = false;
+      }
+      if (count === 0) ottersReachable = false;
+    }
+    M.holes = otterKeep.holes;
+    M.slate = otterKeep.slate;
+    M.buds = otterKeep.buds;
+    M.puffs = otterKeep.puffs;
+    M.wicks = otterKeep.wicks;
+    M.reeds = otterKeep.reeds;
+    M.bells = otterKeep.bells;
+    M.roots = otterKeep.roots;
+    M.lanterns = otterKeep.lanterns;
+    M.mirrors = otterKeep.mirrors;
+    M.crickets = otterKeep.crickets;
+    M.moths = otterKeep.moths;
+    M.owls = otterKeep.owls;
+    M.hares = otterKeep.hares;
+    M.foxes = otterKeep.foxes;
+    M.deer = otterKeep.deer;
+    M.herons = otterKeep.herons;
+    M.otters = otterKeep.otters;
+    check('otters can be glided', ottersReachable);
     let collectOk = true;
     for (let i = 0; i < LEVELS.length; i++) {
       const goal = LEVELS[i].collect;
@@ -7600,6 +7892,11 @@ function runSelfTest() {
     check('heron intro queued', heronIntro.indexOf('herons') >= 0 && heronIntro.indexOf('deer') < 0, heronIntro.join(','));
     save.tips = { herons: true };
     check('heron intro once', unseenMechanics(LEVELS[402]).indexOf('herons') < 0);
+    save.tips = {};
+    const otterIntro = unseenMechanics(LEVELS[427]);
+    check('otter intro queued', otterIntro.indexOf('otters') >= 0 && otterIntro.indexOf('herons') < 0, otterIntro.join(','));
+    save.tips = { otters: true };
+    check('otter intro once', unseenMechanics(LEVELS[427]).indexOf('otters') < 0);
     check('vibrate defaults on', vibrateSaved(undefined) && vibrateSaved(true) && !vibrateSaved(false));
     check('haptic throttle', hapticReady(200, 100) && !hapticReady(150, 100) && hapticReady(180, 100));
     save.tips = tipBackup;
@@ -7634,7 +7931,7 @@ function runSelfTest() {
       }
       check('daily goals', dailyUnique && dayC.length === 3);
       const ids = {};
-      let trophyOk = TROPHIES.length >= 20 && TROPHIES.length <= 42;
+      let trophyOk = TROPHIES.length >= 20 && TROPHIES.length <= 43;
       for (let i = 0; i < TROPHIES.length; i++) {
         const t = TROPHIES[i];
         if (!t.id || ids[t.id] || !t.name || !t.text || !(t.target > 0)) trophyOk = false;
@@ -7655,7 +7952,7 @@ function runSelfTest() {
       if (!findGroups(board).length && boardHasMove(board)) playable++;
     }
     check('boards playable', playable === 6, String(playable));
-    const helpKeep = { index: M.levelIndex, jelly: M.jelly, board: M.board, buds: M.buds, bells: M.bells, herons: M.herons, colors: M.bellColors, heronColors: M.heronColors, moves: M.moves, score: M.score, phase: M.phase, goalHelp: M.goalHelp };
+    const helpKeep = { index: M.levelIndex, jelly: M.jelly, board: M.board, buds: M.buds, bells: M.bells, herons: M.herons, otters: M.otters, colors: M.bellColors, heronColors: M.heronColors, otterColors: M.otterColors, moves: M.moves, score: M.score, phase: M.phase, goalHelp: M.goalHelp };
     const helpScreen = screen;
     try {
       M.levelIndex = 10;
@@ -7663,7 +7960,7 @@ function runSelfTest() {
       check('dusk goal help', duskHelp.title === 'Dusk' && duskHelp.text === 'Collect 15 Dusk stones by matching them.', duskHelp.text);
       const scoreHelp = goalHelpCopy({ kind: 'score' });
       check('score goal help', /points by matching stones/.test(scoreHelp.text), scoreHelp.text);
-      const kinds = ['score', 'jelly', 'ice', 'slate', 'buds', 'puffs', 'wicks', 'reeds', 'bells', 'roots', 'lanterns', 'mirrors', 'crickets', 'moths', 'owls', 'hares', 'foxes', 'deer', 'herons'];
+      const kinds = ['score', 'jelly', 'ice', 'slate', 'buds', 'puffs', 'wicks', 'reeds', 'bells', 'roots', 'lanterns', 'mirrors', 'crickets', 'moths', 'owls', 'hares', 'foxes', 'deer', 'herons', 'otters'];
       let helpOk = true;
       for (let i = 0; i < kinds.length; i++) {
         const copy = goalHelpCopy({ kind: kinds[i] });
@@ -7677,6 +7974,7 @@ function runSelfTest() {
       check('bells help names color rule', /Match that color beside the bell/.test(goalHelpCopy({ kind: 'bells' }).text));
       check('reeds help names direction', /above or just below/.test(goalHelpCopy({ kind: 'reeds' }).text));
       check('herons help names four steps', /four steps away/.test(goalHelpCopy({ kind: 'herons' }).text));
+      check('otters help names a glide', /four steps one way and one to the side/.test(goalHelpCopy({ kind: 'otters' }).text));
       startLevel(10, { skipIntro: true });
       const duskChip = document.querySelector('#goal-row .chip[data-goal="collect-4"]');
       const budsLevel = LEVELS.findIndex((level) => level && level.name === 'First Buds');
@@ -7705,8 +8003,10 @@ function runSelfTest() {
       M.buds = helpKeep.buds;
       M.bells = helpKeep.bells;
       M.herons = helpKeep.herons;
+      M.otters = helpKeep.otters;
       M.bellColors = helpKeep.colors;
       M.heronColors = helpKeep.heronColors;
+      M.otterColors = helpKeep.otterColors;
       M.moves = helpKeep.moves;
       M.score = helpKeep.score;
       M.phase = helpKeep.phase;
@@ -7886,7 +8186,8 @@ function solveReport(extra) {
     hares: countLayers(M.hares),
     foxes: countLayers(M.foxes),
     deer: countLayers(M.deer),
-    herons: countLayers(M.herons)
+    herons: countLayers(M.herons),
+    otters: countLayers(M.otters)
   };
   if (extra) Object.assign(report, extra);
   return report;
