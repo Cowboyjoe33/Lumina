@@ -472,5 +472,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Otter', moves: 50, score: 15100, s2: 16400, s3: 17700, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Otter', moves: 62, score: 14900, s2: 16200, s3: 17500, colors: 5, holes: { kind: 'center' }, otters: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Otter', moves: 50, score: 17600, s2: 18900, s3: 20200, colors: 5, collect: [{ color: 4, n: 18 }], herons: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, otters: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Eighteenth Glow', moves: 62, score: 14700, s2: 16000, s3: 17300, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, otters: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
+  { name: 'Eighteenth Glow', moves: 62, score: 14700, s2: 16000, s3: 17300, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, otters: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+
+  { name: 'First Beaver', moves: 30, score: 34600, s2: 35700, s3: 36800, colors: 4, beavers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Beaver Line', moves: 46, score: 16800, s2: 17900, s3: 19000, colors: 5, beavers: { kind: 'box', r0: 4, r1: 4, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Beavers', moves: 48, score: 18200, s2: 19300, s3: 20400, colors: 5, beavers: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Beaver', moves: 26, score: 32600, s2: 33700, s3: 34800, colors: 4, beavers: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 3, layers: 2 } },
+  { name: 'Leaf Beaver', moves: 46, score: 17000, s2: 18100, s3: 19200, colors: 5, collect: [{ color: 2, n: 18 }], beavers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Beaver', moves: 56, score: 15400, s2: 16500, s3: 17600, colors: 5, holes: { kind: 'narrow' }, beavers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Beaver Corners', moves: 52, score: 18400, s2: 19500, s3: 20600, colors: 5, beavers: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 1, c1: 1 }, { r0: 1, r1: 1, c0: 6, c1: 6 }, { r0: 6, r1: 6, c0: 1, c1: 1 }, { r0: 6, r1: 6, c0: 6, c1: 6 }] } },
+  { name: 'Dew Beaver', moves: 54, score: 18800, s2: 19900, s3: 21000, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Beaver', moves: 52, score: 18200, s2: 19300, s3: 20400, colors: 5, collect: [{ color: 1, n: 20 }], beavers: { kind: 'scatter', count: 4, layers: 1 } },
+  { name: 'Diamond Beaver', moves: 40, score: 19800, s2: 20900, s3: 22000, colors: 4, holes: { kind: 'diamond' }, beavers: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+  { name: 'Beaver Posts', moves: 56, score: 15100, s2: 16200, s3: 17300, colors: 5, beavers: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Beaver', moves: 52, score: 15000, s2: 16100, s3: 17200, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, beavers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Beaver', moves: 46, score: 17000, s2: 18100, s3: 19200, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Beaver', moves: 48, score: 17400, s2: 18500, s3: 19600, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Beaver', moves: 60, score: 17700, s2: 18800, s3: 19900, colors: 5, holes: { kind: 'plus' }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Thick Beaver', moves: 32, score: 34000, s2: 35100, s3: 36200, colors: 4, beavers: { kind: 'scatter', count: 4, layers: 2 } },
+  { name: 'Ember Beaver', moves: 50, score: 19800, s2: 20900, s3: 22000, colors: 5, collect: [{ color: 0, n: 18 }], beavers: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Beaver', moves: 48, score: 15400, s2: 16500, s3: 17600, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Beaver', moves: 50, score: 17600, s2: 18900, s3: 20200, colors: 5, beavers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Beavers', moves: 56, score: 14800, s2: 16100, s3: 17400, colors: 5, beavers: { kind: 'box', r0: 3, r1: 3, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Beaver', moves: 68, score: 13200, s2: 14500, s3: 15800, colors: 6, collect: [{ color: 5, n: 16 }], beavers: { kind: 'box', r0: 3, r1: 4, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Beaver', moves: 50, score: 15700, s2: 17000, s3: 18300, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Beaver', moves: 62, score: 15500, s2: 16800, s3: 18100, colors: 5, holes: { kind: 'center' }, beavers: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Beaver', moves: 50, score: 18200, s2: 19500, s3: 20800, colors: 5, collect: [{ color: 4, n: 18 }], otters: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Nineteenth Glow', moves: 66, score: 15300, s2: 16600, s3: 17900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, beavers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
 ];
