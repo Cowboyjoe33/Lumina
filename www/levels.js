@@ -499,5 +499,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Beaver', moves: 50, score: 15700, s2: 17000, s3: 18300, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Beaver', moves: 62, score: 15500, s2: 16800, s3: 18100, colors: 5, holes: { kind: 'center' }, beavers: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Beaver', moves: 50, score: 18200, s2: 19500, s3: 20800, colors: 5, collect: [{ color: 4, n: 18 }], otters: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, beavers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Nineteenth Glow', moves: 66, score: 15300, s2: 16600, s3: 17900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, beavers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
+  { name: 'Nineteenth Glow', moves: 66, score: 15300, s2: 16600, s3: 17900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, beavers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+
+  { name: 'First Badger', moves: 30, score: 47200, s2: 48300, s3: 49400, colors: 4, badgers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Badger Line', moves: 48, score: 17400, s2: 18500, s3: 19600, colors: 5, badgers: { kind: 'box', r0: 4, r1: 4, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Badgers', moves: 50, score: 18800, s2: 19900, s3: 21000, colors: 5, badgers: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Badger', moves: 28, score: 33200, s2: 34300, s3: 35400, colors: 4, badgers: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 3, layers: 2 } },
+  { name: 'Leaf Badger', moves: 46, score: 19800, s2: 20900, s3: 22000, colors: 5, collect: [{ color: 2, n: 18 }], badgers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Badger', moves: 58, score: 16000, s2: 17100, s3: 18200, colors: 5, holes: { kind: 'narrow' }, badgers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Badger Corners', moves: 54, score: 19000, s2: 20100, s3: 21200, colors: 5, badgers: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 1, c1: 1 }, { r0: 1, r1: 1, c0: 6, c1: 6 }, { r0: 6, r1: 6, c0: 1, c1: 1 }, { r0: 6, r1: 6, c0: 6, c1: 6 }] } },
+  { name: 'Dew Badger', moves: 56, score: 19400, s2: 20500, s3: 21600, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Badger', moves: 52, score: 21400, s2: 22500, s3: 23600, colors: 5, collect: [{ color: 1, n: 20 }], badgers: { kind: 'scatter', count: 4, layers: 1 } },
+  { name: 'Diamond Badger', moves: 42, score: 20400, s2: 21500, s3: 22600, colors: 4, holes: { kind: 'diamond' }, badgers: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+  { name: 'Badger Posts', moves: 56, score: 17800, s2: 18900, s3: 20000, colors: 5, badgers: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Badger', moves: 52, score: 20400, s2: 21500, s3: 22600, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, badgers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Badger', moves: 48, score: 17600, s2: 18700, s3: 19800, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Badger', moves: 48, score: 20600, s2: 21700, s3: 22800, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Badger', moves: 62, score: 18300, s2: 19400, s3: 20500, colors: 5, holes: { kind: 'plus' }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Thick Badger', moves: 32, score: 39200, s2: 40300, s3: 41400, colors: 4, badgers: { kind: 'scatter', count: 4, layers: 2 } },
+  { name: 'Ember Badger', moves: 52, score: 20400, s2: 21500, s3: 22600, colors: 5, collect: [{ color: 0, n: 18 }], badgers: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Badger', moves: 50, score: 17800, s2: 18900, s3: 20000, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Badger', moves: 52, score: 18200, s2: 19500, s3: 20800, colors: 5, badgers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Badgers', moves: 54, score: 19800, s2: 21100, s3: 22400, colors: 5, badgers: { kind: 'box', r0: 3, r1: 3, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Badger', moves: 76, score: 12800, s2: 14100, s3: 15400, colors: 6, collect: [{ color: 5, n: 16 }], badgers: { kind: 'box', r0: 3, r1: 4, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Badger', moves: 52, score: 16300, s2: 17600, s3: 18900, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Badger', moves: 68, score: 16100, s2: 17400, s3: 18700, colors: 5, holes: { kind: 'center' }, badgers: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Badger', moves: 50, score: 21400, s2: 22700, s3: 24000, colors: 5, collect: [{ color: 4, n: 18 }], beavers: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Twentieth Glow', moves: 68, score: 15900, s2: 17200, s3: 18500, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, badgers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
 ];
