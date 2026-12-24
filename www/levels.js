@@ -526,5 +526,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Badger', moves: 52, score: 16300, s2: 17600, s3: 18900, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Badger', moves: 68, score: 16100, s2: 17400, s3: 18700, colors: 5, holes: { kind: 'center' }, badgers: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Badger', moves: 50, score: 21400, s2: 22700, s3: 24000, colors: 5, collect: [{ color: 4, n: 18 }], beavers: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, badgers: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Twentieth Glow', moves: 68, score: 15900, s2: 17200, s3: 18500, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, badgers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } }
+  { name: 'Twentieth Glow', moves: 68, score: 15900, s2: 17200, s3: 18500, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, badgers: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 3, c1: 4 }, { r0: 6, r1: 6, c0: 3, c1: 4 }] } },
+
+  { name: 'First Kestrel', moves: 30, score: 47800, s2: 48900, s3: 50000, colors: 4, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Kestrel Line', moves: 48, score: 17600, s2: 18700, s3: 19800, colors: 5, kestrels: { kind: 'box', r0: 4, r1: 4, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Kestrels', moves: 50, score: 19000, s2: 20100, s3: 21200, colors: 5, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Kestrel', moves: 28, score: 33800, s2: 34900, s3: 36000, colors: 4, kestrels: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 3, layers: 2 } },
+  { name: 'Leaf Kestrel', moves: 46, score: 20000, s2: 21100, s3: 22200, colors: 5, collect: [{ color: 2, n: 18 }], kestrels: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Kestrel', moves: 58, score: 16200, s2: 17300, s3: 18400, colors: 5, holes: { kind: 'narrow' }, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 4, r1: 4, c0: 1, c1: 2 }, { r0: 4, r1: 4, c0: 5, c1: 6 }] } },
+  { name: 'Kestrel Corners', moves: 54, score: 19200, s2: 20300, s3: 21400, colors: 5, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 1, c1: 1 }, { r0: 1, r1: 1, c0: 6, c1: 6 }, { r0: 6, r1: 6, c0: 1, c1: 1 }, { r0: 6, r1: 6, c0: 6, c1: 6 }] } },
+  { name: 'Dew Kestrel', moves: 56, score: 19600, s2: 20700, s3: 21800, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Kestrel', moves: 52, score: 21600, s2: 22700, s3: 23800, colors: 5, collect: [{ color: 1, n: 20 }], kestrels: { kind: 'scatter', count: 4, layers: 1 } },
+  { name: 'Diamond Kestrel', moves: 42, score: 20600, s2: 21700, s3: 22800, colors: 4, holes: { kind: 'diamond' }, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } },
+  { name: 'Kestrel Posts', moves: 56, score: 18000, s2: 19100, s3: 20200, colors: 5, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Kestrel', moves: 52, score: 20600, s2: 21700, s3: 22800, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, kestrels: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Kestrel', moves: 48, score: 17800, s2: 18900, s3: 20000, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Kestrel', moves: 48, score: 20800, s2: 21900, s3: 23000, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Kestrel', moves: 62, score: 18500, s2: 19600, s3: 20700, colors: 5, holes: { kind: 'plus' }, kestrels: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 2, c0: 0, c1: 1 }, { r0: 5, r1: 5, c0: 6, c1: 7 }] } },
+  { name: 'Thick Kestrel', moves: 32, score: 39800, s2: 40900, s3: 42000, colors: 4, kestrels: { kind: 'scatter', count: 4, layers: 2 } },
+  { name: 'Ember Kestrel', moves: 52, score: 20600, s2: 21700, s3: 22800, colors: 5, collect: [{ color: 0, n: 18 }], kestrels: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Kestrel', moves: 50, score: 18000, s2: 19100, s3: 20200, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Kestrel', moves: 52, score: 18400, s2: 19700, s3: 21000, colors: 5, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Kestrels', moves: 54, score: 20000, s2: 21300, s3: 22600, colors: 5, kestrels: { kind: 'box', r0: 3, r1: 3, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Kestrel', moves: 76, score: 13000, s2: 14300, s3: 15600, colors: 6, collect: [{ color: 5, n: 16 }], kestrels: { kind: 'box', r0: 3, r1: 4, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Kestrel', moves: 52, score: 16500, s2: 17800, s3: 19100, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Kestrel', moves: 68, score: 16300, s2: 17600, s3: 18900, colors: 5, holes: { kind: 'center' }, kestrels: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Kestrel', moves: 50, score: 21600, s2: 22900, s3: 24200, colors: 5, collect: [{ color: 4, n: 18 }], badgers: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Twenty-first Glow', moves: 68, score: 16100, s2: 17400, s3: 18700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, kestrels: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } }
 ];
