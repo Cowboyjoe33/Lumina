@@ -553,5 +553,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Kestrel', moves: 52, score: 16500, s2: 17800, s3: 19100, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 4, r1: 4, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Kestrel', moves: 68, score: 16300, s2: 17600, s3: 18900, colors: 5, holes: { kind: 'center' }, kestrels: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Kestrel', moves: 50, score: 21600, s2: 22900, s3: 24200, colors: 5, collect: [{ color: 4, n: 18 }], badgers: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, kestrels: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Twenty-first Glow', moves: 68, score: 16100, s2: 17400, s3: 18700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, kestrels: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } }
+  { name: 'Twenty-first Glow', moves: 68, score: 16100, s2: 17400, s3: 18700, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, kestrels: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } },
+
+  { name: 'First Swan', moves: 32, score: 50200, s2: 51300, s3: 52400, colors: 4, swans: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Swan Line', moves: 50, score: 17800, s2: 18900, s3: 20000, colors: 5, swans: { kind: 'box', r0: 2, r1: 2, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Swans', moves: 52, score: 19200, s2: 20300, s3: 21400, colors: 5, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Swan', moves: 28, score: 39200, s2: 40300, s3: 41400, colors: 4, swans: { kind: 'box', r0: 2, r1: 3, c0: 1, c1: 1, layers: 2 } },
+  { name: 'Leaf Swan', moves: 48, score: 20200, s2: 21300, s3: 22400, colors: 5, collect: [{ color: 2, n: 18 }], swans: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Swan', moves: 60, score: 16400, s2: 17500, s3: 18600, colors: 5, holes: { kind: 'narrow' }, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 2, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Swan Corners', moves: 54, score: 22800, s2: 23900, s3: 25000, colors: 5, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 0, r1: 0, c0: 1, c1: 1 }, { r0: 0, r1: 0, c0: 6, c1: 6 }, { r0: 7, r1: 7, c0: 1, c1: 1 }, { r0: 7, r1: 7, c0: 6, c1: 6 }] } },
+  { name: 'Dew Swan', moves: 58, score: 19800, s2: 20900, s3: 22000, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Swan', moves: 54, score: 21800, s2: 22900, s3: 24000, colors: 5, collect: [{ color: 1, n: 20 }], swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 2, c1: 2 }, { r0: 1, r1: 1, c0: 5, c1: 5 }, { r0: 6, r1: 6, c0: 2, c1: 2 }, { r0: 6, r1: 6, c0: 5, c1: 5 }] } },
+  { name: 'Diamond Swan', moves: 40, score: 25600, s2: 26700, s3: 27800, colors: 4, holes: { kind: 'diamond' }, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } },
+  { name: 'Swan Posts', moves: 58, score: 18200, s2: 19300, s3: 20400, colors: 5, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Swan', moves: 54, score: 20800, s2: 21900, s3: 23000, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, swans: { kind: 'box', r0: 2, r1: 2, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Swan', moves: 50, score: 18000, s2: 19100, s3: 20200, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 2, r1: 2, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Swan', moves: 50, score: 21000, s2: 22100, s3: 23200, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, swans: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Swan', moves: 64, score: 18700, s2: 19800, s3: 20900, colors: 5, holes: { kind: 'plus' }, swans: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 2, c0: 0, c1: 1 }, { r0: 5, r1: 5, c0: 6, c1: 7 }] } },
+  { name: 'Thick Swan', moves: 32, score: 49200, s2: 50300, s3: 51400, colors: 4, swans: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 2, c1: 2 }, { r0: 1, r1: 1, c0: 5, c1: 5 }, { r0: 6, r1: 6, c0: 2, c1: 2 }, { r0: 6, r1: 6, c0: 5, c1: 5 }] } },
+  { name: 'Ember Swan', moves: 52, score: 24600, s2: 25700, s3: 26800, colors: 5, collect: [{ color: 0, n: 18 }], swans: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Swan', moves: 48, score: 22800, s2: 23900, s3: 25000, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, swans: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Swan', moves: 54, score: 18600, s2: 19900, s3: 21200, colors: 5, swans: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Swans', moves: 56, score: 20200, s2: 21500, s3: 22800, colors: 5, swans: { kind: 'box', r0: 2, r1: 2, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Swan', moves: 78, score: 13200, s2: 14500, s3: 15800, colors: 6, collect: [{ color: 5, n: 16 }], swans: { kind: 'box', r0: 2, r1: 3, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Swan', moves: 54, score: 16700, s2: 18000, s3: 19300, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 2, r1: 2, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Swan', moves: 70, score: 16500, s2: 17800, s3: 19100, colors: 5, holes: { kind: 'center' }, swans: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Swan', moves: 52, score: 21800, s2: 23100, s3: 24400, colors: 5, collect: [{ color: 4, n: 18 }], kestrels: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Twenty-second Glow', moves: 70, score: 16300, s2: 17600, s3: 18900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, swans: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } }
 ];
