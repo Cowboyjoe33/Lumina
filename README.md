@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 552 gardens.
+- **Glow Match** — swap stones to line up colors, through 577 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 
@@ -57,6 +57,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Badgers** do not fall. Each badger shows a stone color. A match of that color a dig away, four steps one way and three steps to the side, digs one layer. A straight line does nothing, and a paddle does nothing. A different color does nothing. A darker badger needs two.
    - **Kestrels** do not fall. Each kestrel shows a stone color. A match of that color a dive away, four steps one way and four steps to the side, dives one layer. A straight line does nothing, and a dig does nothing. A different color does nothing. A darker kestrel needs two.
    - **Swans** do not fall. Each swan shows a stone color. A match of that color five steps away, in its row or its column, sails one layer. Four steps away does nothing, and so does anything farther. A different color does nothing. A darker swan needs two.
+   - **Geese** do not fall. Each goose shows a stone color. A match of that color a waddle away, five steps one way and one step to the side, honks one layer. A straight line does nothing, and a sail does nothing. A different color does nothing. A darker goose needs two.
 6. Finish every goal before you run out of moves. Leftover moves and leftover special stones add bonus points. You earn 1, 2, or 3 stars from the total score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 

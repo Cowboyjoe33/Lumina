@@ -580,5 +580,32 @@ window.LUMINA_LEVELS = [
   { name: 'High Swan', moves: 54, score: 16700, s2: 18000, s3: 19300, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 2, r1: 2, c0: 3, c1: 4, layers: 2 } },
   { name: 'Center Swan', moves: 70, score: 16500, s2: 17800, s3: 19100, colors: 5, holes: { kind: 'center' }, swans: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
   { name: 'Night Swan', moves: 52, score: 21800, s2: 23100, s3: 24400, colors: 5, collect: [{ color: 4, n: 18 }], kestrels: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, swans: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
-  { name: 'Twenty-second Glow', moves: 70, score: 16300, s2: 17600, s3: 18900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, swans: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } }
+  { name: 'Twenty-second Glow', moves: 70, score: 16300, s2: 17600, s3: 18900, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, swans: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } },
+
+  { name: 'First Goose', moves: 32, score: 41200, s2: 43000, s3: 45000, colors: 4, geese: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Goose Line', moves: 50, score: 18000, s2: 19100, s3: 20200, colors: 5, geese: { kind: 'box', r0: 2, r1: 2, c0: 1, c1: 6, layers: 1 } },
+  { name: 'Split Geese', moves: 52, score: 19400, s2: 20500, s3: 21600, colors: 5, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 5, r1: 5, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Dark Goose', moves: 28, score: 35200, s2: 37200, s3: 39400, colors: 4, geese: { kind: 'box', r0: 2, r1: 3, c0: 1, c1: 1, layers: 2 } },
+  { name: 'Leaf Goose', moves: 48, score: 18600, s2: 20100, s3: 21600, colors: 5, collect: [{ color: 2, n: 18 }], geese: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Narrow Goose', moves: 60, score: 16600, s2: 17700, s3: 18800, colors: 5, holes: { kind: 'narrow' }, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 2, c0: 1, c1: 2 }, { r0: 5, r1: 5, c0: 5, c1: 6 }] } },
+  { name: 'Goose Corners', moves: 54, score: 23000, s2: 24100, s3: 25200, colors: 5, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 0, r1: 0, c0: 1, c1: 1 }, { r0: 0, r1: 0, c0: 6, c1: 6 }, { r0: 7, r1: 7, c0: 1, c1: 1 }, { r0: 7, r1: 7, c0: 6, c1: 6 }] } },
+  { name: 'Dew Goose', moves: 56, score: 21400, s2: 22700, s3: 24000, colors: 5, jelly: { kind: 'box', r0: 4, r1: 4, c0: 2, c1: 5, layers: 1 }, geese: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Sun Goose', moves: 54, score: 22000, s2: 23100, s3: 24200, colors: 5, collect: [{ color: 1, n: 20 }], geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 1, r1: 1, c0: 2, c1: 2 }, { r0: 1, r1: 1, c0: 5, c1: 5 }, { r0: 6, r1: 6, c0: 2, c1: 2 }, { r0: 6, r1: 6, c0: 5, c1: 5 }] } },
+  { name: 'Diamond Goose', moves: 40, score: 25800, s2: 26900, s3: 28000, colors: 4, holes: { kind: 'diamond' }, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } },
+  { name: 'Goose Posts', moves: 62, score: 16800, s2: 18300, s3: 19800, colors: 5, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 3, c0: 2, c1: 2 }, { r0: 2, r1: 3, c0: 5, c1: 5 }] } },
+  { name: 'Frost Goose', moves: 54, score: 21000, s2: 22100, s3: 23200, colors: 5, ice: { kind: 'scatter', count: 6, layers: 1 }, geese: { kind: 'box', r0: 2, r1: 2, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Slate Goose', moves: 50, score: 18200, s2: 19300, s3: 20400, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, geese: { kind: 'box', r0: 2, r1: 2, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Bud Goose', moves: 50, score: 21200, s2: 22300, s3: 23400, colors: 5, buds: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5 }, geese: { kind: 'box', r0: 5, r1: 5, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Plus Goose', moves: 66, score: 17200, s2: 18700, s3: 20200, colors: 5, holes: { kind: 'plus' }, geese: { kind: 'boxes', layers: 1, boxes: [{ r0: 2, r1: 2, c0: 0, c1: 1 }, { r0: 5, r1: 5, c0: 6, c1: 7 }] } },
+  { name: 'Thick Goose', moves: 34, score: 42800, s2: 44600, s3: 46600, colors: 4, geese: { kind: 'boxes', layers: 2, boxes: [{ r0: 1, r1: 1, c0: 2, c1: 2 }, { r0: 1, r1: 1, c0: 5, c1: 5 }, { r0: 6, r1: 6, c0: 2, c1: 2 }, { r0: 6, r1: 6, c0: 5, c1: 5 }] } },
+  { name: 'Ember Goose', moves: 52, score: 24800, s2: 25900, s3: 27000, colors: 5, collect: [{ color: 0, n: 18 }], geese: { kind: 'checker', from: 7, layers: 1 } },
+  { name: 'Tide Goose', moves: 48, score: 23000, s2: 24100, s3: 25200, colors: 5, collect: [{ color: 3, n: 18 }], slate: { kind: 'box', r0: 7, r1: 7, c0: 3, c1: 4, layers: 1 }, geese: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Quiet Goose', moves: 54, score: 18800, s2: 20100, s3: 21400, colors: 5, geese: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Middle Geese', moves: 56, score: 20400, s2: 21700, s3: 23000, colors: 5, geese: { kind: 'box', r0: 2, r1: 2, c0: 1, c1: 6, layers: 1 } },
+
+  { name: 'Bloom Goose', moves: 78, score: 13400, s2: 14700, s3: 16000, colors: 6, collect: [{ color: 5, n: 16 }], geese: { kind: 'box', r0: 2, r1: 3, c0: 6, c1: 6, layers: 2 } },
+  { name: 'High Goose', moves: 54, score: 16900, s2: 18200, s3: 19500, colors: 5, slate: { kind: 'box', r0: 6, r1: 6, c0: 2, c1: 5, layers: 1 }, geese: { kind: 'box', r0: 2, r1: 2, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Center Goose', moves: 72, score: 14800, s2: 16300, s3: 17800, colors: 5, holes: { kind: 'center' }, geese: { kind: 'box', r0: 1, r1: 1, c0: 2, c1: 5, layers: 1 } },
+  { name: 'Night Goose', moves: 50, score: 23600, s2: 24900, s3: 26200, colors: 5, collect: [{ color: 4, n: 18 }], swans: { kind: 'box', r0: 7, r1: 7, c0: 2, c1: 5, layers: 1 }, geese: { kind: 'box', r0: 5, r1: 5, c0: 3, c1: 4, layers: 2 } },
+  { name: 'Twenty-third Glow', moves: 70, score: 16500, s2: 17800, s3: 19100, colors: 5, holes: { kind: 'diamond' }, ice: { kind: 'scatter', count: 6, layers: 1 }, geese: { kind: 'boxes', layers: 2, boxes: [{ r0: 0, r1: 0, c0: 3, c1: 4 }, { r0: 7, r1: 7, c0: 3, c1: 4 }] } }
 ];
