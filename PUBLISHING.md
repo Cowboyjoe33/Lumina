@@ -210,6 +210,10 @@ The app icon is already inside the Xcode project. A copy for your records is `st
 
 ## 8. After it is approved
 
-The website at https://cowboyjoe33.github.io/Lumina/ keeps working. It is the same game. A change merged to `main` updates the website. It does not update the store apps until the Android workflow has a signed file to upload by hand, and the iOS workflow uploads a new build.
+The website at https://cowboyjoe33.github.io/Lumina/ keeps working. It is the same game. A change merged to `main` updates the website.
 
-The phone apps work with no internet. Scores and stars stay on that phone.
+After a store build that includes the updater is installed, the phone apps can also download newer `www` files from that same website. GitHub Pages is already on. The Pages workflow writes `live/manifest.json` and `live/www.zip` when it deploys `main`. No extra account or paid update service is needed.
+
+A native change, such as a new plugin or a new store version, still needs a new Android or iOS upload. Bump `webVersion` in `www/live-version.json` when you want installed apps to fetch a web-only fix.
+
+The phone apps work with no internet. Scores and stars stay on that phone. If the update check cannot reach the website or the App Store, the game opens with the copy already on the phone.
