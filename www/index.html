@@ -2266,6 +2266,15 @@ function drawGem(ctx, x, y, cell, color, special, alpha, scale) {
   if (special) drawSpecial(ctx, special, cell, sc);
   ctx.restore();
 }
+function mixHex(a, b, t) {
+  const parse = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const A = parse(a), B = parse(b);
+  const ch = (i) => Math.round(A[i] + (B[i] - A[i]) * t);
+  return 'rgb(' + ch(0) + ',' + ch(1) + ',' + ch(2) + ')';
+}
 function drawStackStone(ctx, x, y, cell, color, alpha, scale) {
   const pal = COLORS[color] || COLORS[0];
   const sc = scale == null ? 1 : scale;
@@ -2286,21 +2295,23 @@ function drawStackStone(ctx, x, y, cell, color, alpha, scale) {
   pathRound(ctx, -size / 2 + 1.5 * sc, -size / 2 + 1.5 * sc, size - 3 * sc, size * 0.28, Math.max(2, radius * 0.7));
   ctx.fill();
   const rad = size * 0.3;
-  ctx.fillStyle = pal.light;
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  const mark = mixHex(pal.deep, pal.mid, 0.88);
+  const markEdge = mixHex(pal.mid, pal.light, 0.22);
+  ctx.fillStyle = mark;
+  ctx.strokeStyle = markEdge;
   ctx.lineWidth = Math.max(1, cell * 0.028 * sc);
   fillGemShape(ctx, color, rad);
   if (color === 1) {
     ctx.beginPath();
     ctx.arc(0, 0, rad * 0.52, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = markEdge;
     ctx.lineWidth = Math.max(1.4, cell * 0.035 * sc);
     ctx.stroke();
   } else if (color === 2) {
     ctx.beginPath();
     ctx.moveTo(0, -rad * 0.65);
     ctx.lineTo(0, rad * 0.6);
-    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.strokeStyle = markEdge;
     ctx.lineWidth = Math.max(1, cell * 0.028 * sc);
     ctx.stroke();
   }
@@ -6726,7 +6737,9 @@ function runSelfTest() {
       const centerLum = center[0] * 0.3 + center[1] * 0.59 + center[2] * 0.11;
       const filled = corner[3] > 200 && (corner[0] + corner[1] + corner[2]) > 40;
       const lighter = centerLum > cornerLum + 18;
-      if (!filled || !lighter) {
+      const chroma = Math.max(center[0], center[1], center[2]) - Math.min(center[0], center[1], center[2]);
+      const tonal = chroma >= 48 && !(center[0] > 230 && center[1] > 220 && center[2] > 210);
+      if (!filled || !lighter || !tonal) {
         stackFillOk = false;
         stackFillDetail = COLORS[color].name + ' corner ' + corner[0] + ',' + corner[1] + ',' + corner[2] + ' center ' + center[0] + ',' + center[1] + ',' + center[2];
         break;
