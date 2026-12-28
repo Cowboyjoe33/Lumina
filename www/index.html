@@ -241,6 +241,24 @@
     font-weight: 800; font-size: 14px; text-align: center; pointer-events: none; opacity: 0; transition: .2s ease;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #update-banner {
+    position: absolute; z-index: 72; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(92%, 360px); display: flex; align-items: center; gap: 8px;
+    background: rgba(28,18,64,.96); color: #fff6df; border: 1px solid rgba(255,255,255,.22);
+    border-radius: 22px; padding: 8px 8px 8px 14px; box-shadow: 0 10px 24px rgba(0,0,0,.28);
+  }
+  #update-banner[hidden] { display: none !important; }
+  #update-banner span { flex: 1; font-weight: 800; font-size: 14px; }
+  #update-banner button {
+    border: 0; border-radius: 999px; min-height: 40px; padding: 6px 12px; font-weight: 800;
+  }
+  #update-banner [data-update-action] { background: linear-gradient(180deg, #ffe09a, #ff8d3a); color: #3a2108; }
+  #update-banner [data-update-dismiss] { background: rgba(255,255,255,.1); color: #fff; }
+  #store-update {
+    position: absolute; inset: 0; z-index: 80; background: rgba(8,6,20,.78);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  #store-update[hidden] { display: none !important; }
   @keyframes bloom { 0% { transform: scale(.84); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
   .bloom { animation: bloom .55s ease; }
   .big-score { font-size: 42px; font-weight: 800; margin: 4px 0; color: white; }
@@ -430,12 +448,27 @@
     <p id="match-tip" class="tip"></p>
   </section>
   <div id="toast" class="toast" role="status"></div>
+  <div id="update-banner" hidden>
+    <span data-update-text>New update ready</span>
+    <button type="button" data-update-action>Reload</button>
+    <button type="button" data-update-dismiss aria-label="Later">Later</button>
+  </div>
+  <div id="store-update" hidden>
+    <div class="card" role="dialog" aria-labelledby="store-update-title" aria-modal="true">
+      <h2 id="store-update-title">A newer Lumina is ready</h2>
+      <p>Update the app to get the latest gardens and fixes.</p>
+      <button type="button" class="btn btn-stack" data-store-update><strong>Update</strong><small>Open the App Store</small></button>
+      <button type="button" class="btn btn-ghost" data-store-later>Later</button>
+    </div>
+  </div>
   <div id="overlay" class="overlay" hidden></div>
 </div>
 <canvas id="ghost" width="80" height="80" aria-hidden="true"></canvas>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <noscript><p style="padding:24px">Lumina needs JavaScript turned on to play.</p></noscript>
 <script src="levels.js"></script>
+<script src="updates-core.js"></script>
+<script src="updates.js"></script>
 <script>
 /* Lumina — original puzzle. All art and sound are generated here. */
 const SAVE_KEY = 'lumina-v1';
@@ -9663,6 +9696,10 @@ function init() {
   if (!save.tutorial) showTutorial();
   else flushRewards();
   setupNativeShell();
+  if (window.LuminaUpdates) {
+    window.LuminaUpdates.notifyReady();
+    window.LuminaUpdates.start();
+  }
   if (!isNativeApp() && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

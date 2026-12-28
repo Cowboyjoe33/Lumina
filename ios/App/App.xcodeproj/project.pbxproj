@@ -17,6 +17,10 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		A1B2C301302683A8004C1ED7 /* LuminaBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C300302683A6004C1ED7 /* LuminaBridgeViewController.swift */; };
+		A1B2C303302683A8004C1ED7 /* LuminaUpdatesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C302302683A6004C1ED7 /* LuminaUpdatesPlugin.swift */; };
+		A1B2C305302683A8004C1ED7 /* LuminaUpdateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C304302683A6004C1ED7 /* LuminaUpdateStore.swift */; };
+		A1B2C307302683A8004C1ED7 /* LuminaZip.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C306302683A6004C1ED7 /* LuminaZip.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +35,10 @@
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A1B2C300302683A6004C1ED7 /* LuminaBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuminaBridgeViewController.swift; sourceTree = "<group>"; };
+		A1B2C302302683A6004C1ED7 /* LuminaUpdatesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuminaUpdatesPlugin.swift; sourceTree = "<group>"; };
+		A1B2C304302683A6004C1ED7 /* LuminaUpdateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuminaUpdateStore.swift; sourceTree = "<group>"; };
+		A1B2C306302683A6004C1ED7 /* LuminaZip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuminaZip.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,6 +73,10 @@
 			isa = PBXGroup;
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
+				A1B2C300302683A6004C1ED7 /* LuminaBridgeViewController.swift */,
+				A1B2C302302683A6004C1ED7 /* LuminaUpdatesPlugin.swift */,
+				A1B2C304302683A6004C1ED7 /* LuminaUpdateStore.swift */,
+				A1B2C306302683A6004C1ED7 /* LuminaZip.swift */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -162,6 +174,10 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
+				A1B2C301302683A8004C1ED7 /* LuminaBridgeViewController.swift in Sources */,
+				A1B2C303302683A8004C1ED7 /* LuminaUpdatesPlugin.swift in Sources */,
+				A1B2C305302683A8004C1ED7 /* LuminaUpdateStore.swift in Sources */,
+				A1B2C307302683A8004C1ED7 /* LuminaZip.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

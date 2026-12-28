@@ -24,17 +24,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
-      # The live site is only the web game. Native app projects stay in the repo
-      # and are not uploaded here.
+      # The live site is the web game, plus a zip and manifest the phone apps
+      # use for over-the-air updates. Native app projects stay in the repo.
+      - name: Build the site and live-update bundle
+        run: node tools/build-pages.mjs dist
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "www"
+          path: "dist"
 
       - name: Deploy to GitHub Pages
         id: deployment

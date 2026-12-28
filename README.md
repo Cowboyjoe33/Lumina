@@ -113,7 +113,7 @@ The Android and iOS app projects live next to `www`. They are for the app stores
 
 This repository already publishes the `www` folder. The live game is [https://cowboyjoe33.github.io/Lumina/](https://cowboyjoe33.github.io/Lumina/).
 
-When a change is merged into `main`, GitHub runs `.github/workflows/pages.yml` and updates that link. The privacy policy is on the same site, at `privacy.html`.
+When a change is merged into `main`, GitHub runs `.github/workflows/pages.yml` and updates that link. The privacy policy is on the same site, at `privacy.html`. The same deploy also publishes the live-update zip and manifest under `live/`.
 
 ### Vercel
 
@@ -132,4 +132,17 @@ Load Link, Inc. publishes the phone apps. The Apple app uses the existing Load L
 - **A garden feels stuck:** use the hint glow, or make a special stone. Restart is the circular arrow.
 - **Old version after an update:** open the browser link once while online, then use the icon again.
 
-Pictures and sounds are drawn and played by the game itself. Nothing is loaded from another website.
+Pictures and sounds are drawn and played by the game itself.
+
+## Updates
+
+The website updates when a change is merged to `main`. The phone apps can also pick up new `www` files on their own:
+
+- After a native build that includes the updater is installed, opening the app checks `https://cowboyjoe33.github.io/Lumina/live/manifest.json`.
+- If a newer web bundle is listed, the app downloads it in the background, checks the zip hash, and uses it on the next launch. On the title screen it can also offer **Reload**.
+- If that download fails to start, the app goes back to the last good copy.
+- On iPhone, the app may show an **Update** card when the App Store has a newer native version. **Later** hides that card for that store version.
+
+These live updates only change the web game files. A new App Store or Play upload is still needed for native changes. The first store build that contains this updater has to be installed before phones can use live updates.
+
+To ship a web-only fix, bump `webVersion` in `www/live-version.json`, merge to `main`, and let the Pages workflow publish the new zip.
