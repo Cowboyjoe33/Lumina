@@ -7,6 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "pages": "node tools/build-pages.mjs",
     "sync": "cap sync",
     "open:android": "cap open android",
     "open:ios": "cap open ios",
