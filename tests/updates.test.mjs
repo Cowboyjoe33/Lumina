@@ -211,7 +211,7 @@ test('pages build writes a zip and manifest the app can parse', () => {
     assert.ok(files['updates.js']);
     assert.ok(files['live-version.json']);
     assert.equal(JSON.parse(files['live-version.json'].toString('utf8')).webVersion, manifest.webVersion);
-    assert.ok(readFileSync(join(dir, 'index.html'), 'utf8').includes('Lumina'));
+    assert.ok(readFileSync(join(dir, 'index.html'), 'utf8').includes('Starlight Glow Match'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

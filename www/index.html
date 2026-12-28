@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lumina">
+<meta name="apple-mobile-web-app-title" content="Starlight Glow Match">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="Lumina — stack glowing stones and match them in a cozy puzzle.">
-<title>Lumina</title>
+<meta name="description" content="Starlight Glow Match — stack glowing stones and match them in a cozy puzzle.">
+<title>Starlight Glow Match</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -62,7 +62,7 @@
   .g4 { background: radial-gradient(circle at 35% 30%, #f0ddff, #b06bff 45%, #6c2fc0); clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
   .g5 { background: radial-gradient(circle at 35% 30%, #ffd6ea, #ff6ea8 42%, #d12570); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
   @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  h1 { margin: 0; text-align: center; font-size: clamp(52px, 16vw, 76px); letter-spacing: -1px; line-height: .95; color: #ffe7bf; }
+  h1 { margin: 0; text-align: center; font-size: clamp(30px, 8.4vw, 44px); letter-spacing: -0.6px; line-height: 1.02; color: #ffe7bf; }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     h1 { background: linear-gradient(180deg, #fff 10%, #ffe1a8 55%, #ffb15a); -webkit-background-clip: text; background-clip: text; color: transparent; }
   }
@@ -325,7 +325,7 @@
     <button id="title-mute" class="icon-btn mute-btn corner" type="button" aria-label="Mute"></button>
     <div class="title-wrap">
       <div class="logo-gems" aria-hidden="true"><i class="g g0"></i><i class="g g1"></i><i class="g g2"></i><i class="g g3"></i><i class="g g4"></i><i class="g g5"></i></div>
-      <h1>Lumina</h1>
+      <h1>Starlight<br>Glow Match</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
       <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
       <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small id="play-match-sub">Swap stones through the gardens.</small></button>
@@ -455,7 +455,7 @@
   </div>
   <div id="store-update" hidden>
     <div class="card" role="dialog" aria-labelledby="store-update-title" aria-modal="true">
-      <h2 id="store-update-title">A newer Lumina is ready</h2>
+      <h2 id="store-update-title">A newer Starlight Glow Match is ready</h2>
       <p>Update the app to get the latest gardens and fixes.</p>
       <button type="button" class="btn btn-stack" data-store-update><strong>Update</strong><small>Open the App Store</small></button>
       <button type="button" class="btn btn-ghost" data-store-later>Later</button>
@@ -465,7 +465,7 @@
 </div>
 <canvas id="ghost" width="80" height="80" aria-hidden="true"></canvas>
 <div id="live" class="sr-only" aria-live="polite"></div>
-<noscript><p style="padding:24px">Lumina needs JavaScript turned on to play.</p></noscript>
+<noscript><p style="padding:24px">Starlight Glow Match needs JavaScript turned on to play.</p></noscript>
 <script src="levels.js"></script>
 <script src="updates-core.js"></script>
 <script src="updates.js"></script>
@@ -779,10 +779,10 @@ const MECHANIC_INTROS = [
 ];
 const TUTORIAL = [
   {
-    title: 'Welcome to Lumina',
+    title: 'Welcome to Starlight Glow Match',
     art: 'welcome',
     lines: [
-      'Lumina is a little puzzle you can play alone.',
+      'Starlight Glow Match is a little puzzle you can play alone.',
       'There are two games. Stone Stack fits pieces. Glow Match lines up colors.'
     ]
   },
@@ -4477,7 +4477,7 @@ function commitPlace(index, r, c, held) {
     sfxClear(lineCount + Math.max(0, B.streak - 1));
     B.shake = Math.max(B.shake, lineCount >= 3 || emptied ? 14 : 8);
     buzzClear();
-    const names = ['', 'Nice!', 'Great!', 'Brilliant!', 'Radiant!', 'Lumina!'];
+    const names = ['', 'Nice!', 'Great!', 'Brilliant!', 'Radiant!', 'Starlight!'];
     let msg = emptied ? 'Spotless!' : names[Math.min(lineCount, 5)];
     if (!emptied && B.streak >= 2) msg += '  Streak x' + B.streak;
     showBlockBanner(msg);
@@ -8192,6 +8192,9 @@ function runSelfTest() {
     check('goals swans clear', goalsMetOf({ score: 10, swans: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     check('goals geese', !goalsMetOf({ score: 10, geese: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals geese clear', goalsMetOf({ score: 10, geese: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    check('app title', document.title === 'Starlight Glow Match' && document.querySelector('h1') && document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim() === 'Starlight Glow Match');
+    check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
+    check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
     check('level count', LEVELS.length === 577);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
@@ -9812,7 +9815,7 @@ function init() {
 const selfResults = runSelfTest();
 const selfBad = selfResults.filter((r) => !r.ok);
 document.body.dataset.selftest = selfBad.length ? 'fail' : 'pass';
-if (selfBad.length) console.error('Lumina self-test failed', selfBad);
+if (selfBad.length) console.error('Starlight Glow Match self-test failed', selfBad);
 init();
 
 window.__LUMINA = {

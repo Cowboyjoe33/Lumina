@@ -1,6 +1,6 @@
 {
-  "name": "Lumina",
-  "short_name": "Lumina",
+  "name": "Starlight Glow Match",
+  "short_name": "Starlight Glow Match",
   "description": "Stack glowing stones and match them in a cozy puzzle.",
   "start_url": "./index.html",
   "scope": "./",

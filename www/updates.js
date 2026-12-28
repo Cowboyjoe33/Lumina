@@ -70,11 +70,11 @@
     try {
       const data = await fetchJson('live-version.json', 4000);
       return {
-        webVersion: data && data.webVersion ? String(data.webVersion) : '1.0.0',
-        minNativeVersion: data && data.minNativeVersion ? String(data.minNativeVersion) : '1.0.0'
+        webVersion: data && data.webVersion ? String(data.webVersion) : '1.1.0',
+        minNativeVersion: data && data.minNativeVersion ? String(data.minNativeVersion) : '1.1.0'
       };
     } catch (e) {
-      return { webVersion: '1.0.0', minNativeVersion: '1.0.0' };
+      return { webVersion: '1.1.0', minNativeVersion: '1.1.0' };
     }
   }
 

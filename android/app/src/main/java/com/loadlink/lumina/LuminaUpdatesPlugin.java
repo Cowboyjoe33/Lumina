@@ -31,8 +31,8 @@ public class LuminaUpdatesPlugin extends Plugin {
     @PluginMethod
     public void getInfo(PluginCall call) {
         JSObject ret = new JSObject();
-        String version = "1.0.0";
-        String build = "1";
+        String version = "1.1.0";
+        String build = "2";
         try {
             PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             if (info.versionName != null) version = info.versionName;

@@ -33,7 +33,7 @@ enum LuminaUpdateStore {
            let version = json["webVersion"] as? String {
             return version
         }
-        return "1.0.0"
+        return "1.1.0"
     }
 
     static func currentWebVersion() -> String {

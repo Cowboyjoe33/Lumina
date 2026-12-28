@@ -34,8 +34,8 @@ public class LuminaUpdatesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func getInfo(_ call: CAPPluginCall) {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
         call.resolve([
             "platform": "ios",
             "nativeVersion": version,

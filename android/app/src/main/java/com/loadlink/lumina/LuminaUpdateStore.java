@@ -43,9 +43,9 @@ final class LuminaUpdateStore {
     static String builtinWebVersion(Context context) {
         try (InputStream in = context.getAssets().open("public/live-version.json")) {
             JSONObject json = new JSONObject(new String(readAll(in), StandardCharsets.UTF_8));
-            return json.optString("webVersion", "1.0.0");
+            return json.optString("webVersion", "1.1.0");
         } catch (Exception e) {
-            return "1.0.0";
+            return "1.1.0";
         }
     }
 

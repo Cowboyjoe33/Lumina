@@ -1,6 +1,6 @@
-# Lumina
+# Starlight Glow Match
 
-Lumina is a little puzzle you play in the phone browser. It has two games in one:
+Starlight Glow Match is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
 - **Glow Match** — swap stones to line up colors, through 577 gardens.
@@ -9,9 +9,9 @@ There are no ads and no accounts. Scores stay on the phone.
 
 ## How to play
 
-The first time you open Lumina, a few cards show the goal and the controls. Skip them if you want. The **How to Play** button on the title screen shows the cards again. The first time a garden uses a new challenge, a short note pops up and explains what to do.
+The first time you open Starlight Glow Match, a few cards show the goal and the controls. Skip them if you want. The **How to Play** button on the title screen shows the cards again. The first time a garden uses a new challenge, a short note pops up and explains what to do.
 
-Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 gardens adds an extra move. Every 20 gardens opens a garden frame you can choose in the **Trophy Room**. That room keeps trophies and shows three small goals that change each day. Opening Lumina on a new day adds to a play streak. Hints stop at 5, and extra moves stop at 3, so a hard garden stays a puzzle.
+Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 gardens adds an extra move. Every 20 gardens opens a garden frame you can choose in the **Trophy Room**. That room keeps trophies and shows three small goals that change each day. Opening Starlight Glow Match on a new day adds to a play streak. Hints stop at 5, and extra moves stop at 3, so a hard garden stays a puzzle.
 
 ### Stone Stack
 
@@ -76,7 +76,7 @@ You can also copy the project onto a computer and double-click `www/index.html`.
 3. Tap **Add to Home Screen**.
 4. Tap **Add**.
 
-A Lumina icon appears with your other apps. Open that. It fills the screen like a normal app.
+A Starlight Glow Match icon appears with your other apps. Open that. It fills the screen like a normal app.
 
 ### Add it to an Android home screen
 
@@ -87,7 +87,7 @@ A Lumina icon appears with your other apps. Open that. It fills the screen like 
 
 ### Play with no internet
 
-Open the home-screen icon **once while you are online**. The phone saves a copy. After that, the icon can open Lumina with no connection.
+Open the home-screen icon **once while you are online**. The phone saves a copy. After that, the icon can open Starlight Glow Match with no connection.
 
 If you update the game later, open the link in the browser once while online so the phone can grab the new copy.
 

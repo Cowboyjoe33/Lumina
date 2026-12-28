@@ -136,8 +136,8 @@ const sha256 = createHash('sha256').update(zip).digest('hex');
 const storeVersion = await lookupStoreVersion();
 const manifest = {
   schema: 1,
-  webVersion: String(versionInfo.webVersion || '1.0.0'),
-  minNativeVersion: String(versionInfo.minNativeVersion || '1.0.0'),
+  webVersion: String(versionInfo.webVersion || '1.1.0'),
+  minNativeVersion: String(versionInfo.minNativeVersion || '1.1.0'),
   url: PUBLIC_BASE + 'live/www.zip',
   sha256,
   storeVersion,
