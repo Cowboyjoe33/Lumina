@@ -40,7 +40,7 @@ const port = server.address().port;
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,
-  protocolTimeout: 900000,
+  protocolTimeout: 1800000,
   args: ['--no-sandbox', '--disable-dev-shm-usage']
 });
 const page = await browser.newPage();
@@ -68,17 +68,32 @@ const table = await page.evaluate(async (tries, fromGarden, toGarden) => {
   for (let i = fromGarden - 1; i < last; i++) {
     let wins = 0;
     let loss = null;
+    let usedSum = 0;
+    let usedMin = null;
+    let usedMax = null;
+    let leftSum = 0;
     for (let n = 0; n < tries; n++) {
       const result = window.__LUMINA.solve(i);
+      const left = Math.max(0, result.moves || 0);
+      const used = Math.max(0, levels[i].moves - left);
+      usedSum += used;
+      leftSum += left;
+      if (usedMin == null || used < usedMin) usedMin = used;
+      if (usedMax == null || used > usedMax) usedMax = used;
       if (result.win) wins++;
       else if (!loss) loss = result;
     }
     rows.push({
       garden: i + 1,
       name: levels[i].name,
+      allowed: levels[i].moves,
       wins,
       tries,
       rate: wins / tries,
+      usedAvg: usedSum / tries,
+      usedMin,
+      usedMax,
+      leftAvg: leftSum / tries,
       loss
     });
   }
@@ -88,12 +103,15 @@ await browser.close();
 server.close();
 
 let failed = 0;
-console.log('garden\twins\trate\tname');
+console.log('garden\twins\trate\tused\tleft\tallowed\tname');
 for (const row of table) {
   const pct = Math.round(row.rate * 100);
   if (row.wins === 0) failed++;
   const extra = row.loss ? '\t' + JSON.stringify(row.loss) : '';
-  console.log(row.garden + '\t' + row.wins + '/' + row.tries + '\t' + pct + '%\t' + row.name + extra);
+  const used = row.usedMin === row.usedMax
+    ? String(row.usedMin)
+    : (row.usedMin + '-' + row.usedMax + ' avg ' + row.usedAvg.toFixed(1));
+  console.log(row.garden + '\t' + row.wins + '/' + row.tries + '\t' + pct + '%\t' + used + '\t' + row.leftAvg.toFixed(1) + '\t' + row.allowed + extra + '\t' + row.name);
 }
 console.log(failed ? ('UNBEATEN ' + failed) : 'ALL BEATABLE');
 process.exit(failed ? 1 : 0);

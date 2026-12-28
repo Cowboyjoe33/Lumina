@@ -1,4 +1,4 @@
-# Lumina store listing
+# Starlight Glow Match store listing
 
 Copy these words into Google Play Console and App Store Connect. The pictures are in the `store-assets` folder.
 
@@ -6,12 +6,12 @@ The app is published by **Load Link, Inc.**
 
 | | |
 | --- | --- |
-| App name | Lumina |
+| App name | Starlight Glow Match |
 | Developer | Load Link, Inc. |
 | Contact email | jhjoedirt@yahoo.com |
 | Android package name | `com.loadlink.lumina` |
 | Apple bundle id | `com.loadlink.lumina` |
-| Version | 1.0.0 (build 1) |
+| Version | 1.1.0 (build 2) |
 | Category | Games > Puzzle |
 | Price | Free |
 | Google Play content rating | Everyone |
@@ -40,13 +40,13 @@ Stack stones. Match the glow.
 Use this for both stores. It is well under the 4,000 character limit.
 
 ```
-Lumina is a cozy puzzle you can play for a minute or for a long quiet while. Two games live in one app. There are no ads.
+Starlight Glow Match is a cozy puzzle you can play for a minute or for a long quiet while. Two games live in one app. There are no ads.
 
 Stone Stack
 Drag glowing pieces onto the board. Fill a whole row or a whole column and those stones clear. Clear again on your next drop to build a streak. Empty the board for a Spotless bonus. The round ends when none of the three pieces fit. Your best score stays on this device.
 
 Glow Match
-Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 352 gardens.
+Swap stones to line up three or more of the same color. Stones fall, new ones drop in, and chains can keep going. Play through 577 gardens.
 
 Special stones:
 • Match 4 to make a Beam. It clears a whole row or column.
@@ -54,17 +54,17 @@ Special stones:
 • Make a T or an L to make a Burst. It clears a small patch.
 • Swap two special stones for a bigger blast.
 
-Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, or bound hares. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
+Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, bound hares, slink foxes, spring deer, wade herons, glide otters, paddle beavers, dig badgers, or dive kestrels. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
 
 Made to be quiet
-Lumina has no ads, no accounts, and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the game works with no internet connection.
+Starlight Glow Match has no ads, no accounts, and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the game works with no internet connection.
 
 Published by Load Link, Inc.
 ```
 
 ## Apple keywords
 
-Paste this into the keywords field. It is under the 100 character limit. Do not add the word Lumina. Apple already has the name.
+Paste this into the keywords field. It is under the 100 character limit. Do not add the words Starlight Glow Match. Apple already has the name.
 
 ```
 puzzle,match3,blocks,stones,casual,offline,gems,relax,brain,garden
