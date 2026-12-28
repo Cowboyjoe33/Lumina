@@ -2266,6 +2266,46 @@ function drawGem(ctx, x, y, cell, color, special, alpha, scale) {
   if (special) drawSpecial(ctx, special, cell, sc);
   ctx.restore();
 }
+function drawStackStone(ctx, x, y, cell, color, alpha, scale) {
+  const pal = COLORS[color] || COLORS[0];
+  const sc = scale == null ? 1 : scale;
+  const a = alpha == null ? 1 : alpha;
+  const size = (cell - 4) * sc;
+  if (size < 1 || a <= 0) return;
+  const radius = Math.max(3, 8 * sc);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = pal.deep;
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+  ctx.lineWidth = Math.max(1, cell * 0.035 * sc);
+  pathRound(ctx, -size / 2, -size / 2, size, size, radius);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  pathRound(ctx, -size / 2 + 1.5 * sc, -size / 2 + 1.5 * sc, size - 3 * sc, size * 0.28, Math.max(2, radius * 0.7));
+  ctx.fill();
+  const rad = size * 0.3;
+  ctx.fillStyle = pal.light;
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = Math.max(1, cell * 0.028 * sc);
+  fillGemShape(ctx, color, rad);
+  if (color === 1) {
+    ctx.beginPath();
+    ctx.arc(0, 0, rad * 0.52, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = Math.max(1.4, cell * 0.035 * sc);
+    ctx.stroke();
+  } else if (color === 2) {
+    ctx.beginPath();
+    ctx.moveTo(0, -rad * 0.65);
+    ctx.lineTo(0, rad * 0.6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = Math.max(1, cell * 0.028 * sc);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawIce(ctx, x, y, cell, layers, alpha) {
   const s = cell;
   ctx.save();
@@ -3105,6 +3145,15 @@ function fillCell(ctx, L, r, c, color) {
   ctx.fillStyle = color;
   ctx.fill();
 }
+function strokeCell(ctx, L, r, c, color, width) {
+  if (!inside(r, c)) return;
+  const x = L.origin + c * L.cell;
+  const y = L.origin + r * L.cell;
+  pathRound(ctx, x + 3, y + 3, L.cell - 6, L.cell - 6, 7);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
 function measure(canvas) {
   if (!canvas || !canvas.parentElement) return null;
   const stage = canvas.parentElement;
@@ -3173,7 +3222,7 @@ function paintTutorialArt(canvas, kind) {
       pathRound(ctx, 18 + c * 46, 50, 40, 40, 8);
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       ctx.fill();
-      drawGem(ctx, 38 + c * 46, 70, 32, 2, null, 1, 1);
+      drawStackStone(ctx, 38 + c * 46, 70, 40, 2, 1, 1);
     }
     drawGem(ctx, 100, 34, 28, 1, null, 1, 1);
     drawGem(ctx, 128, 34, 28, 1, null, 1, 1);
@@ -4492,13 +4541,31 @@ function drawBlock(L) {
     if (color == null) continue;
     const x = L.origin + c * L.cell + L.cell / 2;
     const y = L.origin + r * L.cell + L.cell / 2;
-    drawGem(ctx, x, y, L.cell, color, null, 1, birthScale(r, c));
+    drawStackStone(ctx, x, y, L.cell, color, 1, birthScale(r, c));
+  }
+  if (B.preview && B.preview.overlaps && B.preview.valid && B.drag) {
+    const piece = heldPiece();
+    if (piece) {
+      const ln = lineWouldClear(B.grid, piece, B.preview.r, B.preview.c);
+      const glow = 'rgba(255, 206, 90, 0.5)';
+      const rim = 'rgba(255, 224, 138, 0.95)';
+      for (const rr of ln.rows) for (let cc = 0; cc < 8; cc++) {
+        if (B.grid[rr][cc] == null) continue;
+        fillCell(ctx, L, rr, cc, glow);
+        strokeCell(ctx, L, rr, cc, rim, Math.max(2, L.cell * 0.06));
+      }
+      for (const cc of ln.cols) for (let rr = 0; rr < 8; rr++) {
+        if (ln.rows.has(rr) || B.grid[rr][cc] == null) continue;
+        fillCell(ctx, L, rr, cc, glow);
+        strokeCell(ctx, L, rr, cc, rim, Math.max(2, L.cell * 0.06));
+      }
+    }
   }
   for (const d of B.deaths) {
     const p = Math.min(1, d.age / 0.22);
     const x = L.origin + d.c * L.cell + L.cell / 2;
     const y = L.origin + d.r * L.cell + L.cell / 2;
-    drawGem(ctx, x, y, L.cell, d.color, null, 1 - p, 1 - p * 0.35);
+    drawStackStone(ctx, x, y, L.cell, d.color, 1 - p, 1 - p * 0.35);
   }
   drawFx(ctx, B);
 }
@@ -6644,6 +6711,28 @@ function runSelfTest() {
     check('ghost lift clears thumb', 640 - (liftBox.top + liftBox.h) >= 100, String(640 - (liftBox.top + liftBox.h)));
     const topBox = floatingGhostBox(180, 40, { w: 3, h: 3 }, 40);
     check('ghost stays on screen', topBox.top >= GHOST_EDGE, String(topBox.top));
+    const stoneCanvas = document.createElement('canvas');
+    stoneCanvas.width = 48;
+    stoneCanvas.height = 48;
+    const stoneCtx = stoneCanvas.getContext('2d');
+    let stackFillOk = true;
+    let stackFillDetail = '';
+    for (let color = 0; color < COLORS.length; color++) {
+      stoneCtx.clearRect(0, 0, 48, 48);
+      drawStackStone(stoneCtx, 24, 24, 48, color, 1, 1);
+      const corner = stoneCtx.getImageData(10, 38, 1, 1).data;
+      const center = stoneCtx.getImageData(24, 24, 1, 1).data;
+      const cornerLum = corner[0] * 0.3 + corner[1] * 0.59 + corner[2] * 0.11;
+      const centerLum = center[0] * 0.3 + center[1] * 0.59 + center[2] * 0.11;
+      const filled = corner[3] > 200 && (corner[0] + corner[1] + corner[2]) > 40;
+      const lighter = centerLum > cornerLum + 18;
+      if (!filled || !lighter) {
+        stackFillOk = false;
+        stackFillDetail = COLORS[color].name + ' corner ' + corner[0] + ',' + corner[1] + ',' + corner[2] + ' center ' + center[0] + ',' + center[1] + ',' + center[2];
+        break;
+      }
+    }
+    check('stack stones fill the cell', stackFillOk, stackFillDetail);
     const b = emptyGrid();
     b[0][0] = makeGem(1); b[0][1] = makeGem(1); b[0][2] = makeGem(2);
     check('no short match', findGroups(b).length === 0);
