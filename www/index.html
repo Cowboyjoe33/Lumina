@@ -8192,7 +8192,7 @@ function runSelfTest() {
     check('goals swans clear', goalsMetOf({ score: 10, swans: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     check('goals geese', !goalsMetOf({ score: 10, geese: {} }, 50, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
     check('goals geese clear', goalsMetOf({ score: 10, geese: {} }, 10, [0, 0, 0, 0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
-    check('app title', document.title === 'Starlight Glow Match' && document.querySelector('h1') && document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim() === 'Starlight Glow Match');
+    check('app title', document.title === 'Starlight Glow Match' && document.querySelector('h1') && document.querySelector('h1').innerText.replace(/\s+/g, ' ').trim() === 'Starlight Glow Match');
     check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
     check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
     check('level count', LEVELS.length === 577);
