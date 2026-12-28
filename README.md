@@ -3,7 +3,7 @@
 Lumina is a little puzzle you play in the phone browser. It has two games in one:
 
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
-- **Glow Match** — swap stones to line up colors, through 352 gardens.
+- **Glow Match** — swap stones to line up colors, through 577 gardens.
 
 There are no ads and no accounts. Scores stay on the phone.
 
@@ -17,7 +17,7 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 
 1. Tap **Stone Stack** on the title screen.
 2. Drag a piece from the bottom onto the board. It floats above your finger so you can see it.
-3. Fill a whole row or a whole column and those stones clear.
+3. If that spot would fill a whole row or a whole column, the whole line lights up before you let go. Then those stones clear.
 4. Clear on your next drop too and you build a **streak**, which is worth more points.
 5. Empty the whole board for a **Spotless** bonus.
 6. The round ends when none of the three pieces fit. Your best score is remembered on this phone.
@@ -28,11 +28,11 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
 2. Swipe a stone into a neighbor, or tap one stone and then a neighbor.
 3. Line up **3 or more** of the same color. Stones fall and new ones drop in. Chains can keep going.
 4. Special stones:
-   - **Beam** — match 4 in a line. Clears that whole row or column.
+   - **Beam** — match 4 in a line. A left or right swipe makes a Beam that clears that row. An up or down swipe makes a Beam that clears that column.
    - **Nova** — match 5 in a line. Clears every stone of one color.
    - **Burst** — make a T or an L. Clears a 3 by 3 patch.
-   - Swap two special stones for a bigger blast.
-5. Some gardens ask for extra goals:
+   - Swap two special stones for a bigger blast. Beam with Beam clears a cross. Beam with Burst clears three rows and three columns. Burst with Burst clears a 5 by 5 patch. Nova with Beam or Burst turns every stone of that color into the same special and sets them off. Nova with Nova still clears the whole board.
+5. Tap a goal at the top of a garden to see a picture and a short note about what to do. Some gardens ask for extra goals:
    - **Collect** a number of one color (Ember, Sun, Leaf, Tide, Dusk, or Bloom).
    - **Puddles** sit under stones and clear when you match on them.
    - **Frost** pins a stone. A match next to it, or a special, melts a layer.
@@ -49,7 +49,16 @@ Every 5 gardens you clear, a small bloom puts a hint in your pocket. Every 10 ga
    - **Moths** do not fall. Each moth shows a stone color. A match of that color two steps away on a slant flutters one layer. A straight line does nothing, and one step on the slant does nothing. A different color does nothing. A darker moth needs two.
    - **Owls** do not fall. Each owl shows a stone color. A match of that color three steps away, in its row or its column, hoots one layer. Two steps away does nothing, and so does anything farther. A slant does nothing. A different color does nothing. A darker owl needs two.
    - **Hares** do not fall. Each hare shows a stone color. A match of that color a long leap away, three steps one way and one step to the side, bounds one layer. A straight line does nothing, and a short hop does nothing. A different color does nothing. A darker hare needs two.
-6. Finish every goal before you run out of moves. You earn 1, 2, or 3 stars from your score.
+   - **Foxes** do not fall. Each fox shows a stone color. A match of that color a prowl away, three steps one way and two steps to the side, slinks one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker fox needs two.
+   - **Deer** do not fall. Each deer shows a stone color. A match of that color a long slant away, three steps one way and three steps to the side, springs one layer. A straight line does nothing, and a prowl does nothing. A different color does nothing. A darker deer needs two.
+   - **Herons** do not fall. Each heron shows a stone color. A match of that color four steps away, in its row or its column, wades one layer. Three steps away does nothing, and so does anything farther. A different color does nothing. A darker heron needs two.
+   - **Otters** do not fall. Each otter shows a stone color. A match of that color a glide away, four steps one way and one step to the side, glides one layer. A straight line does nothing, and a long leap does nothing. A different color does nothing. A darker otter needs two.
+   - **Beavers** do not fall. Each beaver shows a stone color. A match of that color a paddle away, four steps one way and two steps to the side, paddles one layer. A straight line does nothing, and a glide does nothing. A different color does nothing. A darker beaver needs two.
+   - **Badgers** do not fall. Each badger shows a stone color. A match of that color a dig away, four steps one way and three steps to the side, digs one layer. A straight line does nothing, and a paddle does nothing. A different color does nothing. A darker badger needs two.
+   - **Kestrels** do not fall. Each kestrel shows a stone color. A match of that color a dive away, four steps one way and four steps to the side, dives one layer. A straight line does nothing, and a dig does nothing. A different color does nothing. A darker kestrel needs two.
+   - **Swans** do not fall. Each swan shows a stone color. A match of that color five steps away, in its row or its column, sails one layer. Four steps away does nothing, and so does anything farther. A different color does nothing. A darker swan needs two.
+   - **Geese** do not fall. Each goose shows a stone color. A match of that color a waddle away, five steps one way and one step to the side, honks one layer. A straight line does nothing, and a sail does nothing. A different color does nothing. A darker goose needs two.
+6. Finish every goal before you run out of moves. Leftover moves and leftover special stones add bonus points. You earn 1, 2, or 3 stars from the total score.
 7. Wait a moment and a hint glows. If nothing can match, the board shuffles.
 
 The speaker button turns sound off. That choice is saved too.
