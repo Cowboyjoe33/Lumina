@@ -22,7 +22,7 @@ window.LUMINA_LEVELS = [
   { name: 'Starlight', moves: 24, score: 3000, s2: 3900, s3: 4800, colors: 6 },
   { name: 'Mixed Garden', moves: 30, score: 2550, s2: 3300, s3: 4050, colors: 6, jelly: { kind: 'scatter', count: 13, layers: 1 }, collect: [{ color: 2, n: 16 }] },
   { name: 'Frozen Bloom', moves: 30, score: 1700, s2: 2450, s3: 3350, colors: 6, ice: { kind: 'scatter', count: 8, layers: 2 }, collect: [{ color: 5, n: 16 }] },
-  { name: 'Lumina Peak', moves: 36, score: 1200, s2: 2100, s3: 3000, colors: 6, jelly: { kind: 'checker', from: 4, layers: 1 }, ice: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 4, layers: 1 } },
+  { name: 'Starlight Peak', moves: 36, score: 1200, s2: 2100, s3: 3000, colors: 6, jelly: { kind: 'checker', from: 4, layers: 1 }, ice: { kind: 'box', r0: 3, r1: 4, c0: 3, c1: 4, layers: 1 } },
 
   { name: 'Quiet Steps', moves: 24, score: 3650, s2: 4550, s3: 5550, colors: 5 },
   { name: 'Sunhollow', moves: 18, score: 3200, s2: 3950, s3: 4850, colors: 5, collect: [{ color: 1, n: 19 }] },
