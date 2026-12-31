@@ -72,6 +72,27 @@ test('parseItunesLookup reads the public App Store version', () => {
   }).ok, false);
 });
 
+test('a 1.2.0 live bundle is not offered to 1.1.x native apps', () => {
+  const manifest = {
+    webVersion: '1.2.0',
+    minNativeVersion: '1.2.0',
+    url: 'https://cowboyjoe33.github.io/Lumina/live/www.zip',
+    sha256: 'd'.repeat(64)
+  };
+  assert.equal(Core.shouldOfferLiveUpdate({
+    native: true,
+    manifest,
+    currentWebVersion: '1.1.1',
+    nativeVersion: '1.1.1'
+  }).reason, 'needs-native');
+  assert.equal(Core.shouldOfferLiveUpdate({
+    native: true,
+    manifest,
+    currentWebVersion: '1.1.1',
+    nativeVersion: '1.2.0'
+  }).offer, true);
+});
+
 test('live updates stay off in a browser and fall back when the bundle is not newer', () => {
   const manifest = {
     webVersion: '1.0.1',
@@ -209,7 +230,11 @@ test('pages build writes a zip and manifest the app can parse', () => {
     assert.ok(files['index.html']);
     assert.ok(files['levels.js']);
     assert.ok(files['updates.js']);
+    assert.ok(files['ads.js']);
+    assert.ok(files['ads-core.js']);
+    assert.ok(files['ads-config.js']);
     assert.ok(files['live-version.json']);
+    assert.equal(JSON.parse(files['live-version.json'].toString('utf8')).minNativeVersion, '1.2.0');
     assert.equal(JSON.parse(files['live-version.json'].toString('utf8')).webVersion, manifest.webVersion);
     assert.ok(readFileSync(join(dir, 'index.html'), 'utf8').includes('Starlight Glow Match'));
   } finally {

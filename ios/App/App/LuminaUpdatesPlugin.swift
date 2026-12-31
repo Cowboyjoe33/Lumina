@@ -36,13 +36,19 @@ public class LuminaUpdatesPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getInfo(_ call: CAPPluginCall) {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
-        call.resolve([
+        var payload: [String: Any] = [
             "platform": "ios",
             "nativeVersion": version,
             "nativeBuild": build,
             "webVersion": LuminaUpdateStore.currentWebVersion(),
             "rejectedVersion": LuminaUpdateStore.defaults.string(forKey: LuminaUpdateStore.rejectedVersionKey) ?? ""
-        ])
+        ]
+        #if DEBUG
+        payload["debug"] = true
+        #else
+        payload["debug"] = false
+        #endif
+        call.resolve(payload)
     }
 
     @objc func downloadBundle(_ call: CAPPluginCall) {

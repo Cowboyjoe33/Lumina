@@ -334,7 +334,7 @@
       <button id="play-help" class="btn btn-ghost" type="button">How to Play</button>
       <button id="play-settings" class="btn btn-ghost" type="button">Settings</button>
       <p id="title-best" class="fine"></p>
-      <p class="fine">No ads. Scores stay on this phone.</p>
+      <p class="fine">Scores stay on this phone.</p>
       <p class="fine"><a href="privacy.html">Privacy</a></p>
     </div>
   </section>
@@ -351,6 +351,13 @@
           <p id="vibrate-state">On. A short buzz when stones clear.</p>
         </div>
         <button id="vibrate-toggle" class="switch" type="button" role="switch" aria-pressed="true" aria-label="Vibration on"><i></i></button>
+      </div>
+      <div id="ad-privacy-row" class="setting-row" hidden>
+        <div>
+          <strong>Ad privacy choices</strong>
+          <p>Change whether ads may use information from this phone.</p>
+        </div>
+        <button id="ad-privacy-open" class="btn btn-ghost" type="button" style="width:auto;min-height:44px;padding:8px 14px;">Open</button>
       </div>
     </div>
   </section>
@@ -375,6 +382,7 @@
       <p>Reach every goal before you run out of moves. When a garden is clear, leftover moves and leftover special stones add bonus points. Stars come from that total score. Wait a moment for a hint. If nothing can match, the board shuffles.</p>
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
+      <p>The phone apps sometimes show a full-screen ad after a finished garden or a finished Stone Stack round. Ads wait until you have cleared 10 gardens, they never appear in the middle of a puzzle, and they stay away on the first launch and during the how-to cards. The website version does not show ads.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
   </section>
@@ -469,6 +477,9 @@
 <script src="levels.js"></script>
 <script src="updates-core.js"></script>
 <script src="updates.js"></script>
+<script src="ads-config.js"></script>
+<script src="ads-core.js"></script>
+<script src="ads.js"></script>
 <script>
 /* Lumina — original puzzle. All art and sound are generated here. */
 const SAVE_KEY = 'lumina-v1';
@@ -3922,10 +3933,16 @@ function flushRewards() {
   const build = rewardModals.shift();
   openSheet((card) => build(card, () => { hideOverlay(); flushRewards(); }), true);
 }
+function afterAdBreak(kind, fn) {
+  const go = () => { fn(); };
+  if (window.LuminaAds && window.LuminaAds.maybeShow) {
+    Promise.resolve(window.LuminaAds.maybeShow(kind)).then(go, go);
+  } else go();
+}
 function continueAfterWin(fn) {
   hideOverlay();
   const step = () => {
-    if (!rewardModals.length) { fn(); return; }
+    if (!rewardModals.length) { afterAdBreak('glow', fn); return; }
     const build = rewardModals.shift();
     openSheet((card) => build(card, () => { hideOverlay(); step(); }), true);
   };
@@ -4508,6 +4525,7 @@ function showBlockOver() {
   if (B.phase !== 'ending') return;
   B.phase = 'over';
   if (screen !== 'screen-block' || !$('overlay').hidden) return;
+  if (window.LuminaAds && window.LuminaAds.noteStackRound) window.LuminaAds.noteStackRound();
   sfxLose();
   const fresh = B.score > B.bestAtStart && B.score > 0;
   openCard((card) => {
@@ -4515,8 +4533,8 @@ function showBlockOver() {
     card.appendChild(el('p', null, "The pieces don't fit."));
     card.appendChild(el('p', 'big-score', fmt(B.score)));
     card.appendChild(el('p', null, 'Best ' + fmt(save.best)));
-    card.appendChild(makeBtn('btn-stack', 'Play again', startBlock));
-    card.appendChild(makeBtn('btn-ghost', 'Menu', () => showScreen('screen-title')));
+    card.appendChild(makeBtn('btn-stack', 'Play again', () => afterAdBreak('stack', startBlock)));
+    card.appendChild(makeBtn('btn-ghost', 'Menu', () => afterAdBreak('stack', () => showScreen('screen-title'))));
   });
   announce('Round over. Score ' + B.score + '.');
 }
@@ -5276,6 +5294,7 @@ function finishTutorial(openHelp) {
   if (openHelp) showScreen('screen-help');
   else hideOverlay();
   flushRewards();
+  if (window.LuminaAds && window.LuminaAds.afterTutorial) window.LuminaAds.afterTutorial();
 }
 function showTutorial() {
   let step = 0;
@@ -6331,6 +6350,7 @@ function enterWin() {
     for (let i = 0; i < goals.length; i++) pushToast('Daily goal: ' + goals[i].label);
   } catch (err) {}
   persist();
+  if (window.LuminaAds && window.LuminaAds.noteGlowClear) window.LuminaAds.noteGlowClear();
   sfxWin();
   confetti();
   announce('Garden clear. ' + stars + (stars === 1 ? ' star.' : ' stars.') + ' Score ' + fmt(M.score) + '.');
@@ -8195,6 +8215,8 @@ function runSelfTest() {
     check('app title', document.title === 'Starlight Glow Match' && document.querySelector('h1') && document.querySelector('h1').innerText.replace(/\s+/g, ' ').trim() === 'Starlight Glow Match');
     check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
     check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
+    check('ad scripts', typeof window.LuminaAds === 'object' && typeof window.LuminaAds.maybeShow === 'function' && typeof window.LuminaAdsCore === 'object');
+    check('title fine print', Array.from(document.querySelectorAll('#screen-title .fine')).some((n) => n.textContent === 'Scores stay on this phone.'));
     check('level count', LEVELS.length === 577);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Starlight Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
@@ -9767,6 +9789,10 @@ function init() {
   $('trophy-back').addEventListener('click', () => { sfxTap(); showScreen('screen-title'); });
   $('play-settings').addEventListener('click', () => { unlockAudio(); sfxTap(); openSettings(); });
   $('settings-back').addEventListener('click', () => { sfxTap(); closeSettings(); });
+  if ($('ad-privacy-open')) $('ad-privacy-open').addEventListener('click', () => {
+    sfxTap();
+    if (window.LuminaAds && window.LuminaAds.openPrivacyOptions) window.LuminaAds.openPrivacyOptions();
+  });
   $('vibrate-toggle').addEventListener('click', () => { unlockAudio(); sfxTap(); setVibrate(save.vibrate === false); });
   $('play-help').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
   $('help-tour').addEventListener('click', () => { unlockAudio(); sfxTap(); showTutorial(); });
@@ -9801,6 +9827,19 @@ function init() {
   if (!save.tutorial) showTutorial();
   else flushRewards();
   setupNativeShell();
+  window.__luminaAdsHooks = {
+    tutorialDone: () => !!save.tutorial,
+    gardensCleared: () => clearedCount(),
+    inGameplay: () => {
+      if (screen === 'screen-match') return M.phase !== 'win' && M.phase !== 'lose';
+      if (screen === 'screen-block') return B.phase === 'play' || B.phase === 'ending';
+      return false;
+    }
+  };
+  if (window.LuminaAds) {
+    window.LuminaAds.start();
+    if (window.LuminaAds.refreshPrivacyButton) window.LuminaAds.refreshPrivacyButton();
+  }
   if (window.LuminaUpdates) {
     window.LuminaUpdates.notifyReady();
     window.LuminaUpdates.start();

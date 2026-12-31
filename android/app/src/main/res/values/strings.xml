@@ -4,4 +4,7 @@
     <string name="title_activity_main">Starlight Glow Match</string>
     <string name="package_name">com.loadlink.lumina</string>
     <string name="custom_url_scheme">com.loadlink.lumina</string>
+    <!-- Google test AdMob app ID. No Android AdMob app exists yet.
+         Replace this with the real Android app ID after that app is created. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>
