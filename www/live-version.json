@@ -1,4 +1,5 @@
 {
-  "webVersion": "1.1.0",
-  "minNativeVersion": "1.1.0"
+  "webVersion": "1.1.1",
+  "minNativeVersion": "1.1.0",
+  "storeVersion": "1.1.0"
 }

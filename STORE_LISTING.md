@@ -11,7 +11,7 @@ The app is published by **Load Link, Inc.**
 | Contact email | jhjoedirt@yahoo.com |
 | Android package name | `com.loadlink.lumina` |
 | Apple bundle id | `com.loadlink.lumina` |
-| Version | 1.1.0 (build 2) |
+| Version | 1.1.1 (build 3) |
 | Category | Games > Puzzle |
 | Price | Free |
 | Google Play content rating | Everyone |
@@ -88,10 +88,14 @@ Upload these files from `store-assets`.
 
 | File | Size | Where it goes |
 | --- | --- | --- |
-| `iphone-6.7-title.png` | 1290 × 2796 | App Store, 6.7-inch iPhone |
-| `iphone-6.7-stone-stack.png` | 1290 × 2796 | App Store, 6.7-inch iPhone |
-| `iphone-6.7-glow-match.png` | 1290 × 2796 | App Store, 6.7-inch iPhone |
-| `iphone-6.7-level-complete.png` | 1290 × 2796 | App Store, 6.7-inch iPhone |
+| `screenshots-v2/iphone-6.9-1320x2868-title.png` | 1320 × 2868 | App Store, 6.9-inch iPhone |
+| `screenshots-v2/iphone-6.9-1320x2868-stone-stack.png` | 1320 × 2868 | App Store, 6.9-inch iPhone |
+| `screenshots-v2/iphone-6.9-1320x2868-glow-match.png` | 1320 × 2868 | App Store, 6.9-inch iPhone |
+| `screenshots-v2/iphone-6.9-1320x2868-level-complete.png` | 1320 × 2868 | App Store, 6.9-inch iPhone |
+| `screenshots-v2/iphone-6.5-1284x2778-title.png` | 1284 × 2778 | App Store, 6.5-inch iPhone |
+| `screenshots-v2/iphone-6.5-1284x2778-stone-stack.png` | 1284 × 2778 | App Store, 6.5-inch iPhone |
+| `screenshots-v2/iphone-6.5-1284x2778-glow-match.png` | 1284 × 2778 | App Store, 6.5-inch iPhone |
+| `screenshots-v2/iphone-6.5-1284x2778-level-complete.png` | 1284 × 2778 | App Store, 6.5-inch iPhone |
 | `android-phone-title.png` | 1080 × 1920 | Google Play phone screenshots |
 | `android-phone-stone-stack.png` | 1080 × 1920 | Google Play phone screenshots |
 | `android-phone-glow-match.png` | 1080 × 1920 | Google Play phone screenshots |
@@ -100,4 +104,4 @@ Upload these files from `store-assets`.
 | `play-icon-512.png` | 512 × 512 | Google Play high-res icon |
 | `play-feature-graphic-1024x500.png` | 1024 × 500 | Google Play feature graphic |
 
-The four iPhone pictures, in order: the title screen, Stone Stack, Glow Match, and a garden you just cleared. The four Android pictures are the same four moments.
+The four iPhone pictures, in order: the title screen, Stone Stack, Glow Match, and a garden you just cleared. Use the `screenshots-v2` files. They show the Starlight Glow Match name. The older `iphone-6.7-*.png` pictures still show the old Lumina title. The four Android pictures are the same four moments.

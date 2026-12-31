@@ -62,7 +62,7 @@
   .g4 { background: radial-gradient(circle at 35% 30%, #f0ddff, #b06bff 45%, #6c2fc0); clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
   .g5 { background: radial-gradient(circle at 35% 30%, #ffd6ea, #ff6ea8 42%, #d12570); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
   @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  h1 { margin: 0; text-align: center; font-size: clamp(30px, 8.4vw, 44px); letter-spacing: -0.6px; line-height: 1.02; color: #ffe7bf; }
+  h1 { margin: 0; text-align: center; font-size: clamp(28px, 8.2vw, 42px); letter-spacing: -0.6px; line-height: 1.02; color: #ffe7bf; }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     h1 { background: linear-gradient(180deg, #fff 10%, #ffe1a8 55%, #ffb15a); -webkit-background-clip: text; background-clip: text; color: transparent; }
   }
@@ -278,7 +278,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (max-height: 700px) {
     .title-wrap { padding-top: 16px; }
-    h1 { font-size: 48px; }
+    h1 { font-size: clamp(26px, 7.4vw, 34px); }
     .logo-gems { height: 40px; }
     .g { width: 28px; height: 28px; }
     .tray { height: 100px; }
@@ -8196,7 +8196,7 @@ function runSelfTest() {
     check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
     check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
     check('level count', LEVELS.length === 577);
-    check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Lumina Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
+    check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Starlight Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
     check('new gardens', LEVELS[52].name === 'First Puffs' && LEVELS[76].name === 'Third Glow' && patternCells(LEVELS[52].puffs, 52).length === 4);
     check('wick gardens', LEVELS[77].name === 'First Wick' && LEVELS[101].name === 'Fourth Glow' && patternCells(LEVELS[77].wicks, 77).length === 4);
     check('reed gardens', LEVELS[102].name === 'First Reed' && LEVELS[126].name === 'Fifth Glow' && patternCells(LEVELS[102].reeds, 102).length === 4);

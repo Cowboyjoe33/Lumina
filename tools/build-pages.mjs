@@ -133,7 +133,8 @@ const files = listFiles(www)
 const zip = zipFiles(files);
 writeFileSync(zipPath, zip);
 const sha256 = createHash('sha256').update(zip).digest('hex');
-const storeVersion = await lookupStoreVersion();
+const lookedUpStoreVersion = await lookupStoreVersion();
+const storeVersion = lookedUpStoreVersion || String(versionInfo.storeVersion || '1.1.0');
 const manifest = {
   schema: 1,
   webVersion: String(versionInfo.webVersion || '1.1.0'),
