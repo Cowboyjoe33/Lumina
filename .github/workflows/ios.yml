@@ -14,12 +14,13 @@
 # If any secret is missing, the upload is skipped and this workflow
 # still passes.
 #
-# The archive is signed with automatic signing and the App Store
-# Connect API key. exportArchive only re-signs frameworks that the
-# archive already signed. An unsigned archive leaves Google Mobile
-# Ads and User Messaging Platform unsigned, and App Store Connect
-# then rejects the upload. Do not pass CODE_SIGN_IDENTITY on the
-# xcodebuild command line: Swift packages reject a manual identity.
+# This team has no registered devices, so the archive stays unsigned.
+# A signed archive asks Apple for an iOS App Development profile,
+# which cannot be created without a device. exportArchive signs the
+# app with the distribution certificate, but it only re-signs embedded
+# frameworks that already have a signature. After the unsigned archive,
+# the Google frameworks are signed ad hoc so export can replace that
+# signature with Apple Distribution.
 
 name: iOS
 
@@ -113,23 +114,30 @@ jobs:
           echo "$KEY_B64" | base64 -d > "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           chmod 600 "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           ARCHIVE="$RUNNER_TEMP/Lumina.xcarchive"
-          # Sign during archive so embedded Google frameworks are sealed
-          # before export. The API key lets Xcode create the profile.
-          # Do not set CODE_SIGN_IDENTITY here. A command-line identity
-          # is applied to every Swift package and those packages reject it.
+          # Unsigned on purpose. Do not pass -allowProvisioningUpdates
+          # here. With automatic signing that flag asks Apple for an
+          # iOS App Development profile, which needs a registered device.
+          # DEVELOPMENT_TEAM is stored on the archive only. Export signs.
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$ARCHIVE" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KEY_ID}.p8" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER" \
             DEVELOPMENT_TEAM="$TEAM" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive
+          APP="$ARCHIVE/Products/Applications/App.app"
+          # exportArchive re-signs frameworks only when they already
+          # carry a signature. Ad-hoc signing is enough for that handoff.
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -type d -name '*.framework' -print0 | while IFS= read -r -d '' framework; do
+              codesign --force --sign - --timestamp=none "$framework"
+            done
+          fi
+          codesign --force --sign - --timestamp=none "$APP"
           # App Store distribution signing. No device list.
           # signingCertificate keeps export off the project's
           # "iPhone Developer" identity. manageAppVersionAndBuildNumber
