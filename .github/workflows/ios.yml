@@ -14,10 +14,12 @@
 # If any secret is missing, the upload is skipped and this workflow
 # still passes.
 #
-# The archive is unsigned. Signing happens when the archive is
-# exported. An App Store distribution profile does not need a
-# registered test device. A development profile does, and signing
-# during archive asks Apple for one.
+# The archive is signed with automatic signing and the App Store
+# Connect API key. exportArchive only re-signs frameworks that the
+# archive already signed. An unsigned archive leaves Google Mobile
+# Ads and User Messaging Platform unsigned, and App Store Connect
+# then rejects the upload. Do not pass CODE_SIGN_IDENTITY on the
+# xcodebuild command line: Swift packages reject a manual identity.
 
 name: iOS
 
@@ -111,20 +113,22 @@ jobs:
           echo "$KEY_B64" | base64 -d > "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           chmod 600 "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           ARCHIVE="$RUNNER_TEMP/Lumina.xcarchive"
-          # Unsigned on purpose. Do not pass -allowProvisioningUpdates
-          # here. With automatic signing that flag asks Apple for an
-          # iOS App Development profile, which needs a registered device.
-          # DEVELOPMENT_TEAM is stored on the archive only. Export signs.
+          # Sign during archive so embedded Google frameworks are sealed
+          # before export. The API key lets Xcode create the profile.
+          # Do not set CODE_SIGN_IDENTITY here. A command-line identity
+          # is applied to every Swift package and those packages reject it.
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$ARCHIVE" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" \
             DEVELOPMENT_TEAM="$TEAM" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Automatic \
             archive
           # App Store distribution signing. No device list.
           # signingCertificate keeps export off the project's
