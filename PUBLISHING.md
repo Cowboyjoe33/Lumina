@@ -4,7 +4,7 @@ Starlight Glow Match is ready to become an Android app and an iPhone app. The we
 
 **Load Link, Inc.** publishes Starlight Glow Match. The Apple app uses the existing Load Link, Inc. Apple Developer account. Do not create a separate personal Apple account. The name on both stores is Load Link, Inc.
 
-The Android package name and the Apple bundle id are both `com.loadlink.lumina`. This release is 1.1.0, build 2. The Apple ID stays `6848709779`.
+The Android package name and the Apple bundle id are both `com.loadlink.lumina`. This release is 1.2.0, build 4. The Apple ID stays `6848709779`. Ads are set up in `ADMOB.md`. iPhone Release builds use the real iOS AdMob IDs. Debug builds and every Android build still use Google's sample IDs. Do not submit the Android app with ads until an Android AdMob app exists.
 
 You do not need to write code for the first upload. You do not need a Mac. GitHub builds both apps. The store words are in `STORE_LISTING.md`. The pictures are in `store-assets`.
 
@@ -118,12 +118,18 @@ Copy the short description, the full description, and the picture notes from `ST
 ### Privacy and data
 
 - Privacy policy URL: https://cowboyjoe33.github.io/Lumina/privacy.html
-- Ads: No, the app does not contain ads.
+- Ads: **Yes**, the app contains ads.
 - App access: no login. Reviewers can open the game and tap Stone Stack or Glow Match.
-- Data safety: the app does **not** collect or share user data. Scores, stars, trophies, and the sound setting stay on the device. There is no account. Say no to every data type Play lists.
+- Data safety: puzzle scores stay on the device. Google AdMob collects advertising data. Declare:
+  - Device or other IDs: collected and shared, for advertising, analytics, and fraud prevention. Users can opt out of personalized ads.
+  - Approximate location: collected and shared, because AdMob may infer a coarse location from IP address.
+  - App activity / ad interactions: collected and shared, for advertising.
+  - App info and performance, if Play lists crash or diagnostic data from the ads SDK: collected and shared.
+  - Data is encrypted in transit. Users cannot create an account. Users can request deletion of AdMob data through Google's ads settings; Load Link, Inc. does not keep a copy of scores.
 - News app: No. Government app: No. Financial features: No.
+- Advertising ID: the app uses the advertising ID for ads.
 
-The Android app declares an internet permission because the app shell uses it. The game itself does not send personal information anywhere.
+The Android app declares an internet permission because the app shell and ads use it.
 
 ### Content rating
 
@@ -147,7 +153,7 @@ A company **organization** account is usually excused from this rule. Look for a
 6. Wait until the dashboard shows 12 testers opted in, then wait 14 continuous days. If someone drops out, the 14 days start over for the group of 12.
 7. Apply for production. After that is approved, make a production release with the same AAB, or with a newer one.
 
-Each later upload needs a higher build number than the one before it. Version 1.1.0 is build 2. The next upload must be build 3 or higher. Ask for help before changing the number in `android/app/build.gradle` (`versionCode` and `versionName`).
+Each later upload needs a higher build number than the one before it. Version 1.2.0 is build 4. The next upload must be build 5 or higher. Ask for help before changing the number in `android/app/build.gradle` (`versionCode` and `versionName`).
 
 ## 6. Let GitHub upload the iPhone app
 
@@ -195,18 +201,24 @@ The app icon is already inside the Xcode project. A copy for your records is `st
 4. Bundle ID: `com.loadlink.lumina`. If it is not in the list, register it in section 6, then refresh this page.
 5. SKU: `lumina`. This is a private id for your records. It is not shown on the store. Do not change it later.
 6. User access: Full Access.
-7. Open the new version. The version number is 1.1.0.
-8. Paste the description, the subtitle, and the keywords from `STORE_LISTING.md`.
+7. Open the new version. The version number is 1.2.0.
+8. Paste the description, the subtitle, and the keywords from `store-assets/app-store-text-1.2.0.md` and `STORE_LISTING.md`.
 9. Support URL: https://cowboyjoe33.github.io/Lumina/
-10. Privacy policy URL: https://cowboyjoe33.github.io/Lumina/privacy.html
-11. Category: **Games**, then **Puzzle**.
-12. Age rating: use the answers in `STORE_LISTING.md`. The result should be **4+**.
-13. Screenshots for the 6.7-inch iPhone, in this order: `iphone-6.7-title.png`, `iphone-6.7-stone-stack.png`, `iphone-6.7-glow-match.png`, `iphone-6.7-level-complete.png`.
-14. Price: Free.
-15. App Privacy: **Data Not Collected**. The game has no ads, no account, and no tracking. Progress stays on the device.
-16. Review notes: "No account is needed. Tap Stone Stack or Glow Match to play."
-17. Select the build GitHub uploaded. If it is still processing, wait until it appears.
-18. Click **Add for Review**.
+10. Marketing URL: leave a note in `ADMOB.md`. AdMob needs a developer website whose **root** can host `app-ads.txt`. The current Support URL is under `/Lumina/`, and `https://cowboyjoe33.github.io/app-ads.txt` is not published yet.
+11. Privacy policy URL: https://cowboyjoe33.github.io/Lumina/privacy.html
+12. Category: **Games**, then **Puzzle**.
+13. Age rating: use the answers in `STORE_LISTING.md`. Advertising is now present. The result should still be **4+** if Apple allows it.
+14. Screenshots for the 6.9-inch and 6.5-inch iPhone: use the `screenshots-v2` files listed in `STORE_LISTING.md`.
+15. Price: Free.
+16. App Privacy: ads mean the old **Data Not Collected** answer is no longer true. Declare:
+    - Device ID (Identifier for Advertisers), used for third-party advertising, not linked to the player's identity by Load Link, Inc., used for tracking if the player allows App Tracking Transparency.
+    - Product Interaction / Advertising Data, used for third-party advertising.
+    - Coarse Location, if AdMob's questionnaire says IP-based location is collected.
+    - Other diagnostic or usage data that Google's AdMob disclosure lists for the SDK version in this build.
+    Tracking: **Yes**, the app uses data for tracking, because personalized ads can use the advertising identifier after the ATT prompt. If the player declines, the game still works and requests non-personalized ads.
+17. Review notes: "No account is needed. Tap Stone Stack or Glow Match to play. Interstitial ads appear only after some finished gardens or Stone Stack rounds, never during play. Test ads are not for the store build."
+18. Select the build GitHub uploaded. If it is still processing, wait until it appears.
+19. Click **Add for Review**.
 
 ## 8. After it is approved
 
@@ -216,4 +228,6 @@ After a store build that includes the updater is installed, the phone apps can a
 
 A native change, such as a new plugin or a new store version, still needs a new Android or iOS upload. Bump `webVersion` in `www/live-version.json` when you want installed apps to fetch a web-only fix.
 
-The phone apps work with no internet. Scores and stars stay on that phone. If the update check cannot reach the website or the App Store, the game opens with the copy already on the phone.
+The phone apps can play the puzzles with no internet. Scores and stars stay on that phone. Ads need a network. If the update check cannot reach the website or the App Store, the game opens with the copy already on the phone.
+
+A native change, such as the AdMob plugin in 1.2.0, cannot ride along in a web live update. Phones still on 1.1.x keep the old app until they install 1.2.0 from the store. The 1.2.0 web files also do nothing when the native AdMob plugin is missing, so an older phone cannot crash by asking for ads it cannot show.

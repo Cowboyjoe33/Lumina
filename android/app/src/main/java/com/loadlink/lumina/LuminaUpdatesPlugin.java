@@ -43,6 +43,7 @@ public class LuminaUpdatesPlugin extends Plugin {
         ret.put("nativeBuild", build);
         ret.put("webVersion", LuminaUpdateStore.currentWebVersion(getContext()));
         ret.put("rejectedVersion", LuminaUpdateStore.prefs(getContext()).getString(LuminaUpdateStore.REJECTED_VERSION, ""));
+        ret.put("debug", (getContext().getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         call.resolve(ret);
     }
 

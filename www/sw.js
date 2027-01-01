@@ -1,11 +1,14 @@
-/* Lumina — offline cache. Original game, no tracking. */
-const CACHE = 'lumina-v31';
+/* Lumina — offline cache. Puzzle progress stays on the device. */
+const CACHE = 'lumina-v32';
 const FILES = [
   './',
   './index.html',
   './levels.js',
   './updates-core.js',
   './updates.js',
+  './ads-config.js',
+  './ads-core.js',
+  './ads.js',
   './live-version.json',
   './privacy.html',
   './manifest.webmanifest',

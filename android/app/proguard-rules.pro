@@ -1,6 +1,12 @@
 # Keep the live-update plugin methods that Capacitor calls by name.
 -keep class com.loadlink.lumina.** { *; }
 
+# AdMob and the Capacitor ads plugin are reached by name from the WebView.
+-keep class com.getcapacitor.community.admob.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.android.libraries.ads.** { *; }
+-keep class com.google.android.ump.** { *; }
+
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.

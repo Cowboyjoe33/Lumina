@@ -5,7 +5,7 @@ Starlight Glow Match is a little puzzle you play in the phone browser. It has tw
 - **Stone Stack** — drag pieces onto a board and clear full rows and columns.
 - **Glow Match** — swap stones to line up colors, through 577 gardens.
 
-There are no ads and no accounts. Scores stay on the phone.
+There are no accounts. Scores stay on the phone. The phone apps show occasional full-screen ads between puzzles. The website game does not show ads.
 
 ## How to play
 
@@ -97,10 +97,11 @@ Upload the **`www` folder**, not the rest of the project. These files belong tog
 
 - `index.html` (the game)
 - `privacy.html` (the privacy policy)
+- `ads-config.js`, `ads-core.js`, and `ads.js` (ad timing; ads themselves only run in the phone apps)
 - `manifest.webmanifest` and `sw.js` (so the home-screen icon can work offline)
 - `icon-192.png` and `icon-512.png` (the icon)
 
-The Android and iOS app projects live next to `www`. They are for the app stores. They are not part of the website.
+The Android and iOS app projects live next to `www`. They are for the app stores. They are not part of the website. AdMob setup for those apps is in `ADMOB.md`.
 
 ### Netlify Drop (simplest)
 

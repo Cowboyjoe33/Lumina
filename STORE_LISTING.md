@@ -11,22 +11,23 @@ The app is published by **Load Link, Inc.**
 | Contact email | jhjoedirt@yahoo.com |
 | Android package name | `com.loadlink.lumina` |
 | Apple bundle id | `com.loadlink.lumina` |
-| Version | 1.1.1 (build 3) |
+| Version | 1.2.0 (build 4) |
 | Category | Games > Puzzle |
 | Price | Free |
 | Google Play content rating | Everyone |
 | Apple age rating | 4+ |
 | Privacy policy | https://cowboyjoe33.github.io/Lumina/privacy.html |
 | Support page | https://cowboyjoe33.github.io/Lumina/ |
+| Marketing URL / developer website | Set this to `https://cowboyjoe33.github.io/` after the user site exists. AdMob reads that hostname for `app-ads.txt`. See `ADMOB.md`. |
 
 The privacy page and the store contact fields use jhjoedirt@yahoo.com.
 
 ## Short description
 
-Use this in Google Play's short description. It is 65 characters. The limit is 80.
+Use this in Google Play's short description. It is 53 characters. The limit is 80.
 
 ```
-Stack stones, match the glow, and play a cozy puzzle with no ads.
+Stack stones, match the glow, and play a cozy puzzle.
 ```
 
 Apple's subtitle is shorter. The limit is 30 characters. This one is 29:
@@ -40,7 +41,7 @@ Stack stones. Match the glow.
 Use this for both stores. It is well under the 4,000 character limit.
 
 ```
-Starlight Glow Match is a cozy puzzle you can play for a minute or for a long quiet while. Two games live in one app. There are no ads.
+Starlight Glow Match is a cozy puzzle you can play for a minute or for a long quiet while. Two games live in one app.
 
 Stone Stack
 Drag glowing pieces onto the board. Fill a whole row or a whole column and those stones clear. Clear again on your next drop to build a streak. Empty the board for a Spotless bonus. The round ends when none of the three pieces fit. Your best score stays on this device.
@@ -54,10 +55,10 @@ Special stones:
 • Make a T or an L to make a Burst. It clears a small patch.
 • Swap two special stones for a bigger blast.
 
-Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, bound hares, slink foxes, spring deer, wade herons, glide otters, paddle beavers, dig badgers, or dive kestrels. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
+Some gardens ask for more: collect one color, clear puddles, melt frost, crack slate, open buds, clear puffs, burn wicks, cut reeds, ring bells, pull roots, light lanterns, shine mirrors, chirp crickets, flutter moths, hoot owls, bound hares, slink foxes, spring deer, wade herons, glide otters, paddle beavers, dig badgers, dive kestrels, sail swans, or waddle geese. Finish every goal before you run out of moves. Your score earns one, two, or three stars.
 
 Made to be quiet
-Starlight Glow Match has no ads, no accounts, and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the game works with no internet connection.
+Starlight Glow Match has no accounts and no in-app purchases. Scores and stars are stored only on your device. You can turn the sound off. After you install it, the puzzles work with no internet connection. Occasional full-screen ads help keep the game free. Ads wait until you have finished several gardens, and they never appear in the middle of a puzzle.
 
 Published by Load Link, Inc.
 ```
@@ -77,10 +78,15 @@ puzzle,match3,blocks,stones,casual,offline,gems,relax,brain,garden
 
 ## Age rating answers
 
-Answer every question as "none" or "no." The game has no violence, no scary scenes, no bad language, no nudity, no drugs or alcohol, no gambling, no contests, no chat, and no web browser. Players cannot buy anything. Players cannot post or share anything.
+Answer every content question as "none" or "no." The game has no violence, no scary scenes, no bad language, no nudity, no drugs or alcohol, no gambling, no contests, no chat, and no web browser. Players cannot buy anything. Players cannot post or share anything.
+
+Ads are the new exception:
+
+- Google Play: say **Yes**, the app contains ads.
+- Apple: advertising is present. Keep the other answers at none. The rating may stay **4+** if Apple's questionnaire still allows that with infrequent ads. If Apple asks about advertising, answer yes.
 
 - Google Play's questionnaire should come out as **Everyone**.
-- Apple's questionnaire should come out as **4+**.
+- Apple's questionnaire should come out as **4+**, unless Apple raises it because of ads.
 
 ## Pictures
 
