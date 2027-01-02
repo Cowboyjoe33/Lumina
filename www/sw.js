@@ -1,5 +1,5 @@
 /* Lumina — offline cache. Puzzle progress stays on the device. */
-const CACHE = 'lumina-v32';
+const CACHE = 'lumina-v33';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './ads-config.js',
   './ads-core.js',
   './ads.js',
+  './lives-core.js',
   './live-version.json',
   './privacy.html',
   './manifest.webmanifest',

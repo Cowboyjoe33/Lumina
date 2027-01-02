@@ -88,6 +88,8 @@
   .hud-mid { flex: 1; min-width: 0; text-align: center; }
   .level-name { font-weight: 750; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .big { font-size: 28px; font-weight: 800; line-height: 1; display: inline-block; }
+  .lives { letter-spacing: 2px; color: #ff8aa8; font-size: 16px; line-height: 1; }
+  .lives .empty { color: rgba(255,255,255,.28); }
   .best-line, .hud-stats { font-size: 13px; color: #ddd4ff; }
   .hud-stats { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 2px; }
   .pill { background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px 8px; font-weight: 800; }
@@ -327,7 +329,7 @@
       <div class="logo-gems" aria-hidden="true"><i class="g g0"></i><i class="g g1"></i><i class="g g2"></i><i class="g g3"></i><i class="g g4"></i><i class="g g5"></i></div>
       <h1>Starlight<br>Glow Match</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
-      <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
+      <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small id="play-stack-sub">Fit pieces. Clear lines. Endless.</small></button>
       <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small id="play-match-sub">Swap stones through the gardens.</small></button>
       <div id="daily-panel" class="daily"></div>
       <button id="play-trophies" class="btn btn-ghost" type="button">Trophy Room</button>
@@ -383,6 +385,7 @@
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
       <p>The phone apps sometimes show a full-screen ad after a finished garden or a finished Stone Stack round. Ads wait until you have cleared 10 gardens, they never appear in the middle of a puzzle, and they stay away on the first launch and during the how-to cards. The website version does not show ads.</p>
+      <p>Stone Stack gives you 3 lives. A life is used when the pieces no longer fit. When lives run out, clear 5 new Glow Match gardens to earn one life back. Lives never go above 3. Replaying a garden you already finished does not count.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
   </section>
@@ -403,6 +406,7 @@
       <div class="hud-mid">
         <strong id="block-score" class="big">0</strong>
         <div class="best-line">Best <span id="block-best">—</span></div>
+        <div id="block-lives" class="lives" aria-label="3 lives">♥♥♥</div>
       </div>
       <button id="block-restart" class="icon-btn" type="button" aria-label="Restart"></button>
       <button id="block-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
@@ -480,6 +484,7 @@
 <script src="ads-config.js"></script>
 <script src="ads-core.js"></script>
 <script src="ads.js"></script>
+<script src="lives-core.js"></script>
 <script>
 /* Lumina — original puzzle. All art and sound are generated here. */
 const SAVE_KEY = 'lumina-v1';
@@ -3403,7 +3408,7 @@ function buzzCombo() {
 }
 
 function loadSave() {
-  const base = { best: 0, mute: false, vibrate: true, unlocked: 1, levels: {}, tips: {}, tutorial: false };
+  const base = { best: 0, mute: false, vibrate: true, unlocked: 1, levels: {}, tips: {}, tutorial: false, stackLives: 3, lifeProgress: 0, lifeNotice: false };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
@@ -3424,11 +3429,65 @@ function loadSave() {
       levels,
       tips: data.tips && typeof data.tips === 'object' ? data.tips : {},
       tutorial: !!data.tutorial,
-      rewards: data.rewards && typeof data.rewards === 'object' ? data.rewards : null
+      rewards: data.rewards && typeof data.rewards === 'object' ? data.rewards : null,
+      stackLives: data.stackLives,
+      lifeProgress: data.lifeProgress,
+      lifeNotice: data.lifeNotice
     };
   } catch (e) { return base; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function livesState() {
+  const Lives = window.LuminaLivesCore;
+  const next = Lives ? Lives.normalize(save) : { stackLives: 3, lifeProgress: 0, lifeNotice: false };
+  save.stackLives = next.stackLives;
+  save.lifeProgress = next.lifeProgress;
+  save.lifeNotice = next.lifeNotice;
+  return next;
+}
+function paintLives() {
+  const state = livesState();
+  const hearts = window.LuminaLivesCore ? window.LuminaLivesCore.hearts(state) : '♥♥♥';
+  const block = $('block-lives');
+  if (block) {
+    block.textContent = hearts;
+    block.setAttribute('aria-label', state.stackLives + (state.stackLives === 1 ? ' life' : ' lives'));
+  }
+  const sub = $('play-stack-sub');
+  if (sub) sub.textContent = hearts + '  ' + state.stackLives + (state.stackLives === 1 ? ' life' : ' lives');
+}
+function showOutOfLives() {
+  const state = livesState();
+  const progress = window.LuminaLivesCore ? window.LuminaLivesCore.progressLabel(state) : '0 of 5 levels toward your next life';
+  openCard((card) => {
+    card.appendChild(el('h2', null, 'Time for Glow Match'));
+    card.appendChild(el('p', null, 'Stone Stack is out of lives. Play Glow Match and clear 5 new gardens to earn a life back.'));
+    card.appendChild(el('p', null, progress + '.'));
+    card.appendChild(makeBtn('btn-match', 'Play Glow Match', () => {
+      hideOverlay();
+      levelPage = pageOf(Math.max(0, save.unlocked - 1));
+      showScreen('screen-levels');
+    }));
+    card.appendChild(makeBtn('btn-ghost', 'Menu', () => { hideOverlay(); showScreen('screen-title'); }));
+  });
+  announce('Stone Stack is out of lives. ' + progress + '.');
+}
+function maybeCelebrateLife() {
+  const state = livesState();
+  if (!state.lifeNotice) return;
+  save.lifeNotice = false;
+  persist();
+  pushToast('You earned a Stone Stack life!');
+}
+function noteGardenForLife(firstClear) {
+  if (!firstClear || !window.LuminaLivesCore) return false;
+  const result = window.LuminaLivesCore.noteFirstClear(save);
+  save.stackLives = result.state.stackLives;
+  save.lifeProgress = result.state.lifeProgress;
+  save.lifeNotice = result.state.lifeNotice;
+  paintLives();
+  return result.earned;
+}
 
 const HINT_CAP = 5;
 const MOVE_CAP = 3;
@@ -4230,6 +4289,8 @@ function showScreen(id) {
   screen = id;
   document.body.dataset.screen = id.replace('screen-', '');
   if (id === 'screen-title') refreshTitle();
+  if (id === 'screen-block' || id === 'screen-title') paintLives();
+  if (id === 'screen-title' || id === 'screen-block') maybeCelebrateLife();
   if (id === 'screen-levels') renderLevels();
   if (id === 'screen-trophies') renderTrophyRoom();
   if (id === 'screen-settings') syncVibrate();
@@ -4295,6 +4356,10 @@ function randomPiece() {
 function dealPieces() { return [randomPiece(), randomPiece(), randomPiece()]; }
 function startBlock() {
   hideOverlay();
+  if (window.LuminaLivesCore && !window.LuminaLivesCore.canStartRound(save)) {
+    showOutOfLives();
+    return;
+  }
   B.grid = emptyGrid();
   B.pieces = dealPieces();
   B.score = 0;
@@ -4327,6 +4392,7 @@ function updateBlockHud() {
     elScore.classList.add('pop');
   }
   $('block-best').textContent = save.best ? fmt(save.best) : '—';
+  paintLives();
 }
 function showBlockBanner(text) {
   const banner = $('block-banner');
@@ -4526,17 +4592,27 @@ function showBlockOver() {
   B.phase = 'over';
   if (screen !== 'screen-block' || !$('overlay').hidden) return;
   if (window.LuminaAds && window.LuminaAds.noteStackRound) window.LuminaAds.noteStackRound();
+  if (window.LuminaLivesCore) {
+    const lost = window.LuminaLivesCore.loseLife(save);
+    save.stackLives = lost.stackLives;
+    save.lifeProgress = lost.lifeProgress;
+    persist();
+    paintLives();
+  }
   sfxLose();
   const fresh = B.score > B.bestAtStart && B.score > 0;
+  const livesLeft = livesState().stackLives;
   openCard((card) => {
     card.appendChild(el('h2', null, fresh ? 'New best!' : 'No more room'));
     card.appendChild(el('p', null, "The pieces don't fit."));
     card.appendChild(el('p', 'big-score', fmt(B.score)));
     card.appendChild(el('p', null, 'Best ' + fmt(save.best)));
-    card.appendChild(makeBtn('btn-stack', 'Play again', () => afterAdBreak('stack', startBlock)));
+    card.appendChild(el('p', 'lives', window.LuminaLivesCore ? window.LuminaLivesCore.hearts(save) : ''));
+    if (livesLeft > 0) card.appendChild(makeBtn('btn-stack', 'Play again', () => afterAdBreak('stack', startBlock)));
+    else card.appendChild(makeBtn('btn-match', 'Play Glow Match', () => afterAdBreak('stack', showOutOfLives)));
     card.appendChild(makeBtn('btn-ghost', 'Menu', () => afterAdBreak('stack', () => showScreen('screen-title'))));
   });
-  announce('Round over. Score ' + B.score + '.');
+  announce('Round over. Score ' + B.score + '. ' + livesLeft + (livesLeft === 1 ? ' life left.' : ' lives left.'));
 }
 function birthScale(r, c) {
   for (const b of B.births) if (b.r === r && b.c === c) return 0.4 + 0.6 * Math.min(1, b.age / 0.16);
@@ -6341,6 +6417,7 @@ function enterWin() {
   const key = String(M.levelIndex + 1);
   const beforeClear = clearedCount();
   const prev = save.levels[key] || { stars: 0, score: 0 };
+  const firstClear = !(prev.stars > 0);
   save.levels[key] = { stars: Math.max(prev.stars || 0, stars), score: Math.max(prev.score || 0, M.score) };
   save.unlocked = Math.min(LEVELS.length, Math.max(save.unlocked, M.levelIndex + 2));
   try {
@@ -6349,6 +6426,8 @@ function enterWin() {
     const goals = checkDailyGoals();
     for (let i = 0; i < goals.length; i++) pushToast('Daily goal: ' + goals[i].label);
   } catch (err) {}
+  persist();
+  const earnedLife = noteGardenForLife(firstClear);
   persist();
   if (window.LuminaAds && window.LuminaAds.noteGlowClear) window.LuminaAds.noteGlowClear();
   sfxWin();
@@ -6393,6 +6472,11 @@ function enterWin() {
     total.className = 'total';
     tally.appendChild(total);
     card.appendChild(tally);
+    if (earnedLife) {
+      card.appendChild(el('p', null, 'You earned a Stone Stack life!'));
+      save.lifeNotice = false;
+      persist();
+    }
     if (M.levelIndex < LEVELS.length - 1) card.appendChild(makeBtn('btn-match', 'Next garden', () => continueAfterWin(() => startLevel(M.levelIndex + 1))));
     card.appendChild(makeBtn('btn-stack', 'Play again', () => continueAfterWin(() => startLevel(M.levelIndex))));
     card.appendChild(makeBtn('btn-ghost', 'All gardens', () => continueAfterWin(() => showScreen('screen-levels'))));
@@ -8216,6 +8300,8 @@ function runSelfTest() {
     check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
     check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
     check('ad scripts', typeof window.LuminaAds === 'object' && typeof window.LuminaAds.maybeShow === 'function' && typeof window.LuminaAdsCore === 'object');
+    check('lives scripts', typeof window.LuminaLivesCore === 'object' && window.LuminaLivesCore.MAX_LIVES === 3);
+    check('lives display', document.getElementById('block-lives') && document.getElementById('play-stack-sub'));
     check('title fine print', Array.from(document.querySelectorAll('#screen-title .fine')).some((n) => n.textContent === 'Scores stay on this phone.'));
     check('level count', LEVELS.length === 577);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Starlight Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
@@ -9772,7 +9858,9 @@ function setupNativeShell() {
 }
 function init() {
   save = loadSave();
-  M.fast = FAST;
+  livesState();
+  paintLives();
+  M.fast = FAST
   M.onScore = updateMatchHud;
   paintIcons();
   document.querySelectorAll('.mute-btn').forEach((btn) => btn.addEventListener('click', toggleMute));
