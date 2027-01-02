@@ -84,7 +84,7 @@
   }
   .icon-btn svg { width: 22px; height: 22px; display: block; }
   .corner { position: absolute; top: 8px; right: 10px; z-index: 3; }
-  .hud { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+  .hud { display: flex; align-items: center; gap: 8px; padding: 8px 10px; position: relative; z-index: 6; }
   .hud-mid { flex: 1; min-width: 0; text-align: center; }
   .level-name { font-weight: 750; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .big { font-size: 28px; font-weight: 800; line-height: 1; display: inline-block; }
@@ -119,7 +119,7 @@
   }
   .slot.nope { animation: nuh .22s linear; }
   @keyframes nuh { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-  .goals { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; }
+  .goals { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; position: relative; z-index: 6; }
   .chip {
     background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 8px 5px; min-width: 72px;
     border: 1px solid rgba(255,255,255,.2); color: inherit; font: inherit; text-align: left;
@@ -130,6 +130,57 @@
   .chip .k::after { content: " ›"; opacity: .55; font-weight: 800; letter-spacing: 0; }
   .chip .v { font-size: 13px; font-weight: 800; }
   .chip.done { background: rgba(80,220,160,.2); border-color: rgba(140, 240, 190, .35); }
+  .goals.awaiting-intro .chip { visibility: hidden; }
+  #goal-intro {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 108px 16px 22px;
+    background: rgba(8,6,20,.8);
+    touch-action: manipulation;
+  }
+  #goal-intro[hidden] { display: none !important; }
+  #goal-intro.flying { background: rgba(8,6,20,.28); }
+  #goal-intro.flying .goal-intro-kicker,
+  #goal-intro.flying .goal-intro-skip { opacity: 0; transition: opacity .16s ease; }
+  #goal-intro.reduced { transition: opacity .18s ease; }
+  #goal-intro.reduced.out { opacity: 0; }
+  .goal-intro-kicker {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: #efe6ff;
+  }
+  .goal-intro-grid {
+    display: grid; gap: 12px; width: min(460px, 100%);
+    flex: 1 1 auto; min-height: 0; max-height: min(68vh, 560px);
+  }
+  .goal-intro-grid[data-count="1"] { grid-template-columns: 1fr; }
+  .goal-intro-grid[data-count="2"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .goal-intro-grid[data-count="3"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1.15fr 1fr; }
+  .goal-intro-grid[data-count="3"] .goal-intro-card:first-child { grid-column: 1 / -1; }
+  .goal-intro-grid[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .goal-intro-grid[data-count="5"],
+  .goal-intro-grid[data-count="6"] { grid-template-columns: 1fr 1fr; }
+  .goal-intro-grid[data-count="7"],
+  .goal-intro-grid[data-count="8"],
+  .goal-intro-grid[data-count="9"] { grid-template-columns: 1fr 1fr 1fr; }
+  .goal-intro-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; min-height: 0; padding: 12px 10px;
+    border-radius: 28px; text-align: center;
+    background: linear-gradient(180deg, rgba(78,58,142,.96), rgba(26,20,60,.97));
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 16px 36px rgba(0,0,0,.34);
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+  .goal-intro-card canvas { width: min(108px, 28vw); height: min(86px, 22vw); }
+  .goal-intro-grid[data-count="1"] .goal-intro-card canvas { width: min(168px, 46vw); height: min(128px, 34vw); }
+  .goal-intro-card .k {
+    font-size: clamp(13px, 3.4vw, 18px); font-weight: 800;
+    letter-spacing: .1em; text-transform: uppercase; color: #efe6ff;
+  }
+  .goal-intro-card .v { font-size: clamp(28px, 8vw, 46px); font-weight: 800; line-height: 1; color: #fff8ef; }
+  .goal-intro-grid[data-count="1"] .goal-intro-card .v { font-size: clamp(40px, 12vw, 64px); }
+  .goal-intro-skip { margin: 0; font-size: 13px; color: #d9d0ff; }
   .goal-card { position: relative; padding-top: 18px; }
   .goal-card h2 { font-size: 24px; }
   .goal-card p { font-size: 16px; line-height: 1.4; }
@@ -317,6 +368,7 @@
   .switch[aria-pressed="true"] i { transform: translateX(22px); }
   @media (prefers-reduced-motion: reduce) {
     .g, .stars-row i.on, .pop, .bloom, .switch i { animation: none; transition: none; }
+    .goal-intro-card { transition: none !important; }
   }
 </style>
 </head>
@@ -458,6 +510,7 @@
       <canvas id="match-board" width="320" height="320" aria-label="Glow match board"></canvas>
     </div>
     <p id="match-tip" class="tip"></p>
+    <div id="goal-intro" hidden></div>
   </section>
   <div id="toast" class="toast" role="status"></div>
   <div id="update-banner" hidden>
@@ -4295,6 +4348,7 @@ function showScreen(id) {
   if (id === 'screen-trophies') renderTrophyRoom();
   if (id === 'screen-settings') syncVibrate();
   if (id !== 'screen-match' && id !== 'screen-block') hideOverlay();
+  if (id !== 'screen-match') cancelGoalIntro();
 }
 function refreshTitle() {
   $('title-best').textContent = save.best ? 'Best stack: ' + fmt(save.best) : '';
@@ -5420,6 +5474,156 @@ function showTutorial() {
   };
   draw();
 }
+let goalIntro = null;
+function reducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function cancelGoalIntro() {
+  const intro = goalIntro;
+  goalIntro = null;
+  if (intro && intro.timers) intro.timers.forEach((id) => clearTimeout(id));
+  const row = $('goal-row');
+  if (row) row.classList.remove('awaiting-intro');
+  const overlay = $('goal-intro');
+  if (overlay) {
+    overlay.hidden = true;
+    overlay.innerHTML = '';
+    overlay.classList.remove('flying', 'reduced', 'out');
+    overlay.style.opacity = '';
+    overlay.onpointerdown = null;
+  }
+  if (M.phase === 'intro') M.phase = 'idle';
+}
+function finishGoalIntro() {
+  const intro = goalIntro;
+  if (!intro) return;
+  const done = intro.onDone;
+  cancelGoalIntro();
+  if (done) done();
+}
+function skipGoalIntro() {
+  if (!goalIntro || goalIntro.closing) return;
+  finishGoalIntro();
+}
+function goalFromChip(chipEl) {
+  const key = chipEl && chipEl.dataset ? chipEl.dataset.goal : '';
+  if (!key || key === 'score') return { kind: 'score' };
+  if (key.indexOf('collect-') === 0) return { kind: 'collect', color: Number(key.slice(8)) };
+  return { kind: key };
+}
+function flyGoalIntroCards() {
+  const intro = goalIntro;
+  const overlay = $('goal-intro');
+  const row = $('goal-row');
+  if (!intro || !overlay || !row) { finishGoalIntro(); return; }
+  intro.flying = true;
+  overlay.classList.add('flying');
+  const cards = Array.from(overlay.querySelectorAll('.goal-intro-card'));
+  const chips = Array.from(row.querySelectorAll('.chip'));
+  cards.forEach((card, i) => {
+    const chipEl = chips[i];
+    if (!chipEl) return;
+    const from = card.getBoundingClientRect();
+    const to = chipEl.getBoundingClientRect();
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const sx = Math.max(0.12, to.width / Math.max(1, from.width));
+    const sy = Math.max(0.12, to.height / Math.max(1, from.height));
+    const delay = i * 40;
+    card.style.transition = 'transform .5s cubic-bezier(.2,.78,.2,1) ' + delay + 'ms, opacity .18s ease ' + (delay + 380) + 'ms';
+    card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+    card.style.opacity = '0';
+  });
+  intro.timers.push(setTimeout(() => {
+    if (goalIntro !== intro) return;
+    const chipsRow = $('goal-row');
+    if (chipsRow) chipsRow.classList.remove('awaiting-intro');
+  }, 400));
+  intro.timers.push(setTimeout(() => finishGoalIntro(), 560 + Math.max(0, cards.length - 1) * 40 + 80));
+}
+function showGoalIntro(onDone) {
+  cancelGoalIntro();
+  const overlay = $('goal-intro');
+  const row = $('goal-row');
+  const level = LEVELS[M.levelIndex];
+  if (!overlay || !row || !level) { if (onDone) onDone(); return; }
+  updateMatchHud();
+  const chips = Array.from(row.querySelectorAll('.chip'));
+  if (!chips.length) { if (onDone) onDone(); return; }
+  M.phase = 'intro';
+  M.pointer = null;
+  M.selected = null;
+  M.hint = null;
+  row.classList.add('awaiting-intro');
+  overlay.hidden = false;
+  overlay.innerHTML = '';
+  overlay.classList.remove('flying', 'reduced', 'out');
+  overlay.style.paddingTop = '';
+  const overlayTop = overlay.getBoundingClientRect().top;
+  const goalsBottom = row.getBoundingClientRect().bottom;
+  overlay.style.paddingTop = Math.max(96, Math.round(goalsBottom - overlayTop + 10)) + 'px';
+  const kicker = el('p', 'goal-intro-kicker', 'Level ' + (M.levelIndex + 1) + ' goals');
+  overlay.appendChild(kicker);
+  const grid = document.createElement('div');
+  grid.className = 'goal-intro-grid';
+  grid.dataset.count = String(Math.min(9, chips.length));
+  chips.forEach((chipEl) => {
+    const card = document.createElement('div');
+    card.className = 'goal-intro-card';
+    card.dataset.goal = chipEl.dataset.goal || 'score';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    card.appendChild(canvas);
+    paintGoalHelpArt(canvas, goalFromChip(chipEl));
+    const label = chipEl.querySelector('.k');
+    const value = chipEl.querySelector('.v');
+    card.appendChild(el('span', 'k', label ? label.textContent : 'Goal'));
+    card.appendChild(el('span', 'v', value ? value.textContent.replace(/\s*✓\s*$/, '') : ''));
+    grid.appendChild(card);
+  });
+  overlay.appendChild(grid);
+  overlay.appendChild(el('p', 'goal-intro-skip', 'Tap to skip'));
+  const intro = { onDone: onDone, timers: [], closing: false, flying: false };
+  goalIntro = intro;
+  overlay.onpointerdown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    skipGoalIntro();
+  };
+  announce('Level ' + (M.levelIndex + 1) + ' goals. Tap to skip.');
+  if (reducedMotion()) {
+    overlay.classList.add('reduced');
+    overlay.style.opacity = '0';
+    requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+    intro.timers.push(setTimeout(() => {
+      if (goalIntro !== intro) return;
+      overlay.classList.add('out');
+      intro.timers.push(setTimeout(() => {
+        overlay.style.opacity = '';
+        finishGoalIntro();
+      }, 180));
+    }, 280));
+    return;
+  }
+  const cards = Array.from(grid.querySelectorAll('.goal-intro-card'));
+  cards.forEach((card) => {
+    card.style.opacity = '0';
+    card.style.transform = 'scale(.88)';
+  });
+  requestAnimationFrame(() => {
+    if (goalIntro !== intro) return;
+    cards.forEach((card, i) => {
+      card.style.transition = 'transform .22s ease, opacity .22s ease';
+      card.style.transitionDelay = (i * 40) + 'ms';
+      card.style.opacity = '1';
+      card.style.transform = 'scale(1)';
+    });
+  });
+  intro.timers.push(setTimeout(() => {
+    if (goalIntro !== intro) return;
+    flyGoalIntroCards();
+  }, 1500 + 220));
+}
 function beginLevelPlay() {
   const index = M.levelIndex;
   const level = LEVELS[index];
@@ -5438,6 +5642,7 @@ function beginLevelPlay() {
 }
 function startLevel(index, opts) {
   hideOverlay();
+  cancelGoalIntro();
   const level = LEVELS[index];
   if (!level) return;
   levelPage = pageOf(index);
@@ -5583,11 +5788,16 @@ function startLevel(index, opts) {
   $('match-title').textContent = 'Level ' + (index + 1) + ' · ' + level.name;
   $('match-tip').textContent = '';
   updateMatchHud();
-  const pending = opts && opts.skipIntro ? [] : unseenMechanics(level);
+  const skipIntro = !!(opts && opts.skipIntro);
+  const pending = skipIntro ? [] : unseenMechanics(level);
+  const afterCoach = () => {
+    if (skipIntro) beginLevelPlay();
+    else showGoalIntro(beginLevelPlay);
+  };
   if (pending.length) {
     M.phase = 'coach';
-    showMechanicQueue(pending, () => { hideOverlay(); beginLevelPlay(); });
-  } else beginLevelPlay();
+    showMechanicQueue(pending, () => { hideOverlay(); afterCoach(); });
+  } else afterCoach();
 }
 function sampleLayerHue(layers, colors) {
   const look = { layer: 1, hue: 0 };
@@ -5896,6 +6106,7 @@ function renderGoals() {
     const left = countLayers(M.geese);
     row.appendChild(chip('Geese', left + ' left', left === 0, null, { kind: 'geese' }));
   }
+  row.classList.toggle('awaiting-intro', M.phase === 'intro');
 }
 function updateMatchHud() {
   const level = LEVELS[M.levelIndex];
@@ -6502,7 +6713,7 @@ function matchDirty() {
   return !!(level && (M.score > 0 || M.moves < level.moves));
 }
 function onMatchBack() {
-  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy' || M.phase === 'combo') && matchDirty()) {
+  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy' || M.phase === 'combo' || M.phase === 'intro') && matchDirty()) {
     confirmLeave("Leave this garden? This try won't be saved.", () => showScreen('screen-levels'));
   } else showScreen('screen-levels');
 }
@@ -9836,6 +10047,52 @@ function runSelfTest() {
       M.goalHelp = helpKeep.goalHelp;
       if (helpScreen) showScreen(helpScreen);
     }
+    const introKeep = {
+      index: M.levelIndex, jelly: M.jelly, board: M.board, buds: M.buds, bells: M.bells, herons: M.herons,
+      otters: M.otters, beavers: M.beavers, badgers: M.badgers, kestrels: M.kestrels, swans: M.swans, geese: M.geese,
+      mirrors: M.mirrors, moves: M.moves, score: M.score, phase: M.phase, tips: save.tips, unlocked: save.unlocked
+    };
+    const introScreen = screen;
+    try {
+      save.tips = Object.assign({}, save.tips || {}, { jelly: true, mirrors: true });
+      save.unlocked = Math.max(save.unlocked || 1, 235);
+      startLevel(234);
+      const introCards = document.querySelectorAll('#goal-intro .goal-intro-card');
+      check('goal intro opens', M.phase === 'intro' && $('goal-intro') && !$('goal-intro').hidden, M.phase);
+      check('goal intro three cards', introCards.length === 3, String(introCards.length));
+      check('goal intro keeps moves', M.moves === LEVELS[234].moves && M.score === 0, String(M.moves));
+      check('goal intro blocks swap', trySwap(0, 0, 0, 1) === false && M.moves === LEVELS[234].moves);
+      skipGoalIntro();
+      check('goal intro skip', (!$('goal-intro') || $('goal-intro').hidden) && M.phase !== 'intro', M.phase);
+      startLevel(0, { skipIntro: true });
+      check('skipIntro hides goal intro', M.phase !== 'intro' && (!$('goal-intro') || $('goal-intro').hidden), M.phase);
+      startLevel(0);
+      check('score goal intro', M.phase === 'intro' && document.querySelectorAll('#goal-intro .goal-intro-card').length === 1, M.phase);
+      skipGoalIntro();
+      check('score intro skip keeps moves', M.moves === LEVELS[0].moves && M.score === 0);
+    } finally {
+      cancelGoalIntro();
+      hideOverlay();
+      M.levelIndex = introKeep.index;
+      M.jelly = introKeep.jelly;
+      M.board = introKeep.board;
+      M.buds = introKeep.buds;
+      M.bells = introKeep.bells;
+      M.herons = introKeep.herons;
+      M.otters = introKeep.otters;
+      M.beavers = introKeep.beavers;
+      M.badgers = introKeep.badgers;
+      M.kestrels = introKeep.kestrels;
+      M.swans = introKeep.swans;
+      M.geese = introKeep.geese;
+      M.mirrors = introKeep.mirrors;
+      M.moves = introKeep.moves;
+      M.score = introKeep.score;
+      M.phase = introKeep.phase;
+      save.tips = introKeep.tips;
+      save.unlocked = introKeep.unlocked;
+      if (introScreen) showScreen(introScreen);
+    }
   } catch (err) {
     out.push({ name: 'threw', ok: false, detail: String(err && err.stack || err) });
   }
@@ -9947,6 +10204,7 @@ init();
 
 window.__LUMINA = {
   startBlock, startLevel, showScreen, swap: trySwap, place: commitPlace,
+  skipGoalIntro, cancelGoalIntro,
   hint: () => findBestMove(M.board),
   phase: () => (screen === 'screen-match' ? M.phase : B.phase),
   screen: () => screen,
