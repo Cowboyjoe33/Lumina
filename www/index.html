@@ -84,10 +84,12 @@
   }
   .icon-btn svg { width: 22px; height: 22px; display: block; }
   .corner { position: absolute; top: 8px; right: 10px; z-index: 3; }
-  .hud { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+  .hud { display: flex; align-items: center; gap: 8px; padding: 8px 10px; position: relative; z-index: 6; }
   .hud-mid { flex: 1; min-width: 0; text-align: center; }
   .level-name { font-weight: 750; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .big { font-size: 28px; font-weight: 800; line-height: 1; display: inline-block; }
+  .lives { letter-spacing: 2px; color: #ff8aa8; font-size: 16px; line-height: 1; }
+  .lives .empty { color: rgba(255,255,255,.28); }
   .best-line, .hud-stats { font-size: 13px; color: #ddd4ff; }
   .hud-stats { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 2px; }
   .pill { background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px 8px; font-weight: 800; }
@@ -117,7 +119,7 @@
   }
   .slot.nope { animation: nuh .22s linear; }
   @keyframes nuh { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-  .goals { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; }
+  .goals { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; position: relative; z-index: 6; }
   .chip {
     background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 8px 5px; min-width: 72px;
     border: 1px solid rgba(255,255,255,.2); color: inherit; font: inherit; text-align: left;
@@ -128,6 +130,57 @@
   .chip .k::after { content: " ›"; opacity: .55; font-weight: 800; letter-spacing: 0; }
   .chip .v { font-size: 13px; font-weight: 800; }
   .chip.done { background: rgba(80,220,160,.2); border-color: rgba(140, 240, 190, .35); }
+  .goals.awaiting-intro .chip { visibility: hidden; }
+  #goal-intro {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 108px 16px 22px;
+    background: rgba(8,6,20,.8);
+    touch-action: manipulation;
+  }
+  #goal-intro[hidden] { display: none !important; }
+  #goal-intro.flying { background: rgba(8,6,20,.28); }
+  #goal-intro.flying .goal-intro-kicker,
+  #goal-intro.flying .goal-intro-skip { opacity: 0; transition: opacity .16s ease; }
+  #goal-intro.reduced { transition: opacity .18s ease; }
+  #goal-intro.reduced.out { opacity: 0; }
+  .goal-intro-kicker {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: #efe6ff;
+  }
+  .goal-intro-grid {
+    display: grid; gap: 12px; width: min(460px, 100%);
+    flex: 1 1 auto; min-height: 0; max-height: min(68vh, 560px);
+  }
+  .goal-intro-grid[data-count="1"] { grid-template-columns: 1fr; }
+  .goal-intro-grid[data-count="2"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .goal-intro-grid[data-count="3"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1.15fr 1fr; }
+  .goal-intro-grid[data-count="3"] .goal-intro-card:first-child { grid-column: 1 / -1; }
+  .goal-intro-grid[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .goal-intro-grid[data-count="5"],
+  .goal-intro-grid[data-count="6"] { grid-template-columns: 1fr 1fr; }
+  .goal-intro-grid[data-count="7"],
+  .goal-intro-grid[data-count="8"],
+  .goal-intro-grid[data-count="9"] { grid-template-columns: 1fr 1fr 1fr; }
+  .goal-intro-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; min-height: 0; padding: 12px 10px;
+    border-radius: 28px; text-align: center;
+    background: linear-gradient(180deg, rgba(78,58,142,.96), rgba(26,20,60,.97));
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 16px 36px rgba(0,0,0,.34);
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+  .goal-intro-card canvas { width: min(108px, 28vw); height: min(86px, 22vw); }
+  .goal-intro-grid[data-count="1"] .goal-intro-card canvas { width: min(168px, 46vw); height: min(128px, 34vw); }
+  .goal-intro-card .k {
+    font-size: clamp(13px, 3.4vw, 18px); font-weight: 800;
+    letter-spacing: .1em; text-transform: uppercase; color: #efe6ff;
+  }
+  .goal-intro-card .v { font-size: clamp(28px, 8vw, 46px); font-weight: 800; line-height: 1; color: #fff8ef; }
+  .goal-intro-grid[data-count="1"] .goal-intro-card .v { font-size: clamp(40px, 12vw, 64px); }
+  .goal-intro-skip { margin: 0; font-size: 13px; color: #d9d0ff; }
   .goal-card { position: relative; padding-top: 18px; }
   .goal-card h2 { font-size: 24px; }
   .goal-card p { font-size: 16px; line-height: 1.4; }
@@ -315,6 +368,7 @@
   .switch[aria-pressed="true"] i { transform: translateX(22px); }
   @media (prefers-reduced-motion: reduce) {
     .g, .stars-row i.on, .pop, .bloom, .switch i { animation: none; transition: none; }
+    .goal-intro-card { transition: none !important; }
   }
 </style>
 </head>
@@ -327,7 +381,7 @@
       <div class="logo-gems" aria-hidden="true"><i class="g g0"></i><i class="g g1"></i><i class="g g2"></i><i class="g g3"></i><i class="g g4"></i><i class="g g5"></i></div>
       <h1>Starlight<br>Glow Match</h1>
       <p class="tag">Stack the stones. Swap the glow.</p>
-      <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small>Fit pieces. Clear lines. Endless.</small></button>
+      <button id="play-stack" class="btn btn-stack" type="button"><strong>Stone Stack</strong><small id="play-stack-sub">Fit pieces. Clear lines. Endless.</small></button>
       <button id="play-match" class="btn btn-match" type="button"><strong>Glow Match</strong><small id="play-match-sub">Swap stones through the gardens.</small></button>
       <div id="daily-panel" class="daily"></div>
       <button id="play-trophies" class="btn btn-ghost" type="button">Trophy Room</button>
@@ -383,6 +437,7 @@
       <h3>On your phone</h3>
       <p>Your best stack score, garden stars, trophies, and pocket gifts are saved on this phone. The speaker button turns sound off. Vibration, in Settings, buzzes when stones clear.</p>
       <p>The phone apps sometimes show a full-screen ad after a finished garden or a finished Stone Stack round. Ads wait until you have cleared 10 gardens, they never appear in the middle of a puzzle, and they stay away on the first launch and during the how-to cards. The website version does not show ads.</p>
+      <p>Stone Stack gives you 3 lives. A life is used when the pieces no longer fit. When lives run out, clear 5 new Glow Match gardens to earn one life back. Lives never go above 3. Replaying a garden you already finished does not count.</p>
       <button id="help-tour" class="btn btn-ghost" type="button">Show the cards again</button>
     </div>
   </section>
@@ -403,6 +458,7 @@
       <div class="hud-mid">
         <strong id="block-score" class="big">0</strong>
         <div class="best-line">Best <span id="block-best">—</span></div>
+        <div id="block-lives" class="lives" aria-label="3 lives">♥♥♥</div>
       </div>
       <button id="block-restart" class="icon-btn" type="button" aria-label="Restart"></button>
       <button id="block-mute" class="icon-btn mute-btn" type="button" aria-label="Mute"></button>
@@ -454,6 +510,7 @@
       <canvas id="match-board" width="320" height="320" aria-label="Glow match board"></canvas>
     </div>
     <p id="match-tip" class="tip"></p>
+    <div id="goal-intro" hidden></div>
   </section>
   <div id="toast" class="toast" role="status"></div>
   <div id="update-banner" hidden>
@@ -480,6 +537,7 @@
 <script src="ads-config.js"></script>
 <script src="ads-core.js"></script>
 <script src="ads.js"></script>
+<script src="lives-core.js"></script>
 <script>
 /* Lumina — original puzzle. All art and sound are generated here. */
 const SAVE_KEY = 'lumina-v1';
@@ -3403,7 +3461,7 @@ function buzzCombo() {
 }
 
 function loadSave() {
-  const base = { best: 0, mute: false, vibrate: true, unlocked: 1, levels: {}, tips: {}, tutorial: false };
+  const base = { best: 0, mute: false, vibrate: true, unlocked: 1, levels: {}, tips: {}, tutorial: false, stackLives: 3, lifeProgress: 0, lifeNotice: false };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
@@ -3424,11 +3482,65 @@ function loadSave() {
       levels,
       tips: data.tips && typeof data.tips === 'object' ? data.tips : {},
       tutorial: !!data.tutorial,
-      rewards: data.rewards && typeof data.rewards === 'object' ? data.rewards : null
+      rewards: data.rewards && typeof data.rewards === 'object' ? data.rewards : null,
+      stackLives: data.stackLives,
+      lifeProgress: data.lifeProgress,
+      lifeNotice: data.lifeNotice
     };
   } catch (e) { return base; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function livesState() {
+  const Lives = window.LuminaLivesCore;
+  const next = Lives ? Lives.normalize(save) : { stackLives: 3, lifeProgress: 0, lifeNotice: false };
+  save.stackLives = next.stackLives;
+  save.lifeProgress = next.lifeProgress;
+  save.lifeNotice = next.lifeNotice;
+  return next;
+}
+function paintLives() {
+  const state = livesState();
+  const hearts = window.LuminaLivesCore ? window.LuminaLivesCore.hearts(state) : '♥♥♥';
+  const block = $('block-lives');
+  if (block) {
+    block.textContent = hearts;
+    block.setAttribute('aria-label', state.stackLives + (state.stackLives === 1 ? ' life' : ' lives'));
+  }
+  const sub = $('play-stack-sub');
+  if (sub) sub.textContent = hearts + '  ' + state.stackLives + (state.stackLives === 1 ? ' life' : ' lives');
+}
+function showOutOfLives() {
+  const state = livesState();
+  const progress = window.LuminaLivesCore ? window.LuminaLivesCore.progressLabel(state) : '0 of 5 levels toward your next life';
+  openCard((card) => {
+    card.appendChild(el('h2', null, 'Time for Glow Match'));
+    card.appendChild(el('p', null, 'Stone Stack is out of lives. Play Glow Match and clear 5 new gardens to earn a life back.'));
+    card.appendChild(el('p', null, progress + '.'));
+    card.appendChild(makeBtn('btn-match', 'Play Glow Match', () => {
+      hideOverlay();
+      levelPage = pageOf(Math.max(0, save.unlocked - 1));
+      showScreen('screen-levels');
+    }));
+    card.appendChild(makeBtn('btn-ghost', 'Menu', () => { hideOverlay(); showScreen('screen-title'); }));
+  });
+  announce('Stone Stack is out of lives. ' + progress + '.');
+}
+function maybeCelebrateLife() {
+  const state = livesState();
+  if (!state.lifeNotice) return;
+  save.lifeNotice = false;
+  persist();
+  pushToast('You earned a Stone Stack life!');
+}
+function noteGardenForLife(firstClear) {
+  if (!firstClear || !window.LuminaLivesCore) return false;
+  const result = window.LuminaLivesCore.noteFirstClear(save);
+  save.stackLives = result.state.stackLives;
+  save.lifeProgress = result.state.lifeProgress;
+  save.lifeNotice = result.state.lifeNotice;
+  paintLives();
+  return result.earned;
+}
 
 const HINT_CAP = 5;
 const MOVE_CAP = 3;
@@ -4230,10 +4342,13 @@ function showScreen(id) {
   screen = id;
   document.body.dataset.screen = id.replace('screen-', '');
   if (id === 'screen-title') refreshTitle();
+  if (id === 'screen-block' || id === 'screen-title') paintLives();
+  if (id === 'screen-title' || id === 'screen-block') maybeCelebrateLife();
   if (id === 'screen-levels') renderLevels();
   if (id === 'screen-trophies') renderTrophyRoom();
   if (id === 'screen-settings') syncVibrate();
   if (id !== 'screen-match' && id !== 'screen-block') hideOverlay();
+  if (id !== 'screen-match') cancelGoalIntro();
 }
 function refreshTitle() {
   $('title-best').textContent = save.best ? 'Best stack: ' + fmt(save.best) : '';
@@ -4295,6 +4410,10 @@ function randomPiece() {
 function dealPieces() { return [randomPiece(), randomPiece(), randomPiece()]; }
 function startBlock() {
   hideOverlay();
+  if (window.LuminaLivesCore && !window.LuminaLivesCore.canStartRound(save)) {
+    showOutOfLives();
+    return;
+  }
   B.grid = emptyGrid();
   B.pieces = dealPieces();
   B.score = 0;
@@ -4327,6 +4446,7 @@ function updateBlockHud() {
     elScore.classList.add('pop');
   }
   $('block-best').textContent = save.best ? fmt(save.best) : '—';
+  paintLives();
 }
 function showBlockBanner(text) {
   const banner = $('block-banner');
@@ -4526,17 +4646,27 @@ function showBlockOver() {
   B.phase = 'over';
   if (screen !== 'screen-block' || !$('overlay').hidden) return;
   if (window.LuminaAds && window.LuminaAds.noteStackRound) window.LuminaAds.noteStackRound();
+  if (window.LuminaLivesCore) {
+    const lost = window.LuminaLivesCore.loseLife(save);
+    save.stackLives = lost.stackLives;
+    save.lifeProgress = lost.lifeProgress;
+    persist();
+    paintLives();
+  }
   sfxLose();
   const fresh = B.score > B.bestAtStart && B.score > 0;
+  const livesLeft = livesState().stackLives;
   openCard((card) => {
     card.appendChild(el('h2', null, fresh ? 'New best!' : 'No more room'));
     card.appendChild(el('p', null, "The pieces don't fit."));
     card.appendChild(el('p', 'big-score', fmt(B.score)));
     card.appendChild(el('p', null, 'Best ' + fmt(save.best)));
-    card.appendChild(makeBtn('btn-stack', 'Play again', () => afterAdBreak('stack', startBlock)));
+    card.appendChild(el('p', 'lives', window.LuminaLivesCore ? window.LuminaLivesCore.hearts(save) : ''));
+    if (livesLeft > 0) card.appendChild(makeBtn('btn-stack', 'Play again', () => afterAdBreak('stack', startBlock)));
+    else card.appendChild(makeBtn('btn-match', 'Play Glow Match', () => afterAdBreak('stack', showOutOfLives)));
     card.appendChild(makeBtn('btn-ghost', 'Menu', () => afterAdBreak('stack', () => showScreen('screen-title'))));
   });
-  announce('Round over. Score ' + B.score + '.');
+  announce('Round over. Score ' + B.score + '. ' + livesLeft + (livesLeft === 1 ? ' life left.' : ' lives left.'));
 }
 function birthScale(r, c) {
   for (const b of B.births) if (b.r === r && b.c === c) return 0.4 + 0.6 * Math.min(1, b.age / 0.16);
@@ -5344,6 +5474,156 @@ function showTutorial() {
   };
   draw();
 }
+let goalIntro = null;
+function reducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function cancelGoalIntro() {
+  const intro = goalIntro;
+  goalIntro = null;
+  if (intro && intro.timers) intro.timers.forEach((id) => clearTimeout(id));
+  const row = $('goal-row');
+  if (row) row.classList.remove('awaiting-intro');
+  const overlay = $('goal-intro');
+  if (overlay) {
+    overlay.hidden = true;
+    overlay.innerHTML = '';
+    overlay.classList.remove('flying', 'reduced', 'out');
+    overlay.style.opacity = '';
+    overlay.onpointerdown = null;
+  }
+  if (M.phase === 'intro') M.phase = 'idle';
+}
+function finishGoalIntro() {
+  const intro = goalIntro;
+  if (!intro) return;
+  const done = intro.onDone;
+  cancelGoalIntro();
+  if (done) done();
+}
+function skipGoalIntro() {
+  if (!goalIntro || goalIntro.closing) return;
+  finishGoalIntro();
+}
+function goalFromChip(chipEl) {
+  const key = chipEl && chipEl.dataset ? chipEl.dataset.goal : '';
+  if (!key || key === 'score') return { kind: 'score' };
+  if (key.indexOf('collect-') === 0) return { kind: 'collect', color: Number(key.slice(8)) };
+  return { kind: key };
+}
+function flyGoalIntroCards() {
+  const intro = goalIntro;
+  const overlay = $('goal-intro');
+  const row = $('goal-row');
+  if (!intro || !overlay || !row) { finishGoalIntro(); return; }
+  intro.flying = true;
+  overlay.classList.add('flying');
+  const cards = Array.from(overlay.querySelectorAll('.goal-intro-card'));
+  const chips = Array.from(row.querySelectorAll('.chip'));
+  cards.forEach((card, i) => {
+    const chipEl = chips[i];
+    if (!chipEl) return;
+    const from = card.getBoundingClientRect();
+    const to = chipEl.getBoundingClientRect();
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const sx = Math.max(0.12, to.width / Math.max(1, from.width));
+    const sy = Math.max(0.12, to.height / Math.max(1, from.height));
+    const delay = i * 40;
+    card.style.transition = 'transform .5s cubic-bezier(.2,.78,.2,1) ' + delay + 'ms, opacity .18s ease ' + (delay + 380) + 'ms';
+    card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+    card.style.opacity = '0';
+  });
+  intro.timers.push(setTimeout(() => {
+    if (goalIntro !== intro) return;
+    const chipsRow = $('goal-row');
+    if (chipsRow) chipsRow.classList.remove('awaiting-intro');
+  }, 400));
+  intro.timers.push(setTimeout(() => finishGoalIntro(), 560 + Math.max(0, cards.length - 1) * 40 + 80));
+}
+function showGoalIntro(onDone) {
+  cancelGoalIntro();
+  const overlay = $('goal-intro');
+  const row = $('goal-row');
+  const level = LEVELS[M.levelIndex];
+  if (!overlay || !row || !level) { if (onDone) onDone(); return; }
+  updateMatchHud();
+  const chips = Array.from(row.querySelectorAll('.chip'));
+  if (!chips.length) { if (onDone) onDone(); return; }
+  M.phase = 'intro';
+  M.pointer = null;
+  M.selected = null;
+  M.hint = null;
+  row.classList.add('awaiting-intro');
+  overlay.hidden = false;
+  overlay.innerHTML = '';
+  overlay.classList.remove('flying', 'reduced', 'out');
+  overlay.style.paddingTop = '';
+  const overlayTop = overlay.getBoundingClientRect().top;
+  const goalsBottom = row.getBoundingClientRect().bottom;
+  overlay.style.paddingTop = Math.max(96, Math.round(goalsBottom - overlayTop + 10)) + 'px';
+  const kicker = el('p', 'goal-intro-kicker', 'Level ' + (M.levelIndex + 1) + ' goals');
+  overlay.appendChild(kicker);
+  const grid = document.createElement('div');
+  grid.className = 'goal-intro-grid';
+  grid.dataset.count = String(Math.min(9, chips.length));
+  chips.forEach((chipEl) => {
+    const card = document.createElement('div');
+    card.className = 'goal-intro-card';
+    card.dataset.goal = chipEl.dataset.goal || 'score';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    card.appendChild(canvas);
+    paintGoalHelpArt(canvas, goalFromChip(chipEl));
+    const label = chipEl.querySelector('.k');
+    const value = chipEl.querySelector('.v');
+    card.appendChild(el('span', 'k', label ? label.textContent : 'Goal'));
+    card.appendChild(el('span', 'v', value ? value.textContent.replace(/\s*✓\s*$/, '') : ''));
+    grid.appendChild(card);
+  });
+  overlay.appendChild(grid);
+  overlay.appendChild(el('p', 'goal-intro-skip', 'Tap to skip'));
+  const intro = { onDone: onDone, timers: [], closing: false, flying: false };
+  goalIntro = intro;
+  overlay.onpointerdown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    skipGoalIntro();
+  };
+  announce('Level ' + (M.levelIndex + 1) + ' goals. Tap to skip.');
+  if (reducedMotion()) {
+    overlay.classList.add('reduced');
+    overlay.style.opacity = '0';
+    requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+    intro.timers.push(setTimeout(() => {
+      if (goalIntro !== intro) return;
+      overlay.classList.add('out');
+      intro.timers.push(setTimeout(() => {
+        overlay.style.opacity = '';
+        finishGoalIntro();
+      }, 180));
+    }, 280));
+    return;
+  }
+  const cards = Array.from(grid.querySelectorAll('.goal-intro-card'));
+  cards.forEach((card) => {
+    card.style.opacity = '0';
+    card.style.transform = 'scale(.88)';
+  });
+  requestAnimationFrame(() => {
+    if (goalIntro !== intro) return;
+    cards.forEach((card, i) => {
+      card.style.transition = 'transform .22s ease, opacity .22s ease';
+      card.style.transitionDelay = (i * 40) + 'ms';
+      card.style.opacity = '1';
+      card.style.transform = 'scale(1)';
+    });
+  });
+  intro.timers.push(setTimeout(() => {
+    if (goalIntro !== intro) return;
+    flyGoalIntroCards();
+  }, 1500 + 220));
+}
 function beginLevelPlay() {
   const index = M.levelIndex;
   const level = LEVELS[index];
@@ -5362,6 +5642,7 @@ function beginLevelPlay() {
 }
 function startLevel(index, opts) {
   hideOverlay();
+  cancelGoalIntro();
   const level = LEVELS[index];
   if (!level) return;
   levelPage = pageOf(index);
@@ -5507,11 +5788,16 @@ function startLevel(index, opts) {
   $('match-title').textContent = 'Level ' + (index + 1) + ' · ' + level.name;
   $('match-tip').textContent = '';
   updateMatchHud();
-  const pending = opts && opts.skipIntro ? [] : unseenMechanics(level);
+  const skipIntro = !!(opts && opts.skipIntro);
+  const pending = skipIntro ? [] : unseenMechanics(level);
+  const afterCoach = () => {
+    if (skipIntro) beginLevelPlay();
+    else showGoalIntro(beginLevelPlay);
+  };
   if (pending.length) {
     M.phase = 'coach';
-    showMechanicQueue(pending, () => { hideOverlay(); beginLevelPlay(); });
-  } else beginLevelPlay();
+    showMechanicQueue(pending, () => { hideOverlay(); afterCoach(); });
+  } else afterCoach();
 }
 function sampleLayerHue(layers, colors) {
   const look = { layer: 1, hue: 0 };
@@ -5820,6 +6106,7 @@ function renderGoals() {
     const left = countLayers(M.geese);
     row.appendChild(chip('Geese', left + ' left', left === 0, null, { kind: 'geese' }));
   }
+  row.classList.toggle('awaiting-intro', M.phase === 'intro');
 }
 function updateMatchHud() {
   const level = LEVELS[M.levelIndex];
@@ -6341,6 +6628,7 @@ function enterWin() {
   const key = String(M.levelIndex + 1);
   const beforeClear = clearedCount();
   const prev = save.levels[key] || { stars: 0, score: 0 };
+  const firstClear = !(prev.stars > 0);
   save.levels[key] = { stars: Math.max(prev.stars || 0, stars), score: Math.max(prev.score || 0, M.score) };
   save.unlocked = Math.min(LEVELS.length, Math.max(save.unlocked, M.levelIndex + 2));
   try {
@@ -6349,6 +6637,8 @@ function enterWin() {
     const goals = checkDailyGoals();
     for (let i = 0; i < goals.length; i++) pushToast('Daily goal: ' + goals[i].label);
   } catch (err) {}
+  persist();
+  const earnedLife = noteGardenForLife(firstClear);
   persist();
   if (window.LuminaAds && window.LuminaAds.noteGlowClear) window.LuminaAds.noteGlowClear();
   sfxWin();
@@ -6393,6 +6683,11 @@ function enterWin() {
     total.className = 'total';
     tally.appendChild(total);
     card.appendChild(tally);
+    if (earnedLife) {
+      card.appendChild(el('p', null, 'You earned a Stone Stack life!'));
+      save.lifeNotice = false;
+      persist();
+    }
     if (M.levelIndex < LEVELS.length - 1) card.appendChild(makeBtn('btn-match', 'Next garden', () => continueAfterWin(() => startLevel(M.levelIndex + 1))));
     card.appendChild(makeBtn('btn-stack', 'Play again', () => continueAfterWin(() => startLevel(M.levelIndex))));
     card.appendChild(makeBtn('btn-ghost', 'All gardens', () => continueAfterWin(() => showScreen('screen-levels'))));
@@ -6418,7 +6713,7 @@ function matchDirty() {
   return !!(level && (M.score > 0 || M.moves < level.moves));
 }
 function onMatchBack() {
-  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy' || M.phase === 'combo') && matchDirty()) {
+  if ((M.phase === 'idle' || M.phase === 'wait' || M.phase === 'busy' || M.phase === 'combo' || M.phase === 'intro') && matchDirty()) {
     confirmLeave("Leave this garden? This try won't be saved.", () => showScreen('screen-levels'));
   } else showScreen('screen-levels');
 }
@@ -8216,6 +8511,8 @@ function runSelfTest() {
     check('store prompt name', document.getElementById('store-update-title') && document.getElementById('store-update-title').textContent === 'A newer Starlight Glow Match is ready');
     check('update scripts', typeof window.LuminaUpdates === 'object' && typeof window.LuminaUpdates.start === 'function');
     check('ad scripts', typeof window.LuminaAds === 'object' && typeof window.LuminaAds.maybeShow === 'function' && typeof window.LuminaAdsCore === 'object');
+    check('lives scripts', typeof window.LuminaLivesCore === 'object' && window.LuminaLivesCore.MAX_LIVES === 3);
+    check('lives display', document.getElementById('block-lives') && document.getElementById('play-stack-sub'));
     check('title fine print', Array.from(document.querySelectorAll('#screen-title .fine')).some((n) => n.textContent === 'Scores stay on this phone.'));
     check('level count', LEVELS.length === 577);
     check('old gardens kept', LEVELS[0].name === 'First Glow' && LEVELS[21].name === 'Starlight Peak' && LEVELS[22].name === 'Quiet Steps' && LEVELS[51].name === 'Second Glow');
@@ -9750,6 +10047,52 @@ function runSelfTest() {
       M.goalHelp = helpKeep.goalHelp;
       if (helpScreen) showScreen(helpScreen);
     }
+    const introKeep = {
+      index: M.levelIndex, jelly: M.jelly, board: M.board, buds: M.buds, bells: M.bells, herons: M.herons,
+      otters: M.otters, beavers: M.beavers, badgers: M.badgers, kestrels: M.kestrels, swans: M.swans, geese: M.geese,
+      mirrors: M.mirrors, moves: M.moves, score: M.score, phase: M.phase, tips: save.tips, unlocked: save.unlocked
+    };
+    const introScreen = screen;
+    try {
+      save.tips = Object.assign({}, save.tips || {}, { jelly: true, mirrors: true });
+      save.unlocked = Math.max(save.unlocked || 1, 235);
+      startLevel(234);
+      const introCards = document.querySelectorAll('#goal-intro .goal-intro-card');
+      check('goal intro opens', M.phase === 'intro' && $('goal-intro') && !$('goal-intro').hidden, M.phase);
+      check('goal intro three cards', introCards.length === 3, String(introCards.length));
+      check('goal intro keeps moves', M.moves === LEVELS[234].moves && M.score === 0, String(M.moves));
+      check('goal intro blocks swap', trySwap(0, 0, 0, 1) === false && M.moves === LEVELS[234].moves);
+      skipGoalIntro();
+      check('goal intro skip', (!$('goal-intro') || $('goal-intro').hidden) && M.phase !== 'intro', M.phase);
+      startLevel(0, { skipIntro: true });
+      check('skipIntro hides goal intro', M.phase !== 'intro' && (!$('goal-intro') || $('goal-intro').hidden), M.phase);
+      startLevel(0);
+      check('score goal intro', M.phase === 'intro' && document.querySelectorAll('#goal-intro .goal-intro-card').length === 1, M.phase);
+      skipGoalIntro();
+      check('score intro skip keeps moves', M.moves === LEVELS[0].moves && M.score === 0);
+    } finally {
+      cancelGoalIntro();
+      hideOverlay();
+      M.levelIndex = introKeep.index;
+      M.jelly = introKeep.jelly;
+      M.board = introKeep.board;
+      M.buds = introKeep.buds;
+      M.bells = introKeep.bells;
+      M.herons = introKeep.herons;
+      M.otters = introKeep.otters;
+      M.beavers = introKeep.beavers;
+      M.badgers = introKeep.badgers;
+      M.kestrels = introKeep.kestrels;
+      M.swans = introKeep.swans;
+      M.geese = introKeep.geese;
+      M.mirrors = introKeep.mirrors;
+      M.moves = introKeep.moves;
+      M.score = introKeep.score;
+      M.phase = introKeep.phase;
+      save.tips = introKeep.tips;
+      save.unlocked = introKeep.unlocked;
+      if (introScreen) showScreen(introScreen);
+    }
   } catch (err) {
     out.push({ name: 'threw', ok: false, detail: String(err && err.stack || err) });
   }
@@ -9772,7 +10115,9 @@ function setupNativeShell() {
 }
 function init() {
   save = loadSave();
-  M.fast = FAST;
+  livesState();
+  paintLives();
+  M.fast = FAST
   M.onScore = updateMatchHud;
   paintIcons();
   document.querySelectorAll('.mute-btn').forEach((btn) => btn.addEventListener('click', toggleMute));
@@ -9859,6 +10204,7 @@ init();
 
 window.__LUMINA = {
   startBlock, startLevel, showScreen, swap: trySwap, place: commitPlace,
+  skipGoalIntro, cancelGoalIntro,
   hint: () => findBestMove(M.board),
   phase: () => (screen === 'screen-match' ? M.phase : B.phase),
   screen: () => screen,

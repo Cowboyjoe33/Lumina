@@ -233,6 +233,7 @@ test('pages build writes a zip and manifest the app can parse', () => {
     assert.ok(files['ads.js']);
     assert.ok(files['ads-core.js']);
     assert.ok(files['ads-config.js']);
+    assert.ok(files['lives-core.js']);
     assert.ok(files['live-version.json']);
     assert.equal(JSON.parse(files['live-version.json'].toString('utf8')).minNativeVersion, '1.2.0');
     assert.equal(JSON.parse(files['live-version.json'].toString('utf8')).webVersion, manifest.webVersion);

@@ -153,7 +153,7 @@ A company **organization** account is usually excused from this rule. Look for a
 6. Wait until the dashboard shows 12 testers opted in, then wait 14 continuous days. If someone drops out, the 14 days start over for the group of 12.
 7. Apply for production. After that is approved, make a production release with the same AAB, or with a newer one.
 
-Each later upload needs a higher build number than the one before it. Version 1.2.0 is build 4. The next upload must be build 5 or higher. Ask for help before changing the number in `android/app/build.gradle` (`versionCode` and `versionName`).
+Each later upload needs a higher build number than the one before it. Version 1.3.0 is build 5. The next upload must be build 6 or higher. Ask for help before changing the number in `android/app/build.gradle` (`versionCode` and `versionName`).
 
 ## 6. Let GitHub upload the iPhone app
 

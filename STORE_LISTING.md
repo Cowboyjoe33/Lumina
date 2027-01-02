@@ -11,7 +11,7 @@ The app is published by **Load Link, Inc.**
 | Contact email | jhjoedirt@yahoo.com |
 | Android package name | `com.loadlink.lumina` |
 | Apple bundle id | `com.loadlink.lumina` |
-| Version | 1.2.0 (build 4) |
+| Version | 1.3.0 (build 5) |
 | Category | Games > Puzzle |
 | Price | Free |
 | Google Play content rating | Everyone |
